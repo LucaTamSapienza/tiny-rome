@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/local.js --open",
+    "phone": "node scripts/local.js --phone",
     "dev": "node scripts/local.js",
     "build": "node scripts/local.js --build",
     "test": "npm run build && node --test scripts/check.js"

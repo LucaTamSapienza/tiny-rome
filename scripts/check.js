@@ -4,6 +4,16 @@ import { T } from '../dist/src/toys.js'
 import { person, heroes } from '../dist/src/people.js'
 import { bike, player, drive, mount, home, warp, solid } from '../dist/src/ride.js'
 import { spanRequired } from '../dist/src/framing.js'
+import { previewHost } from './preview.js'
+
+test('phone preview only selects a private LAN address', () => {
+  const addr = (address) => ({ family: 'IPv4', internal: false, address })
+  const other = { utun0: [addr('10.0.1.1')], en1: [addr('192.0.2.1')], en2: [addr('172.32.0.1')] }
+  assert.equal(previewHost(other), undefined)
+  for (const ip of ['10.0.0.1', '172.16.0.1', '172.31.0.1', '192.168.1.12']) {
+    assert.equal(previewHost({ ...other, en0: [addr(ip)] }), ip)
+  }
+})
 
 test('the ground 1.5 seconds ahead stays in frame in every compass direction', () => {
   const camera = new T.PerspectiveCamera(26, 1, 0.1, 1200)

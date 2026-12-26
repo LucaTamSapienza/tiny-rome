@@ -2,6 +2,8 @@ import { createServer } from 'node:http'
 import { cpSync, readFileSync, readdirSync } from 'node:fs'
 import { execFile } from 'node:child_process'
 import { extname } from 'node:path'
+import { networkInterfaces } from 'node:os'
+import { previewHost } from './preview.js'
 
 const files = new Map([
   ['index.html', 'index.html'],
@@ -18,8 +20,14 @@ for (const name of readdirSync('src'))
 if (process.argv.includes('--build')) {
   for (const [url, path] of files) cpSync(path, 'dist/' + url)
 } else {
-  const port = Number(process.env.PORT || 5179),
-    url = 'http://127.0.0.1:' + port + '/'
+  const phone = process.argv.includes('--phone')
+  const host = phone ? previewHost(networkInterfaces()) : '127.0.0.1'
+  if (!host) {
+    console.error('Join a private Wi-Fi network on this computer and your phone, then try again.')
+    process.exit(1)
+  }
+  const port = Number(process.env.PORT || (phone ? 5180 : 5179))
+  const url = 'http://' + host + ':' + port + '/'
   const types = {
     '.js': 'text/javascript',
     '.css': 'text/css',
@@ -28,7 +36,7 @@ if (process.argv.includes('--build')) {
   }
   createServer((req, res) => {
     const key = req.url.split('?')[0].slice(1) || 'index.html'
-    const path = files.get(key) || (/^src\/[\w-]+\.(js|css|svg)$/.test(key) && key)
+    const path = files.get(key)
     try {
       if (!path) throw new Error()
       const bytes = readFileSync(path)
@@ -40,7 +48,8 @@ if (process.argv.includes('--build')) {
     } catch {
       res.writeHead(404).end()
     }
-  }).listen(port, '127.0.0.1', () => {
+  }).listen(port, host, () => {
+    if (phone) console.log('Open this address on the same network. Press Ctrl+C to stop sharing.')
     console.log(url)
     if (process.argv.includes('--open') && process.platform === 'darwin')
       execFile('open', ['-a', 'Safari', url])

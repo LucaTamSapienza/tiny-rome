@@ -12,6 +12,8 @@ npm ci && npm start
 
 On macOS this opens Safari. Elsewhere open the loopback address printed in the terminal. Stop with Ctrl+C. For a server without a browser launch, use `npm run dev`. The default port is 5179.
 
+For a phone preview, connect both devices to the same trusted Wi-Fi network. Run `npm run phone` and open the printed address in Safari on the phone. This separate command serves the game to devices on that network over HTTP on port 5180. Press Ctrl+C when finished.
+
 **See my work** opens the text edition with project links and contact details. It also works without JavaScript or WebGL 2.
 
 ## Controls
