@@ -35,7 +35,7 @@ export function mute() {
   return bus.gain.value === 0
 }
 export function note(start, duration, volume = 0.25, wave = 'sine', end = start, delay = 0) {
-  if (!ctx) return
+  if (ctx?.state !== 'running') return
   const now = ctx.currentTime + delay,
     amp = ctx.createGain(),
     hiss = wave === 'noise'
@@ -74,7 +74,7 @@ export function smash(kind, level = 1) {
   for (let i = 0; i < 4; i++) note(f * (1.14 + i * 0.34), 0.18, level * 0.17, 'sine', f * 0.84, 0.069 * i)
 }
 export function sound(t, cat) {
-  if (!ctx) return
+  if (ctx?.state !== 'running') return
   const now = ctx.currentTime
   ambience(t)
   engine.frequency.setTargetAtTime(44 + p.speed * 3.4 + Math.sin(39 * t) * 2, now, 0.046)

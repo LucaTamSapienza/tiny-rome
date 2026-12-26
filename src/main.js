@@ -56,7 +56,7 @@ const shoes = shade(scene, 0, 0, 1.79),
   tires = shade(scene, 0, 0, 1.95, 3.8)
 function action(code, e) {
   if ($('board').open) return
-  audio()
+  if (navigator.userActivation?.hasBeenActive !== false) audio()
   if (state.intro < 1) {
     state.intro = 1
     if (code !== 'KeyM') return
@@ -80,6 +80,10 @@ function action(code, e) {
   if (code === 'KeyR') warp(...home)
 }
 navigation()
+// A touch gesture can unlock sound on release, after the joystick has already moved.
+addEventListener('pointerup', (e) => {
+  if (e.pointerType === 'touch' && location.hash !== '#work') audio()
+})
 const read = controls(action)
 $('map').onclick = () => action('KeyM')
 $('sound').onclick = () => {
