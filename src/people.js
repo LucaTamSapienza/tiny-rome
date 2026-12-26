@@ -1,0 +1,247 @@
+import { T, box, ball, tube, group, span, clamp, mix, ease, pi, turn } from './toys.js'
+import { player as p, bike } from './ride.js'
+
+const navy = '#202856',
+  ash = '#a6c4e3',
+  ink = '#301e2b',
+  cream = '#fff3dd'
+const V = (...xyz) => new T.Vector3(...xyz)
+const up = V(0, 1, 0)
+function fit(m, a, b) {
+  const axis = b.clone().sub(a)
+  m.scale.y = axis.length() + 0.085
+  m.quaternion.setFromUnitVectors(up, axis.normalize())
+  m.position.copy(a).lerp(b, 0.5)
+}
+export function person(parent, look = {}) {
+  const { skin = '#ffaf70', hair = '#342029', shirt = navy, pants = ash, style = 0 } = look
+  const root = group(parent),
+    body = group(root, 0, 1, 0),
+    head = group(body, 0, 1, 0)
+  box(body, shirt, 0, 0.33, 0, 0.65, 0.73, 0.43, true)
+  box(body, pants, 0, -0.045, 0, 0.58, 0.21, 0.43, true)
+  box(body, shirt, 0, 0.03, 0, 0.68, 0.105, 0.46, true)
+  tube(body, skin, 0, 0.72, 0, 0.15, 0.25)
+  for (let i = 0; i < 2; i++) ball(body, cream, 0, 0.52 - i * 0.083, 0.225, 0.022)
+  box(head, skin, 0, 0, 0, 0.69, 0.69, 0.61, true)
+  ball(head, skin, 0, -0.13, 0.06, 0.36, 0.25, 0.29, true)
+  ball(head, skin, 0, -0.08, 0.354, 0.047, 0.045, 0.04)
+  const mouth = group(head, 0, -0.19, 0.339)
+  for (const s of [-1, 1]) box(mouth, ink, s * 0.035, 0, 0, 0.08, 0.019, 0.018, true).rotation.z = s * 0.32
+  const locks = group(head),
+    helmet = group(head),
+    eyes = group(head)
+  ball(locks, hair, 0, 0.278, -0.055, 0.474, 0.292, 0.437)
+  box(locks, hair, 0, 0.06, -0.255, 0.764, 0.59, 0.26, true)
+  for (let i = 0; i < 6; i++) {
+    const m = ball(
+      locks,
+      i === 2
+        ? '#ffffff' === hair
+          ? hair
+          : new T.MeshLambertMaterial({ color: new T.Color(hair).multiplyScalar(1.38) })
+        : hair,
+      -0.33 + i * 0.126,
+      0.263 + 0.085 * Math.sin(2 + i * 0.97),
+      0.265,
+      0.17,
+      0.148,
+      0.154,
+    )
+    m.rotation.z = -0.49
+  }
+  if (style === 1 || style === 5) ball(locks, hair, 0, 0.44, -0.34, 0.31)
+  if (style === 2 || style === 6) box(locks, hair, 0, -0.11, -0.26, 0.86, 1.08, 0.52, true)
+  if (style === 3 || style === 7) box(head, hair, 0, -0.248, 0.07, 0.718, 0.27, 0.54, true)
+  if (style === 4 || style === 6)
+    for (let i = 0; i < 10; i++)
+      ball(locks, hair, 0.36 * Math.sin(i * 2), 0.36, 0.3 * Math.cos(i * 2), 0.22)
+  ball(helmet, '#1b1b2b', 0, 0.154, -0.053, 0.52, 0.464, 0.504, true)
+  box(helmet, '#232235', 0, 0.092, 0.402, 0.96, 0.095, 0.19, true)
+  for (let i = -6; i < 7; i++)
+    box(
+      helmet,
+      '#e0ff35',
+      -0.163,
+      0.154 + 0.45 * Math.cos(i * 0.216),
+      -0.053 + 0.483 * Math.sin(i * 0.216),
+      0.079,
+      0.024,
+      0.111,
+    ).rotation.x = i * 0.216
+
+  const limbs = []
+  for (const s of [-1, 1]) {
+    const x = s * 0.155
+    ball(head, skin, s * 0.358, -0.042, 0, 0.081, 0.11, 0.075)
+    ball(eyes, ink, x, 0, 0.318, 0.041, 0.069, 0.032, true)
+    ball(eyes, '!#fff5d5', x - 0.013, 0.025, 0.345, 0.013)
+    box(head, hair, x, 0.103, 0.313, 0.141, 0.032, 0.031, true).rotation.z = s * 0.12
+    box(body, shirt, s * 0.105, 0.652, 0.201, 0.19, 0.16, 0.086, true).rotation.z = s * 0.65
+    ball(locks, hair, s * 0.349, 0.11, -0.035, 0.095, 0.245, 0.27)
+    ball(helmet, ink, s * 0.395, 0, -0.048, 0.09, 0.228, 0.243)
+    ball(helmet, '#d7e83c', s * 0.477, 0, 0.012, 0.02, 0.092, 0.09)
+    if (look.glasses) {
+      const ring = new T.TorusGeometry(0.117, 0.017, 5, 12)
+      const frame = new T.Mesh(ring, new T.MeshLambertMaterial({ color: ink }))
+      head.add(frame)
+      frame.position.set(x, 0, 0.369)
+      box(head, ink, 0, 0, 0.37, 0.09, 0.024, 0.024)
+    }
+    const link = (c, w) => box(root, c, 0, 0, 0, w, 0.4, w, true)
+    const foot = group(root)
+    box(foot, cream, 0, 0, 0.049, 0.297, 0.207, 0.456, true)
+    box(foot, '#e0d4c8', 0, -0.076, 0.05, 0.304, 0.072, 0.46, true)
+    box(foot, pants, 0, 0.132, 0, 0.296, 0.107, 0.316, true)
+    limbs.push({
+      s,
+      foot,
+      thigh: link(pants, 0.27),
+      shin: link(pants, 0.292),
+      arm: link(shirt, 0.202),
+      sleeve: link(shirt, 0.19),
+      hand: ball(root, skin, 0, 0, 0, 0.111, 0.139, 0.118, true),
+      plant: V(),
+      phase: 0,
+    })
+  }
+  function pose(t, u = 0, stride = 0, jump = 0, work = 0, travel = 0) {
+    const step = travel / 1.82
+    const bob = Math.cos(step * 4 * pi) * stride * 0.05
+    body.position.y = 1.025 + 0.171 * u + bob + 0.012 * Math.sin(3 * t)
+    body.rotation.x = 0.145 * u + 0.135 * stride
+    head.rotation.x = -0.14 - 0.09 * u + 0.06 * Math.sin(t * 2)
+    head.rotation.y = (1 - stride) * (1 - u) * 0.25 * Math.sin(t * 1.6)
+    eyes.scale.y = t % 3.8 < 0.115 ? 0.08 : 1
+    mouth.rotation.z = jump ? pi : 0
+    locks.visible = u < 0.87
+    helmet.visible = !locks.visible
+    for (const l of limbs) {
+      const s = l.s,
+        phase = (step + (s < 0 ? 0.5 : 0)) % 1,
+        swing = Math.sin(phase * 2 * pi)
+      // During stance the shoe has a fixed world anchor, even on a bend.
+      const ankle = V(s * 0.16, 0.112 + 0.29 * jump, 0.025 + jump * s * 0.29)
+      if (stride > 0.02 && u === 0 && !jump) {
+        if (phase < 0.5) {
+          if (l.phase >= 0.5 || !l.active) {
+            l.plant.copy(ankle)
+            l.plant.z += 0.455 - 0.91 * phase * 2
+            l.plant.applyQuaternion(root.quaternion).add(root.position)
+          }
+          ankle.copy(l.plant).sub(root.position).applyQuaternion(root.quaternion.clone().invert())
+        } else {
+          ankle.z += mix(-0.455, 0.455, ease(2 * phase - 1)) * stride
+          ankle.y -= swing * 0.28 * stride
+        }
+        l.active = true
+      } else l.active = false
+      l.phase = phase
+      ankle.lerp(V(0.259 * s, 0.531, 0.52), u)
+      ankle.y += Math.sin(pi * u) * (s > 0 ? 0.5 : 0.84)
+      const hip = V(s * 0.151, body.position.y - 0.035, 0)
+      const knee = hip.clone().lerp(ankle, 0.5)
+      knee.z +=
+        Math.max(0.035, Math.sqrt(Math.max(0, 0.198 - hip.distanceToSquared(ankle) * 0.25))) * 0.69 +
+        0.17 * u
+      knee.x += s * u * 0.1
+      fit(l.thigh, hip, knee)
+      fit(l.shin, knee, ankle)
+      l.foot.position.copy(ankle)
+      const shoulder = V(s * 0.357, body.position.y + 0.552, body.rotation.x * 0.5)
+      const hand = V(
+        0.405 * s,
+        0.916 + bob + Math.abs(swing) * stride * 0.12,
+        0.07 - Math.cos(phase * 2 * pi) * stride * 0.46,
+      )
+      hand.y += jump * 0.53 + work * (0.58 + 0.1 * s * Math.sin(t * 5))
+      hand.z += work * 0.46
+      hand.lerp(V(0.461 * s, 1.56, 0.912), ease(u * 1.48))
+      const elbow = shoulder.clone().lerp(hand, 0.52)
+      elbow.z -= 0.105
+      elbow.x += s * (0.035 + 0.13 * u)
+      elbow.y -= 0.14 * (u + work)
+      fit(l.arm, shoulder, elbow)
+      fit(l.sleeve, elbow, hand)
+      l.hand.position.copy(hand)
+    }
+  }
+  pose(1)
+  return { root, head, limbs, pose, body }
+}
+
+export function scooter(parent, color = '#bec5cf', full = true) {
+  const root = group(parent),
+    hull = group(root, 0, 0.37, -0.914),
+    g = group(hull, 0, -0.37, 0.914)
+  const rubber = '#221e2f',
+    steel = '#656778',
+    white = '#e5ebed',
+    lit = '!#fffbc1',
+    wheels = []
+  for (const s of [-1, 1]) {
+    const wheel = group(g, 0, 0.391, s * 0.914)
+    wheels.push(wheel)
+    const tire = new T.Mesh(
+      new T.TorusGeometry(0.316, 0.084, 8, 24),
+      new T.MeshLambertMaterial({ color: rubber }),
+    )
+    wheel.add(tire)
+    tire.rotation.y = pi / 2
+    tire.castShadow = true
+    tube(wheel, steel, 0, 0, 0, 0.137, 0.156, 1, 16).rotation.z = pi / 2
+    for (let i = 0; i < 5; i++) box(wheel, rubber, 0, 0, 0, 0.097, 0.545, 0.044).rotation.x = (i * pi) / 5
+    span(g, steel, [s * 0.121, 0.39, 0.914], [s * 0.121, 0.98, 0.726], 0.051)
+    box(g, rubber, s * 0.46, 1.56, 0.64, 0.257, 0.081, 0.089, true)
+    span(g, rubber, [0, 1.56, 0.789], [s * 0.457, 1.56, 0.64], 0.043)
+    span(g, steel, [s * 0.31, 1.56, 0.76], [s * 0.523, 1.849, 0.788], 0.021)
+    ball(g, rubber, s * 0.537, 1.852, 0.79, 0.116, 0.102, 0.056)
+    ball(g, white, s * 0.537, 1.852, 0.76, 0.089, 0.073, 0.043)
+    ball(g, lit, s * 0.242, 1.064, 1.032, 0.078, 0.199, 0.06).rotation.z = -s * 0.32
+  }
+  box(g, color, 0, 0.315, 0, 0.725, 0.173, 1.542, true)
+  box(g, rubber, 0, 0.411, 0.197, 0.648, 0.061, 0.783, true)
+  box(g, color, 0, 0.756, -0.695, 0.679, 0.53, 1.27, true).rotation.x = 0.12
+  box(g, rubber, 0, 0.999, -0.596, 0.689, 0.215, 1.159, true).rotation.x = 0.092
+  ball(g, steel, 0.294, 0.437, -0.757, 0.142, 0.133, 0.631)
+  box(g, '!#ff3624', 0, 0.907, -1.34, 0.526, 0.136, 0.083, true)
+  box(g, white, 0, 0.68, -1.321, 0.35, 0.209, 0.04)
+  box(g, color, 0, 0.929, 0.805, 0.727, 1.019, 0.328, true).rotation.x = -0.201
+  tube(g, rubber, 0, 1.205, 0.963, 0.017, 0.452, 13, 3).rotation.x = -0.26
+  ball(g, color, 0, 1.56, 0.818, 0.379, 0.218, 0.221)
+  ball(g, rubber, 0, 1.57, 0.96, 0.25, 0.173, 0.12)
+  ball(g, lit, 0, 1.583, 1.011, 0.209, 0.126, 0.112)
+  ball(g, color, 0, 0.787, 0.973, 0.175, 0.094, 0.546)
+  if (full) {
+    box(g, rubber, 0, 1.316, -1.245, 0.844, 0.372, 0.714, true)
+    box(g, color, 0, 1.48, -1.241, 0.85, 0.222, 0.719, true)
+    box(g, '!#f73835', 0, 1.327, -1.6, 0.6, 0.078, 0.039)
+  }
+  return { root, hull, g, wheels }
+}
+export function heroes(scene) {
+  const luca = person(scene),
+    sym = scooter(scene)
+  let wheelie = 0,
+    prev = 0
+  return (t, dt) => {
+    const u = ease(p.seat),
+      a = luca.root
+    wheelie = mix(wheelie, p.ride && p.boost && !p.brake ? 0.235 : 0, 1 - Math.exp(-7 * dt))
+    sym.root.position.set(bike.x, bike.y || 0, bike.z)
+    sym.root.rotation.y = bike.a
+    sym.hull.rotation.set(-wheelie, 0, -p.lean * 0.42 * u)
+    if (p.ride) for (const w of sym.wheels) w.rotation.x += (dt * p.speed) / 0.397
+    if (p.ride && !prev) {
+      p.start = { x: a.position.x, y: a.position.y, z: a.position.z, a: a.rotation.y }
+    }
+    const from = p.ride ? p.start : p
+    sym.g.updateWorldMatrix(true, false)
+    const seat = sym.g.localToWorld(V(0, 0, -0.272))
+    a.position.set(from.x, from.y, from.z).lerp(seat, u)
+    a.position.y += Math.sin(pi * u) * 0.24
+    a.rotation.set(-wheelie * u, from.a + turn(from.a, bike.a) * u, sym.hull.rotation.z * u, 'YXZ')
+    luca.pose(t, u, clamp(p.speed / 3) * (1 - u), clamp((p.y - (p.floor || 0)) * 2), 0, p.distance)
+    prev = p.ride
+  }
+}

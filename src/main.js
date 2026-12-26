@@ -39,19 +39,8 @@ for (let i = 0; i < 34; i++) {
     return true
   })
 }
-const avatar = group(scene),
-  scooter = group(scene)
-box(avatar, '#90afd6', 0, 0.49, 0, 0.53, 0.9, 0.42, true)
-box(avatar, '#1c2550', 0, 1.22, 0, 0.69, 0.76, 0.53, true)
-ball(avatar, '#ffb070', 0, 1.88, 0, 0.4, 0.45, 0.4)
-ball(avatar, '#2d1927', 0, 2.1, -0.07, 0.46, 0.34, 0.44)
-for (const s of [-1, 1]) {
-  ball(avatar, '#33192b', s * 0.14, 1.88, 0.37, 0.04, 0.07, 0.04)
-  tube(scooter, '#29212e', 0, 0.37, s * 0.93, 0.37, 0.23, 1, 18).rotation.z = Math.PI / 2
-}
-box(scooter, '#bbc1d0', 0, 0.66, 0, 0.65, 0.36, 2, true)
-box(scooter, '#dde3ed', 0, 1, 0.84, 0.76, 0.96, 0.35, true)
-box(scooter, '#222436', 0, 0.98, -0.53, 0.61, 0.27, 1.1, true)
+import { heroes } from './people.js'
+const animate = heroes(scene)
 const read = controls((code) => {
   if (code === 'KeyE') mount()
   if (code === 'KeyR') warp(...home)
@@ -72,10 +61,7 @@ function frame(now) {
   $('guide').textContent =
     'WASD / arrows · Move　Shift · ' + (p.ride ? 'Boost　Space · Brake' : 'Sprint　Space · Jump')
   $('jump').textContent = p.ride ? 'Brake' : 'Jump'
-  scooter.position.set(bike.x, 0, bike.z)
-  scooter.rotation.set(0, bike.a, p.ride ? -p.lean * 0.42 : 0, 'YXZ')
-  avatar.position.set(p.x, p.y + 0.22 * p.seat, p.z)
-  avatar.rotation.y = p.a
+  animate(now / 1000, dt)
   width = mix(width, 18 + p.seat * 9 + p.speed * 0.78, 1 - Math.exp(-dt * 5))
   const focus = new T.Vector3(p.x + p.vx * 0.6, 0.8, p.z + p.vz * 0.6)
   const dist = width / (2 * 0.231 * Math.min(1.7, Math.max(1, camera.aspect)))
