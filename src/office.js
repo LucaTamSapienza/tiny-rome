@@ -460,12 +460,13 @@ export function office() {
       if (start == null) continue
       const u = clamp((t - start) / 1.1)
       q.visible = true
-      // Round the desk chair, then park in a semicircle by the stack.
-      const arc = (i - 1.5) * 0.87
+      // Take the side aisle, then drive around the workpiece to a free bay.
+      const lane = clamp(u / 0.55)
+      const arc = -pi / 2 + clamp((u - 0.55) / 0.45) * (pi / 2 + (i - 1.5) * 0.87)
       q.position.set(
-        61.52 + u * (3.6 + Math.sin(arc) * 1.21),
+        65.12 + Math.sin(arc) * 1.21 + 0.45 * (1 - lane),
         0.12 + 0.05 * Math.sin(t * 17),
-        -12.2 + u * (1.62 + Math.cos(arc) * 1.21) + Math.sin(u * pi) * 0.52,
+        -10.58 + Math.cos(arc) * 1.21 - 2.84 * (1 - lane),
       )
       block.visible = u === 1
     }

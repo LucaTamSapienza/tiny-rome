@@ -71,8 +71,8 @@ export function earn(i) {
   const show = (t) => {
     const f = clamp((t - start) / 2)
     // Keep the chips and contacts facing the player at the top of the toss.
-    const drift = i === 3 ? -1.38 : 0
-    prize.position.set(p.x + drift, p.y + 3 + f * 2.35, p.z - drift)
+    const drift = i === 3 ? -1.38 : i === 0 ? -1.86 : 0
+    prize.position.set(p.x + drift, p.y + (i === 0 ? 4.02 : 3) + f * 2.35, p.z - drift)
     prize.rotation.set(
       -0.59 + 0.244 * Math.cos(f * pi * 2),
       pi * 0.25 + 0.62 * Math.sin(2 * pi * f),
