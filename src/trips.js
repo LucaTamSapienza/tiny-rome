@@ -74,7 +74,7 @@ function garage() {
     classic.root.visible = p.vehicle !== 'Peugeot 50'
     moving.position.set(bike.x, bike.y || 0, bike.z)
     moving.rotation.y = bike.a
-    roof.visible = near(p, -84, 46) > 10 || state.map
+    roof.visible = state.map || Math.abs(p.x + 84) > 4.8 || p.z < 42.8 || p.z > 50.5
   })
 }
 function cannon() {
@@ -98,15 +98,15 @@ function cannon() {
 function passers() {
   const folks = [
     [-105, 19, 3, '#ecddba'],
-    [-93, 6, 2, '#44a3a6'],
+    [-94.2, 5.9, 2, '#44a3a6'],
     [-92, 8, 4, '#e45742'],
   ]
   for (const [x, z, style, shirt] of folks) {
     const q = person(scene, {
       style,
       shirt,
-      hair: style === 3 ? '#3e252a' : '#cc7635',
-      glasses: style !== 3,
+      hair: style === 4 ? '#b54a27' : '#3e252a',
+      glasses: style === 4,
     })
     const shadow = shade(scene, x, z, 1.58)
     ticks.push((t) => {
@@ -120,7 +120,8 @@ function passers() {
         z + Math.sin(t + style) * 0.48,
       )
       shadow.position.x = q.root.position.x
-      q.root.rotation.y = 0.6 * Math.sin(t * 0.66) + 0.81
+      shadow.position.z = q.root.position.z
+      q.root.rotation.y = 0.43 * Math.sin(t * 0.66 + style) + (style === 4 ? -1.78 : 0.81)
       q.pose(t + style, 0, 0, 0, 0.49)
     })
   }

@@ -1,5 +1,5 @@
 import { T, box, ball, tube, group, span, random, pi } from './toys.js'
-import { scene, town, glow, sign, place, bake, state, ticks, hideBehind, terrain, shade } from './set.js'
+import { scene, town, glow, sign, place, bake, state, ticks, terrain, shade } from './set.js'
 import { player as p, solid } from './ride.js'
 import { house, garden, lamp, pine, tables, leaves } from './rome.js'
 import { prop } from './break.js'
@@ -159,7 +159,6 @@ function circus() {
 }
 function rotunda(x, z, r) {
   const q = group(scene, x, 0, z)
-  hideBehind(q, x, z, r * 2, r * 2, 2.45 * r)
   solid(x, z, 1.83 * r, 1.83 * r)
   tube(q, '#da784b', 0, r * 0.574, 0, r, 1.15 * r, 1, 22)
   ball(q, '#72a494', 0, 1.155 * r, 0, r * 0.968, r * 0.784, r * 0.968, true)
@@ -196,7 +195,6 @@ function desktop() {
   tube(lamp, '#d33e32', -13, 50, 4, 10.71, 12, 0.21, 24)
   tube(lamp, '!#ffe48e', -13, 44, 4, 10, 0.5, 1, 24)
   glow(lamp, -13, 41, 4, 34, '#ffc44d')
-  hideBehind(lamp, 80, -66, 46, 22, 57)
   // A window past the back edge and a painted silhouette of the skyline.
   const wall = group(scene, 0, -8, -103)
   box(wall, '#803547', 0, 25, -13, 810, 950, 10)
@@ -224,7 +222,6 @@ function aqueduct() {
     const pier = group(scene, x, 0, -46)
     pier.scale.x = 9.3 / 10.6
     solid(x, -46, 2.4, 2.6)
-    hideBehind(pier, x, -46, i === 3 ? 4 : 14, 3, 11)
     box(pier, brick, 0, 3.21, 0, 2.2, 6.42, 2.5)
     for (const y of [0.51, 4.82, 5.78])
       box(pier, y > 1 ? ochre : cream, 0, y, 0, 2.58, y > 1 ? 0.34 : 1, 2.82, true)

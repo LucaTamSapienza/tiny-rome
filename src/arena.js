@@ -72,13 +72,7 @@ function arches() {
   }
   ticks.push(() => {
     const cut = near(p, 0, 0) < 14.8 && !state.map
-    for (const { q, x, z, h } of arcs) {
-      const dx = x - p.x,
-        dz = z - p.z
-      q.visible =
-        state.map ||
-        !((cut && x + z > 2) || (Math.abs(dx - dz) < 4.87 && dx + dz > 0 && dx + dz < h * 1.74 + 4))
-    }
+    for (const { q, x, z } of arcs) q.visible = !cut || x + z <= 2
   })
 }
 export function arena() {

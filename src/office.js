@@ -392,7 +392,7 @@ export function office() {
   ticks.push((t, dt) => {
     const here = p.x > 42 && p.x < 68 && p.z >= -22 && p.z < -3.08
     state.office = here
-    roof.visible = state.map || !(here || (p.x > 40 && p.x < 68 && p.z < -20 && p.z > -27))
+    roof.visible = state.map || !here
     inside.visible = here || near(p, 55, -12) < 35
     if (!inside.visible) return
     if (here && !state.parts.has(4)) {

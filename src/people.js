@@ -258,10 +258,23 @@ export function scooter(parent, color = '#bec5cf', full = true) {
   }
   return { root, hull, g, wheels }
 }
-// Render the rider after the opaque scenery, leaving a stencil silhouette
-// for the cat. These paints must stay separate from the rest of the city.
+// Visible pixels write 1 to the stencil. Where scenery wins the depth test,
+// print the hidden part once in amber. The whole town still casts shadows.
+const amber = new T.MeshBasicMaterial({
+  color: '#ffeb76',
+  fog: false,
+  transparent: true,
+  opacity: 0.86,
+  depthFunc: T.GreaterDepth,
+  depthWrite: false,
+  stencilWrite: true,
+  stencilFunc: T.EqualStencilFunc,
+  stencilRef: 0,
+  stencilZPass: T.IncrementStencilOp,
+})
 export function silhouette(root) {
-  const paints = new Map()
+  const paints = new Map(),
+    opaque = []
   root.traverse((node) => {
     node.renderOrder = 2
     if (!node.isMesh || node.material.transparent) return
@@ -274,7 +287,19 @@ export function silhouette(root) {
       paints.set(base, paint)
     }
     node.material = paints.get(base)
+    opaque.push(node)
   })
+  for (const node of opaque) {
+    const trace = node.clone(false)
+    trace.material = amber
+    trace.name = ''
+    trace.position.setScalar(0)
+    trace.quaternion.identity()
+    trace.scale.setScalar(1)
+    trace.castShadow = trace.receiveShadow = false
+    trace.renderOrder = 4
+    node.add(trace)
+  }
 }
 
 export function heroes(scene) {

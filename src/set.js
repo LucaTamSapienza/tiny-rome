@@ -18,7 +18,6 @@ export const ticks = [],
   actions = [],
   hooks = [],
   places = [],
-  covers = [],
   terrain = []
 export function ground(x, z) {
   let y = 0
@@ -177,16 +176,4 @@ export function shade(parent, x, z, w, d = w, y = 0.033) {
   const m = glow(parent, x, y, z, w, '#4e153f', 0.65, true)
   m.scale.y = d
   return m
-}
-export function hideBehind(g, x, z, w, d, h) {
-  covers.push({ g, x, z, w, d, h })
-}
-export function uncover() {
-  for (const { g, x, z, w, d, h } of covers) {
-    const dx = x - p.x,
-      dz = z - p.z
-    const u = Math.max(0, dx - w / 2, dz - d / 2),
-      v = Math.min(dx + w / 2, dz + d / 2, (h - p.y) * 0.71)
-    g.visible = state.map || state.intro < 0.8 || state.ending > 1 || u > v
-  }
 }

@@ -1,5 +1,5 @@
 import { group, ball, tube, box, pi, ease } from './toys.js'
-import { scene, town, glow, sign, place, action, bake, state, ticks, say, hideBehind } from './set.js'
+import { scene, town, glow, sign, place, action, bake, state, ticks, say } from './set.js'
 import { player as p, solid, near } from './ride.js'
 import { house, garden, lamp, pine, awning } from './rome.js'
 import { person, scooter } from './people.js'
@@ -35,7 +35,6 @@ export function workshop() {
   box(shop, steel, 0, 4.665, 4.375, 8.24, 1.16, 0.894, true)
   sign(shop, 'SAN LORENZO', 0, 4.665, 4.837, 8, 1, steel)
   awning(shop, 0, 3.93, 5.1, 14.4, teal)
-  hideBehind(shop, 92, 0, 17, 8, 6)
   bake(shop)
   solid(92, 0, 17, 8)
   const machine = group(town, 92, 0, 6)

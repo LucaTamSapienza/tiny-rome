@@ -1,5 +1,5 @@
 import { T, box, ball, tube, group, span, random, pi } from './toys.js'
-import { scene, town, hideBehind, bake, canvasMap, sign, shade, glow, terrain, place } from './set.js'
+import { scene, town, bake, canvasMap, sign, shade, glow, terrain, place } from './set.js'
 import { solid } from './ride.js'
 const cream = '#ffe2ad',
   wine = '#55223a',
@@ -50,7 +50,6 @@ export function pot(g, x, y, z, size = 1) {
 }
 export function pine(x, z, s = 1) {
   const g = group(scene, x, 0, z)
-  hideBehind(g, x, z, 5 * s, 5 * s, 7.2 * s)
   g.scale.setScalar(s)
   shade(g, 0, 0, 4)
   tube(g, '#81402d', 0, 2.16, 0, 0.31, 4.32, 0.48, 7)
@@ -76,7 +75,6 @@ export function awning(g, x, y, z, w, c = '#db3830') {
 }
 export function house(x, z, w, d, h, c, name) {
   const g = group(scene, x, 0, z)
-  hideBehind(g, x, z, w + 1, d + 1, h + 1.6)
   solid(x, z, w, d)
   const floors = h > 7 ? 3 : 2
   shade(town, x, z, w * 1.9, d * 1.9)
@@ -278,7 +276,6 @@ export function district() {
     }
     tube(card, '#97919a', i * 9, 5.43, 1.16, 0.957, 0.3).rotation.x = pi / 2
   }
-  hideBehind(card, -101, -20, 48, 3, 17)
   bake(card)
 }
 export function garden(x, z, w, d) {

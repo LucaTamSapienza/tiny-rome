@@ -1,5 +1,5 @@
 import { T, box, group, mix } from './toys.js'
-import { scene, town, sign, place, state, ticks, say, hideBehind, terrain, canvasMap } from './set.js'
+import { scene, town, sign, place, state, ticks, say, terrain, canvasMap } from './set.js'
 import { player as p } from './ride.js'
 import { earn } from './parts.js'
 import { note } from './sound.js'
@@ -40,7 +40,6 @@ export function keyboard() {
   }
   repaint('')
   state.screen = repaint
-  hideBehind(monitor, 0, -70, 112, 3, 72)
   const keys = []
   function key(x, z, name, w = 3.1, color = '#6e5d78') {
     const q = group(scene, x, 1.846, z)

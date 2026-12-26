@@ -1,5 +1,5 @@
 import { group, ball, tube, box, span, pi } from './toys.js'
-import { scene, town, glow, sign, place, action, bake, state, ticks, say, hideBehind } from './set.js'
+import { scene, town, glow, sign, place, action, bake, state, ticks, say } from './set.js'
 import { player as p, solid, near, warp } from './ride.js'
 import { garden, lamp } from './rome.js'
 import { earn } from './parts.js'
@@ -13,7 +13,6 @@ export function campus() {
     gold = '#e59434',
     red = '#b54027'
   const facade = group(scene, -57, 0, -33)
-  hideBehind(facade, -57, -33, 30, 7, 9)
   solid(-57, -33, 30, 7)
   box(facade, '#ea9257', 0, 3.54, 0, 30, 7, 7)
   box(facade, '#af5c41', 0, 7.16, 0, 30.41, 0.3, 7.43, true)
@@ -56,7 +55,6 @@ export function campus() {
   }
   const goddess = group(scene, -57, 0, -23),
     head = group(goddess, 0, 6.846, 0)
-  hideBehind(goddess, -57, -23, 3.6, 3.6, 9.5)
   tube(goddess, marble, 0, 0.34, 0, 3.19, 0.67, 1, 24)
   tube(goddess, '#45babc', 0, 0.706, 0, 2.924, 0.174, 1, 24)
   box(goddess, marble, 0, 1.12, 0, 2.72, 1.06, 2.62)

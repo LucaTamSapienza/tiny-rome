@@ -1,7 +1,7 @@
 import { spanRequired } from './framing.js'
 import { T, ease, mix, pi } from './toys.js'
 import { player as p } from './ride.js'
-import { camera, scene, state, uncover } from './set.js'
+import { camera, scene, state } from './set.js'
 import { $ } from './input.js'
 export function view() {
   const renderer = new T.WebGLRenderer({
@@ -157,7 +157,6 @@ export function view() {
     scene.fog.color.set('#ffa77f').lerp(new T.Color('#612570'), n)
     scene.background.copy(scene.fog.color)
     if (state.intro < 0.6 || state.ending) scene.background.set('#a74848')
-    uncover()
     renderer.setRenderTarget(target)
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)
