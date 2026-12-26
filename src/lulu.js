@@ -73,25 +73,60 @@ function coatPattern(belly = false) {
     c.putImageData(pixels, 0, 0)
   })
 }
-function foreleg() {
-  const g = new T.CylinderGeometry(1, 1, 1, 24, 20, true)
-  const a = g.attributes.position
-  for (let i = 0; i < a.count; i++) {
-    const y = a.getY(i) + 0.5
-    const r = 2.734 - 0.64 * y - 0.675 * ease((y - 0.81) / 0.19)
-    a.setXYZ(i, a.getX(i) * r, y, a.getZ(i) * r)
-  }
-  g.computeVertexNormals()
+function legCoat() {
   const map = canvasMap(16, 256, (c, w, h) => {
     const tint = c.createLinearGradient(0, 0, 0, h)
-    tint.addColorStop(0.18, tan)
-    tint.addColorStop(0.57, fur)
+    tint.addColorStop(0.41, tan)
+    tint.addColorStop(0.72, fur)
     c.fillStyle = tint
     c.fillRect(0, 0, w, h)
     c.fillStyle = seal
-    for (const y of [0.3, 0.46, 0.63]) c.fillRect(0, y * h, w, 14)
+    for (const y of [0.504, 0.635, 0.767]) c.fillRect(0, y * h, w, 11)
   })
-  return [g, new T.MeshLambertMaterial({ map })]
+  return new T.MeshLambertMaterial({ map })
+}
+// One continuous surface. Only the reach changes in length, the paw keeps its volume.
+function foreleg(body, side, material) {
+  const n = 24,
+    rings = 32
+  const g = new T.PlaneGeometry(1, 1, n, rings)
+  const arm = shape(body, g, material, 0, 0, 0)
+  arm.frustumCulled = false
+  const { position, normal } = g.attributes
+  const startX = 9 + side * 3.4
+  const vertices = Array.from({ length: position.count }, (_, i) => {
+    const t = g.attributes.uv.getY(i)
+    const angle = (g.attributes.uv.getX(i) - 0.25) * 2 * pi
+    const cap = Math.sqrt(Math.max(0, 1 - clamp((t - 0.8) / 0.2) ** 2))
+    return {
+      x: Math.cos(angle) * (2.68 - 0.49 * ease(t / 0.51) + 0.51 * ease((t - 0.52) / 0.28)) * cap,
+      y: Math.sin(angle) * (2.55 - 0.82 * ease(t / 0.71)) * cap,
+      drift: ease(t / 0.79),
+      reach: clamp(t / 0.55),
+      tip: Math.max(0, (t - 0.55) / 0.45) * 5.94,
+    }
+  })
+  const last = new T.Vector3(Infinity, 0, 0)
+  return (target) => {
+    if (last.equals(target)) return
+    last.copy(target)
+    for (let i = 0; i < vertices.length; i++) {
+      const v = vertices[i]
+      position.setXYZ(
+        i,
+        mix(startX, target.x, v.drift) + v.x,
+        mix(4.4, target.y + 1.57, v.drift) + v.y,
+        mix(6.17, target.z - 3.27, v.reach) + v.tip,
+      )
+    }
+    position.needsUpdate = true
+    g.computeVertexNormals()
+    // Close the normal seam on the inside of each ring.
+    for (let row = 0; row <= rings; row++) {
+      const i = row * (n + 1)
+      normal.setXYZ(i + n, normal.getX(i), normal.getY(i), normal.getZ(i))
+    }
+  }
 }
 // Taper each cheek and forehead marking against the curved face.
 function mark(face, x, y, dx, dy, radius) {
@@ -163,9 +198,9 @@ function makeEye(face, side) {
     eye.material = closed > 0.84 ? lid : iris
   }
 }
-function paw(g) {
+function paw(g, toesOnly = false) {
   const pad = group(g)
-  ball(pad, tan, 0, 1.58, 0, 2.7, 1.86, 3.8, true)
+  if (!toesOnly) ball(pad, tan, 0, 1.58, 0, 2.7, 1.86, 3.8, true)
   for (let i = -1; i <= 1; i++)
     ball(pad, ivory, i * 1.41, 1.33, 2.27 - Math.abs(i) * 0.499, 1.15, 1.29, 1.79, true)
   return pad
@@ -180,8 +215,6 @@ export function lulu() {
     paws = [],
     arms = [],
     feet = []
-  const up = new T.Vector3(0, 1, 0),
-    wrist = new T.Vector3()
   let wake = 0,
     hit = -9,
     trip = -40,
@@ -232,22 +265,25 @@ export function lulu() {
   for (let j = -2; j <= 2; j++) {
     mark(face, j * 1.42, 2.38 + Math.abs(j) * 0.213, j * 0.473, 4.64 - Math.abs(j) * 0.695, 0.409)
   }
-  const [legGeometry, legMaterial] = foreleg()
+  const legMaterial = legCoat()
   for (const s of [-1, 1]) {
     ears.push(makeEar(face, s))
     eyes.push(makeEye(face, s))
     for (let i = 0; i < 3; i++) {
       mark(face, s * 5.624, -2.36 + 1.311 * i, s * 2.694, 0.859, 0.266)
-      span(face, ivory, [s * 2.16, -2.16, 7.73], [s * (10.44 + i * 0.48), -4.34 + i * 1.51, 8.86], 0.074)
+      span(
+        face,
+        ivory,
+        [s * 2.16, -2.16, 7.73],
+        [s * (10.44 + i * 0.48), -4.34 + i * 1.51, 8.86],
+        0.074,
+      ).castShadow = false
     }
     ball(face, ivory, s * 1.45, -1.94, 7.142, 2.17, 1.6, 1.31, true)
-    const foot = paw(cat)
+    const foot = paw(cat, true)
     foot.position.set(11 + s * 3.46, 0, 14.55)
     paws.push(foot)
-    const arm = group(body)
-    const shoulder = new T.Vector3(9 + s * 3.4, 4.4, 6.17)
-    shape(arm, legGeometry, legMaterial, 0, 0, 0)
-    arms.push({ arm, shoulder })
+    arms.push(foreleg(body, s, legMaterial))
     for (const j of [-1, 1]) {
       const leg = group(cat, s * 14, 0, j * 6)
       paw(leg)
@@ -329,14 +365,7 @@ export function lulu() {
         14.55 + (i ? 1 : 0) * (age < 1.4 && wake >= 3 ? Math.sin((age * pi) / 1.4) * 9 : 0)
       paws[i].position.y = i ? state.swat || 0 : 0
       if (i) paws[i].position.x = 14.46 + (state.reach || 0)
-      const { arm, shoulder } = arms[i]
-      wrist.copy(paws[i].position)
-      wrist.y += 1.55
-      wrist.z -= 0.44
-      wrist.sub(shoulder)
-      arm.position.copy(shoulder)
-      arm.scale.y = wrist.length()
-      arm.quaternion.setFromUnitVectors(up, wrist.normalize())
+      arms[i](paws[i].position)
     }
     const passing = w > 0 && w < 1 && near(p, track.x, track.z) < 74 && !state.map
     body.visible = face.visible = !passing

@@ -8,7 +8,7 @@ const cream = '#ffe2ad',
   leaf = '#5b8a36',
   fern = '#277151'
 const pick = (a) => a[Math.floor(random() * a.length)]
-export function lamp(x, z, h = 3.35) {
+export function lamp(x, z, h = 3.35, onWater = false) {
   const g = group(town, x, 0, z)
   tube(g, dark, 0, h * 0.5, 0, 0.071, h)
   tube(g, dark, 0, 0.33, 0, 0.19, 0.68, 0.78)
@@ -19,7 +19,7 @@ export function lamp(x, z, h = 3.35) {
   ball(g, dark, 0, h + 0.88, 0, 0.081)
   glow(g, 0, h + 0.35, 0, 2.95)
   shade(g, 0, 0, 1.4)
-  glow(g, 0, 0.225, 0, 6, '#ffb03d', 0.54, true)
+  if (!onWater) glow(g, 0, 0.225, 0, 6, '#ffb03d', 0.54, true)
 }
 export function leaves(g, x, y, z, n, r, bloom = false) {
   for (let i = 0; i < n; i++) {
@@ -354,12 +354,17 @@ function streets(map) {
     14,
   )
   road.castShadow = false
-  // Match the exact UV phase of the street on the raised deck over the river.
-  const bridge = stone.clone()
-  bridge.repeat.x = (14 * stone.repeat.x) / 232
-  bridge.offset.x = ((116 - 34 - 7) * stone.repeat.x) / 232
-  const paving = new T.MeshLambertMaterial({ map: bridge, color: road.material.color })
-  box(scene, paving, -34, 0.227, 29, 14, 0.014, 14).castShadow = false
+  // Lift the street itself. The wheels and the paving share the same two approach slopes.
+  const rise = (x) => Math.min(1, Math.max(0, (7 - Math.abs(x + 34)) / 2)) * 0.227
+  const crown = new T.PlaneGeometry(232, 14, 232)
+  crown.rotateX(-pi / 2)
+  const pos = crown.attributes.position
+  for (let i = 0; i < pos.count; i++) pos.setY(i, rise(pos.getX(i)))
+  crown.computeVertexNormals()
+  road.geometry = crown
+  road.scale.set(1, 1, 1)
+  road.position.y = 0.0075
+  terrain.push((x, z) => (Math.abs(z - 29) < 7 ? rise(x) : 0))
   for (const [x, z, w, d] of [
     [-84, 14, 15, 15],
     [-70, 14, 11, 15],

@@ -88,20 +88,21 @@ function tiber() {
       box(spill, '#ffb97a', s * 5, 0.259, z, 0.62, 0.56, 2)
       box(spill, cream, s * 5, 0.578, z, 0.709, 0.16, 2)
       tube(spill, cream, s * 5, 0.92, z, 0.289, 0.89, 0.86, 8)
-      if (z % 10 === 0) lamp(-34 + s * 5, z)
+      if (z % 10 === 0) lamp(-34 + s * 5, z, 3.35, true)
     }
   }
   for (const z of [-25, 29, 50]) {
     const w = z === 29 ? 14 : 9
-    box(spill, '#926268', 0, 0.094, z, 14, 0.264, w)
     const depth = (w - 2.26) / 12
-    if (z !== 29)
+    if (z !== 29) {
+      box(spill, '#926268', 0, 0.094, z, 14, 0.264, w)
       for (let i = 0; i < 14; i++)
         for (let j = 0; j < 12; j++) {
           const tone = ['#a57571', '#a57470', '#a07170', '#9f6a66'][(i * 3 + j * j + i * j) % 4]
           box(spill, tone, i - 6.5, 0.227, z + (j - 5.5) * depth, 0.977, 0.014, depth - 0.027)
         }
-    if (z === 29) for (const x of [-4, 0, 4]) box(spill, '#ffdb98', x, 0.25, z, 1.48, 0.027, 0.119)
+      terrain.push((x, u) => (Math.abs(x + 34) < 7 && Math.abs(z - u) < w * 0.5 ? 0.237 : 0))
+    } else for (const x of [-4, 0, 4]) box(spill, '#ffdb98', x, 0.25, z, 1.48, 0.027, 0.119)
     for (const s of [-1, 1]) {
       for (let j = 0; j < 10; j++)
         box(spill, '#fac990', j * 1.4 - 6.3, 0.251, z + s * (w * 0.5 - 0.584), 1.375, 0.076, 1.177)
@@ -110,7 +111,6 @@ function tiber() {
       box(spill, '#ca7854', 0, 0.769, z + s * w * 0.5, 14, 0.126, 0.468)
       for (let i = -3; i <= 3; i++) tube(spill, cream, i * 2, 0.851, z + s * w * 0.5, 0.34, 1.17, 0.91, 8)
     }
-    terrain.push((x, u) => (Math.abs(x + 34) < 7 && Math.abs(z - u) < w * 0.5 ? 0.237 : 0))
   }
   box(spill, '#ae5726', 0, 0.158, 1, 26, 0.32, 8.6, true)
   box(spill, '#f9c348', 0, 0.285, 1, 25.95, 0.19, 8.57, true)
