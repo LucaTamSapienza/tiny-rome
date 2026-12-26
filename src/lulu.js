@@ -1,0 +1,177 @@
+import { T, box, ball, tube, group, span, clamp, ease, mix, pi, shape } from './toys.js'
+import { scene, terrain, state, say, shade, bake } from './set.js'
+import { player as p, near } from './ride.js'
+import { note } from './sound.js'
+const fur = '#907767',
+  seal = '#42343b',
+  tan = '#bd9876',
+  ivory = '#ffdfb6',
+  ear = '#cc7868'
+function paw(g) {
+  const pad = group(g)
+  ball(pad, tan, 0, 1.58, 0, 2.7, 1.86, 3.8, true)
+  for (let i = -1; i <= 1; i++)
+    ball(pad, ivory, i * 1.41, 1.33, 2.27 - Math.abs(i) * 0.499, 1.15, 1.29, 1.79, true)
+  return pad
+}
+export function lulu() {
+  const cat = group(scene, -96, 0, -49),
+    body = group(cat),
+    face = group(cat, 10, 7.53, 8)
+  const track = { x: -96, z: -49 },
+    eyes = [],
+    ears = [],
+    paws = [],
+    feet = []
+  let wake = 0,
+    hit = -9,
+    trip = -40,
+    side = -1,
+    next = 64,
+    rescue = -8
+  const coat = group(body, -2, 8.9, -2)
+  // Put the tabby markings directly on the ellipsoid, tapering at the flanks.
+  const geometry = new T.SphereGeometry(1, 76, 44).toNonIndexed(),
+    colors = []
+  const pos = geometry.attributes.position
+  for (let i = 0; i < pos.count; i += 3) {
+    const x = pos.getX(i),
+      y = pos.getY(i),
+      z = pos.getZ(i)
+    const ribbon = Math.cos(x * 31 + 1.6 * Math.sin(z * 6 + x * 11) + y)
+    const color = new T.Color(y < -0.42 ? tan : ribbon > 0.29 + 0.42 * Math.abs(z) ? seal : fur)
+    for (let k = 0; k < 3; k++) colors.push(color.r, color.g, color.b)
+  }
+  geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  shape(
+    coat,
+    geometry,
+    new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }),
+    0,
+    0,
+    0,
+    24,
+    11.4,
+    15.3,
+  )
+  ball(body, tan, -4, 5.1, 8, 17, 5.5, 9, true)
+  // The tail curls forward around the haunches.
+  for (let j = 0; j < 38; j++) {
+    const a = pi * 0.95 - j * 0.079
+    const tail = ball(
+      cat,
+      j > 34 || j % 5 < 2 ? seal : fur,
+      -10 + 15 * Math.cos(a),
+      3.29 + 0.511 * Math.cos(2 * a),
+      1 + 16 * Math.sin(a),
+      3.96,
+      3.34,
+      3.42,
+      true,
+    )
+    tail.rotation.y = a
+  }
+  ball(face, fur, 0, 0, 0, 9.33, 7.33, 7.71, true)
+  for (let j = -2; j <= 2; j++) {
+    const stripe = ball(face, seal, j * 2.08, 4.57, 5.66 - j * j * 0.295, 0.614, 3.31, 0.501)
+    stripe.rotation.set(-0.756, 0, -j * 0.21)
+  }
+  for (const s of [-1, 1]) {
+    const e = group(face, s * 5.61, 4.21, 0.51)
+    ears.push(e)
+    e.rotation.z = -s * 0.51
+    tube(e, seal, 0, 2, 0, 4.42, 7.32, 0.08, 3).rotation.y = pi
+    tube(e, ear, 0, 2.41, 1.39, 3.16, 5.5, 0.04, 3).rotation.y = pi
+    const eye = group(face, s * 3.59, 0.48, 7.04)
+    eyes.push(eye)
+    eye.rotation.y = 0.344 * s
+    ball(eye, '#aad04f', 0, 0, 0, 1.92, 1.51, 0.71, true)
+    ball(eye, '#291c27', 0, 0, 0.49, 0.59, 1.45, 0.32, true)
+    ball(eye, '!#fffad9', -0.54, 0.56, 0.742, 0.253)
+    span(face, seal, [s * 1.93, 0.36, 7.852], [s * 5.37, 0.858, 6.52], 0.226)
+    for (let i = 0; i < 3; i++) {
+      const a = group(face, s * 6.4, -1.34 + i * 1.43, 4.76)
+      a.rotation.y = s * 0.78
+      ball(a, seal, 0, 0, 0, 2.37, 0.43, 0.518).rotation.z = s * 0.29
+      span(face, ivory, [s * 2.16, -2.16, 7.73], [s * (10.44 + i * 0.48), -4.34 + i * 1.51, 8.86], 0.074)
+    }
+    ball(face, ivory, s * 1.45, -1.94, 7.142, 2.17, 1.6, 1.31, true)
+    const foot = paw(cat)
+    foot.position.set(11 + s * 3.46, 0, 14.55)
+    paws.push(foot)
+    for (const j of [-1, 1]) {
+      const leg = group(cat, s * 14, 0, j * 6)
+      const hand = paw(leg)
+      tube(leg, fur, 0, 14, 0, 2.34, 24, 1.45)
+      for (let i = 0; i < 4; i++) tube(leg, seal, 0, 4 + i * 3, 0, 2.63 + i * 0.177, 1.07)
+      feet.push(leg)
+    }
+  }
+  tube(face, '#a94e45', 0, -1.12, 8.35, 0.27, 1.26, 4.5, 3)
+  ball(face, ivory, 0, -3.18, 6.28, 2.36, 1.34, 1.38)
+  face.rotation.y = -0.12
+  const shadow = shade(scene, -96, -49, 67, 48, 0.087)
+  const spare = paw(scene)
+  terrain.push((x, z) => {
+    if (state.time - trip < 13) return 0
+    const a = (x - cat.position.x) / 28,
+      b = (z - cat.position.z) / 20
+    return 16 * Math.max(0, 1 - a * a - b * b)
+  })
+  function horn() {
+    if (state.time - hit > 6) wake = 0
+    hit = state.time
+    wake++
+    if (wake === 1) say('One ear. Proceed with caution.', 1.8)
+    if (wake === 2) say('That eye was closed a second ago.', 1.8)
+    if (wake >= 3) {
+      wake = 3
+      say('Your insurance does not cover this.', 2)
+      next = state.time + 1.35
+    }
+  }
+  function save() {
+    rescue = state.time
+  }
+  function update(t) {
+    const phase = t - trip
+    if (t > next && phase > 14) {
+      trip = t
+      side *= -1
+      next = t + 84
+    }
+    const w = clamp((t - trip) / 13),
+      lift = ease(w * 7) * ease((1 - w) * 7)
+    const pulse = Math.sin(t * 2.18),
+      age = t - hit
+    cat.position.set(mix(-side * 96, side * 96, ease(w)), 28 * lift, -49 + lift * 49)
+    cat.rotation.y = -side * 0.13
+    track.x = cat.position.x
+    track.z = cat.position.z
+    shadow.position.set(track.x, 0.068, track.z)
+    body.scale.y = 1 + 0.025 * pulse
+    face.rotation.x = 0.137 + pulse * 0.018
+    ears[0].rotation.z = 0.51 + Math.sin(age * 19) * 0.36 * clamp(1 - age)
+    for (let i = 0; i < 2; i++) {
+      eyes[i].scale.y = 0.038 + (state.intro < 0.36 || (age < 6 && wake >= 2 && i === 0) ? 1 : 0)
+      paws[i].position.z =
+        14.55 + (i ? 1 : 0) * (age < 1.4 && wake >= 3 ? Math.sin((age * pi) / 1.4) * 9 : 0)
+      paws[i].position.y = i ? state.swat || 0 : 0
+    }
+    const passing = lift > 0.55 && near(p, track.x, track.z) < 46 && !state.map
+    body.visible = face.visible = !passing
+    for (let i = 0; i < feet.length; i++) {
+      const leg = feet[i],
+        a = 10 * t + (i === 0 || i === 3 ? 0 : pi)
+      leg.visible = lift > 0.11
+      leg.position.y = -28 * lift + Math.max(0, Math.sin(a)) * 5.2
+      leg.position.x = (i < 2 ? -14 : 14) + Math.cos(a) * 5
+    }
+    for (const node of cat.children) if (node.isMesh || paws.includes(node)) node.visible = !passing
+    const r = t - rescue
+    spare.visible = r < 1.17
+    spare.position.set(p.x, 1 + Math.abs(r - 0.54) * 20, p.z)
+    return near(p, track.x, track.z)
+  }
+  return { update, horn, save, cat, track }
+}

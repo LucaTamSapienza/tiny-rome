@@ -1,75 +1,113 @@
-import { T, box, ball, tube, group, mix, clamp } from './toys.js'
+import { navigation } from './map.js'
+import { T, box, ball, group, clamp, mix } from './toys.js'
+import {
+  scene,
+  town,
+  bake,
+  state,
+  ticks,
+  hooks,
+  ground,
+  closest,
+  hud,
+  say,
+  shade,
+  camera,
+  place,
+} from './set.js'
 import { player as p, bike, mount, drive, solid, warp, near, home } from './ride.js'
 import { controls, $ } from './input.js'
-const scene = new T.Scene(),
-  camera = new T.PerspectiveCamera(26, 1, 0.25, 550)
-const renderer = new T.WebGLRenderer({ canvas: $('city'), antialias: true })
-renderer.shadowMap.enabled = true
-renderer.shadowMap.type = T.PCFShadowMap
-scene.background = new T.Color('#ee8b72')
-const sun = new T.DirectionalLight('#ffdcab', 3.3)
-sun.castShadow = true
-Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 130 })
-sun.shadow.mapSize.set(1536, 1536)
-sun.shadow.normalBias = 0.035
-scene.add(sun, sun.target, new T.HemisphereLight('#cfadff', '#ff997e', 1.65))
-function resize() {
-  camera.aspect = innerWidth / innerHeight
-  renderer.setPixelRatio(Math.min(1.6, devicePixelRatio))
-  renderer.setSize(innerWidth, innerHeight, false)
-}
-resize()
-addEventListener('resize', resize)
-box(scene, '#cb7752', 0, -2.1, 0, 256, 4, 144)
-box(scene, '#e59876', 0, -0.08, 0, 232, 0.15, 120)
-box(scene, '#bb6f6b', 0, -0.04, 29, 232, 0.08, 14)
-for (let x = -112; x < 112; x += 5) box(scene, '#ffe7b0', x, 0.006, 29, 2, 0.014, 0.15)
-for (let x = -105; x < 116; x += 24)
-  for (const z of [-25, 12, 45]) {
-    box(scene, '#eab77e', x, 3, z, 12, 6, 10, true)
-    solid(x, z, 12, 10)
-  }
-for (let i = 0; i < 34; i++) {
-  let x = -75 + i * 5,
-    z = 26 + Math.sin(i) * 3
-  const crate = box(scene, '#d98031', x, 0.55, z, 1.1, 1.1, 1.1, true)
-  solid(x, z, 1.1, 1.1, (p, b) => {
-    if (!p.ride && !p.boost) return false
-    b.live = crate.visible = false
-    return true
-  })
-}
 import { heroes } from './people.js'
-const animate = heroes(scene)
-const read = controls((code) => {
-  if (code === 'KeyE') mount()
+import { view } from './view.js'
+import { district } from './rome.js'
+import { mess, debris } from './break.js'
+import { lulu } from './lulu.js'
+import { honk, audio, mute, sound, note } from './sound.js'
+
+const draw = view(),
+  animate = heroes(scene),
+  cat = lulu()
+district()
+mess()
+bake(town)
+place('Lulù', -86, -27)
+const shoes = shade(scene, 0, 0, 1.79),
+  tires = shade(scene, 0, 0, 1.95, 3.8)
+function action(code, e) {
+  audio()
+  if (state.intro < 1) {
+    state.intro = 1
+    return
+  }
+  for (const hook of hooks) if (hook(code, e)) return
+  const target = closest()
+  if (code === 'KeyE') target ? target.run() : mount()
+  if (
+    code === 'KeyH' ||
+    (code === 'touch' &&
+      p.ride &&
+      Math.hypot(e.clientX - innerWidth * 0.5, e.clientY - innerHeight * 0.5) < 69)
+  ) {
+    honk()
+    cat.horn()
+  }
+  if (code === 'KeyM') state.map = !state.map
   if (code === 'KeyR') warp(...home)
-})
+}
+navigation()
+const read = controls(action)
+$('map').onclick = () => action('KeyM')
+$('sound').onclick = () => {
+  $('sound').textContent = mute() ? 'Muted' : 'Sound'
+}
+$('reset').onclick = () => action('KeyR')
 let previous = performance.now(),
   lag = 0,
-  width = 18
+  stuck = 0
+state.intro = 0
 function frame(now) {
   requestAnimationFrame(frame)
-  const dt = Math.min(0.08, (now - previous) / 1000)
+  const dt = Math.max(0, Math.min(0.08, (now - previous) / 1000))
   previous = now
   if (location.hash === '#work') return
   const input = read()
-  for (lag += dt; lag >= 1 / 120; lag -= 1 / 120) drive(1 / 120, input)
-  $('toast').hidden = true
-  $('use').hidden = !p.ride && near(p, bike.x, bike.z) > 3.3
-  $('use').textContent = p.ride ? 'E · Get off' : 'E · Ride'
+  if (!state.map) {
+    state.time += dt
+    state.intro = clamp(state.intro + dt / 3)
+    for (lag += dt; lag >= 1 / 120; lag -= 1 / 120) {
+      if (state.intro === 1)
+        drive(1 / 120, input, ground, () => {
+          cat.save()
+          say('One life down. Eight left.')
+          warp(...home)
+        })
+      debris(1 / 120)
+    }
+    for (const tick of ticks) tick(state.time, dt)
+  }
+  const target = closest()
+  $('use').hidden = !target && !p.ride && near(p, bike.x, bike.z) > 3.3
+  $('use').textContent =
+    'E · ' +
+    (target
+      ? typeof target.label === 'function'
+        ? target.label()
+        : target.label
+      : p.ride
+        ? 'Get off'
+        : 'Ride')
   $('guide').textContent =
-    'WASD / arrows · Move　Shift · ' + (p.ride ? 'Boost　Space · Brake' : 'Sprint　Space · Jump')
+    'WASD / arrows · Move　Shift · ' + (p.ride ? 'Boost　Space · Brake　H · Horn' : 'Sprint　Space · Jump')
   $('jump').textContent = p.ride ? 'Brake' : 'Jump'
-  animate(now / 1000, dt)
-  width = mix(width, 18 + p.seat * 9 + p.speed * 0.78, 1 - Math.exp(-dt * 5))
-  const focus = new T.Vector3(p.x + p.vx * 0.6, 0.8, p.z + p.vz * 0.6)
-  const dist = width / (2 * 0.231 * Math.min(1.7, Math.max(1, camera.aspect)))
-  camera.position.set(0.5, 0.7071, 0.5).multiplyScalar(dist).add(focus)
-  camera.lookAt(focus)
-  camera.updateProjectionMatrix()
-  sun.position.copy(focus).add(new T.Vector3(-36, 46, 15))
-  sun.target.position.copy(focus)
-  renderer.render(scene, camera)
+  stuck = Math.hypot(input.x, input.z) > 0.4 && p.speed < 0.5 ? stuck + dt : 0
+  $('reset').hidden = stuck < 1.6
+  const catDist = cat.update(state.time)
+  animate(state.time, dt)
+  sound(state.time, catDist)
+  shoes.position.set(p.x, 0.056 + ground(p.x, p.z), p.z)
+  tires.position.set(bike.x, 0.049 + ground(bike.x, bike.z), bike.z)
+  tires.rotation.set(-Math.PI / 2, bike.a, 0, 'YXZ')
+  hud()
+  draw(dt)
 }
 requestAnimationFrame(frame)

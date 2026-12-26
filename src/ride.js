@@ -63,7 +63,7 @@ function collide(p) {
     }
   }
 }
-export function drive(dt, input) {
+export function drive(dt, input, ground, fall) {
   const p = player
   p.seat = clamp(p.seat + (p.ride ? 1 : -1) * dt * 1.7)
   if (p.seat !== Number(p.ride)) return
@@ -71,7 +71,7 @@ export function drive(dt, input) {
   const mag = Math.hypot(x, z)
   p.boost = fast && mag > 0.1
   p.brake = space && p.ride
-  if (space && !p.ride && p.y === 0) p.vy = 7.6
+  if (space && !p.ride && p.y <= (p.floor || 0)) p.vy = 7.6
   const desired = mag ? Math.atan2(x, z) : p.a
   const steer = turn(p.a, desired)
   p.a += clamp(steer, -dt * 7, dt * 7) * (p.ride ? 1 : 2)
@@ -85,11 +85,12 @@ export function drive(dt, input) {
   p.x += p.vx * dt
   p.z += p.vz * dt
   p.vy -= 20 * dt
-  p.y = Math.max(0, p.y + p.vy * dt)
-  if (!p.y) p.vy = 0
+  p.floor = ground(p.x, p.z)
+  p.y = Math.max(p.floor, p.y + p.vy * dt)
+  if (p.y === p.floor) p.vy = 0
   collide(p)
   p.speed = Math.hypot(p.vx, p.vz)
   p.distance += Math.hypot(p.x - ox, p.z - oz)
-  if (p.ride) Object.assign(bike, { x: p.x, z: p.z, a: p.a })
-  if (Math.abs(p.x) > 128 || Math.abs(p.z) > 72) warp(...home)
+  if (p.ride) Object.assign(bike, { x: p.x, z: p.z, a: p.a, y: p.y })
+  if (Math.abs(p.x) > 128 || Math.abs(p.z) > 72) fall()
 }

@@ -144,3 +144,78 @@ main,
     font-size: 14px;
   }
 }
+nav {
+  position: fixed;
+  top: max(env(safe-area-inset-top), 18px);
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: end;
+  max-width: 60vw;
+}
+nav span {
+  background: #40203bd9;
+  padding: 9px 13px;
+  border-radius: 20px;
+}
+@media (max-width: 700px) {
+  nav {
+    max-width: 50vw;
+    font-size: 12px;
+    right: 9px;
+  }
+  nav button,
+  nav span {
+    padding: 9px 11px;
+  }
+}
+#trips {
+  position: fixed;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-flow: row wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw, 900px);
+}
+.map footer {
+  display: none;
+}
+#trips button {
+  font-size: 15px;
+  padding: 8px 18px 8px 8px;
+}
+#trips i {
+  display: inline-block;
+  width: 25px;
+  line-height: 25px;
+  border-radius: 100%;
+  margin-right: 8px;
+  background: #d74934;
+  color: #fff4d3;
+  font-style: normal;
+}
+#trips .found i {
+  background: #08775e;
+}
+#trips .selected,
+#trips button:hover,
+#use {
+  background: #ffcb54;
+}
+@media (max-width: 740px) {
+  #trips {
+    gap: 6px;
+    max-height: 38vh;
+    overflow: auto;
+  }
+  #trips button {
+    font-size: 13px;
+    padding: 6px 12px 6px 6px;
+  }
+}

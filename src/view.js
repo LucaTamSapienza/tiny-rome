@@ -1,0 +1,132 @@
+import { spanRequired } from './framing.js'
+import { T, clamp, ease, mix, group, box, pi } from './toys.js'
+import { player as p } from './ride.js'
+import { camera, scene, state, uncover } from './set.js'
+import { $ } from './input.js'
+export function view() {
+  const renderer = new T.WebGLRenderer({
+    canvas: $('city'),
+    alpha: false,
+    powerPreference: 'high-performance',
+  })
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFShadowMap
+  const sun = new T.DirectionalLight('#ffdcad', 3.65),
+    sky = new T.HemisphereLight('#d1a6ff', '#ff997b', 1.72)
+  sun.castShadow = true
+  const small = matchMedia('(pointer:coarse)').matches
+  const target = new T.WebGLRenderTarget(1, 1, { samples: small ? 0 : 4 })
+  sun.shadow.mapSize.setScalar(small ? 1024 : 2048)
+  sun.shadow.normalBias = 0.027
+  sun.shadow.bias = -0.00018
+  scene.add(sun, sun.target, sky)
+  scene.background = new T.Color('#d66259')
+  scene.fog = new T.Fog('#f7937a', 30, 95)
+  const post = new T.Scene(),
+    ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+  const uniforms = { tex: { value: target.texture }, size: { value: new T.Vector2() } }
+  const material = new T.ShaderMaterial({
+    uniforms,
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader: `
+ uniform sampler2D tex;uniform vec2 size;varying vec2 v;
+ void main(){
+  float blur=smoothstep(.285,.55,abs(v.y-.51));
+  vec3 c=texture2D(tex,v).rgb;
+  if(blur>.01){
+    vec2 d=blur*size;
+    for(int i=1;i<13;i++){
+      float a=float(i)*2.39996;
+      c+=texture2D(tex,v+vec2(cos(a),sin(a))*sqrt(float(i))*d).rgb;
+    }
+    c/=13.;
+  }
+  c*=1.08-.35*dot(v-.5,v-.5);
+  c=mix(c,vec3(1.,.52,.18),max(0.,max(c.r,c.g)-.9)*.04);
+  gl_FragColor=vec4(c,1.);
+  #include <colorspace_fragment>
+ }`,
+  })
+  post.add(new T.Mesh(new T.PlaneGeometry(2, 2), material))
+  function resize() {
+    camera.aspect = innerWidth / innerHeight
+    const scale = Math.min(
+      devicePixelRatio,
+      Math.sqrt((small ? 780000 : 2150000) / (innerWidth * innerHeight)),
+    )
+    renderer.setPixelRatio(scale)
+    renderer.setSize(innerWidth, innerHeight, false)
+    const { width: w, height: h } = renderer.domElement
+    target.setSize(w, h)
+    uniforms.size.value.set(1.34 / w, 1.34 / h)
+  }
+  resize()
+  addEventListener('resize', resize)
+  const focus = new T.Vector3(),
+    offset = new T.Vector3(),
+    direction = new T.Vector3(-39, 43, 12)
+  let width = 18,
+    leadX = 0,
+    leadZ = 0
+  return function draw(dt) {
+    const speed = p.speed,
+      aspect = camera.aspect
+    const wide = state.map || state.ending > 0 ? 1 : 1 - ease(state.intro)
+    const horizontal = Math.max(1, aspect / 1.76)
+    const goal = (18 + 12 * p.seat + Math.max(0, speed - 10) * 1.5) * horizontal
+    width = mix(width, goal, 1 - Math.exp(-dt * 5.2))
+    const k = 1 - Math.exp(-dt * 8)
+    leadX = mix(leadX, p.vx * 0.675, k)
+    leadZ = mix(leadZ, p.vz * 0.675, k)
+    const needed = spanRequired(p.vx, p.vz, leadX, leadZ, aspect)
+    width = Math.max(width, needed)
+    const w = mix(
+      Math.max(needed, width * Math.min(1, Math.max(0.68, aspect))),
+      Math.max(334, 212 * aspect),
+      wide,
+    )
+    const elevation = mix(0.746, state.map ? 1.14 : 0.637, wide)
+    const distance = w / (2 * Math.tan((13 * pi) / 180) * aspect)
+    focus.set(p.x + leadX, p.y * 0.78 + 0.83, p.z + leadZ).multiplyScalar(1 - wide)
+    focus.y += wide * 8
+    const yaw = mix(pi / 4, 0.14, wide)
+    offset.set(
+      Math.sin(yaw) * Math.cos(elevation),
+      Math.sin(elevation),
+      Math.cos(yaw) * Math.cos(elevation),
+    )
+    camera.position.copy(focus).addScaledVector(offset, distance)
+    camera.far = distance + 370
+    camera.near = Math.max(0.16, distance * 0.15)
+    camera.lookAt(focus)
+    camera.updateProjectionMatrix()
+    scene.fog.near = distance + 5
+    scene.fog.far = distance + mix(55, 350, wide)
+    const extent = wide > 0.32 ? 166 : Math.max(18, w * 0.85)
+    Object.assign(sun.shadow.camera, {
+      left: -extent,
+      right: extent,
+      top: extent,
+      bottom: -extent,
+      near: 1,
+      far: wide > 0.32 ? 580 : 152,
+    })
+    sun.shadow.camera.updateProjectionMatrix()
+    sun.position.copy(focus).addScaledVector(direction, wide > 0.32 ? 5 : 1)
+    sun.target.position.copy(focus)
+    const n = state.night
+    sun.color.set('#ffd2a3').lerp(new T.Color('#8279fa'), n)
+    sky.color.set('#cf9efc').lerp(new T.Color('#8c71d8'), n)
+    sky.intensity = 1.69 - 0.49 * n
+    sun.intensity = 3.55 - 1.42 * n
+    scene.fog.color.set('#ffa77f').lerp(new T.Color('#612570'), n)
+    scene.background.copy(scene.fog.color)
+    uncover()
+    renderer.setRenderTarget(target)
+    renderer.render(scene, camera)
+    renderer.setRenderTarget(null)
+    renderer.render(post, ortho)
+  }
+}
