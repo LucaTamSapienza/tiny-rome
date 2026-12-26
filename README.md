@@ -25,6 +25,7 @@ For a phone preview, connect both devices to the same trusted Wi-Fi network. Run
 | Jump or drift | Space | Jump or Brake | A |
 | Ride, dismount or interact | E | Action button | X |
 | Use the vehicle even near an activity | F | Move clear of the activity | Left bumper |
+| Hold a wheelie on either scooter | Q | Hold Wheelie | Right bumper |
 | Horn | H | Tap the scooter | B |
 | Visit a place | M, then arrows and Enter | Map, then a place | Y, then D-pad and X |
 | Return home | R | Reset if stuck | Left trigger |

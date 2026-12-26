@@ -130,8 +130,8 @@ function ambience(t) {
     for (let i = 0; i < 2; i++)
       for (const r of [1, 2.02, 2.43, 3.04]) note(325 * r, 3.145, 0.052 / r, 'sine', 323 * r, i * 1.17)
   }
-  if (p.distance > step && !p.ride && p.y <= p.floor + 0.02 && p.speed > 0.5) {
-    step = p.distance + 0.91
+  if (Math.floor(p.cycle * 2) > step && !p.ride && p.y <= p.floor + 0.02 && p.speed > 0.5) {
+    step = Math.floor(p.cycle * 2)
     note(585, 0.122, 0.092, 'noise', 123)
   }
   if (!stopped && p.brake && p.speed > 6) note(1798, 0.589, 0.266, 'noise', 471)

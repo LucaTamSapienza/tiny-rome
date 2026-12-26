@@ -66,9 +66,9 @@ test('a shoe planted on the street stays fixed during stance', () => {
   for (let frame = 0; frame < 180; frame++) {
     const d = (frame * 4) / 60
     human.root.position.z = d
-    human.pose(frame / 60, 0, 1, 0, 0, d)
+    human.pose(frame / 60, 0, 1, 0, 0, d / 2.48)
     for (const [i, l] of human.limbs.entries()) {
-      if (l.phase < 0.5) {
+      if (l.contact) {
         const current = l.foot.getWorldPosition(new T.Vector3())
         if (last[i]) {
           assert.ok(current.distanceTo(last[i]) < 1e-6)
@@ -178,4 +178,69 @@ test('fifty left and right turns under power and on the brakes', () => {
     for (let j = 0; j < 110; j++) step(sign, 0, i % 5 === 0, false)
     assert.ok(player.vx * sign > 9 && Math.abs(player.vz) < 1)
   }
+})
+
+test('both scooters lift around the rear axle, keep their grip and settle on braking', () => {
+  for (const model of ['Symphony', 'Peugeot 50', 'Panda']) {
+    const scene = new T.Scene(),
+      animate = heroes(scene)
+    const [rider, sym, fifty] = scene.children
+    player.vehicle = model
+    player.ride = true
+    player.a = 0
+    warp(0, 0)
+    const scooter = model === 'Peugeot 50' ? fifty : sym
+    const front = scooter.children[0].children[0].children.find((w) => w.isGroup && w.position.z > 0.9)
+    const back = scooter.children[0].children[0].children.find((w) => w.isGroup && w.position.z < -0.9)
+    let top = 0,
+      old = 0
+    for (let i = 0; i < 180; i++) {
+      const space = i >= 113
+      drive(1 / 120, { x: 0, z: 1, space, wheelie: true }, () => 0, assert.fail)
+      animate(i / 120, 1 / 120)
+      assert.ok(Math.abs(old - player.pitch) < 0.05)
+      old = player.pitch
+      if (model === 'Panda') {
+        assert.equal(player.pitch, 0)
+        continue
+      }
+      const height = (w) => w.getWorldPosition(new T.Vector3()).y
+      top = Math.max(top, height(front))
+      assert.ok(Math.abs(height(back) - 0.391) < 0.01)
+      for (const s of [-1, 1]) {
+        const position = (root, name) => root.getObjectByName(name + s).getWorldPosition(new T.Vector3())
+        assert.ok(position(scooter, 'grip').distanceTo(position(rider, 'palm')) < 1e-5)
+      }
+    }
+    assert.ok(player.pitch < 0.001)
+    if (model !== 'Panda') assert.ok(top > 1.5)
+  }
+  player.vehicle = 'Symphony'
+})
+
+test('running has an aerial phase, planted soles through turns and an even cadence', () => {
+  const runner = person(new T.Scene())
+  const last = [null, null]
+  let steps = 0,
+    flight = 0
+  for (let frame = 0; frame < 600; frame++) {
+    const t = frame / 120,
+      a = t * 0.52
+    runner.root.rotation.y = a
+    runner.root.position.set(((1 - Math.cos(a)) * 7) / 0.52, 0, (Math.sin(a) * 7) / 0.52)
+    runner.pose(t, 0, 1, 0, 0, (t * 7) / 3.4, false, 7)
+    if (!runner.limbs.some((l) => l.contact)) flight++
+    for (const [i, l] of runner.limbs.entries()) {
+      if (!l.contact) {
+        last[i] = null
+        continue
+      }
+      const foot = l.foot.getWorldPosition(new T.Vector3())
+      if (last[i]) assert.ok(last[i].distanceTo(foot) < 1e-6)
+      else steps++
+      last[i] = foot
+    }
+  }
+  assert.ok(steps >= 20 && steps <= 22)
+  assert.ok(flight > 150 && flight < 250)
 })

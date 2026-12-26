@@ -26,12 +26,18 @@ export function controls(action) {
   })
   addEventListener('keyup', (e) => keys.delete(e.code))
   $('use').onclick = () => action('KeyE')
-  $('jump').onpointerdown = (e) => {
-    e.target.setPointerCapture(e.pointerId)
-    keys.add('Space')
-    action('Space')
+  for (const [id, code] of [
+    ['jump', 'Space'],
+    ['wheelie', 'KeyQ'],
+  ]) {
+    const button = $(id)
+    button.onpointerdown = (e) => {
+      button.setPointerCapture(e.pointerId)
+      keys.add(code)
+      action(code)
+    }
+    button.onlostpointercapture = () => keys.delete(code)
   }
-  $('jump').onlostpointercapture = () => keys.delete('Space')
   canvas.onpointerdown = (e) => {
     if (finger != null) return
     action('touch', e)
@@ -77,7 +83,7 @@ export function controls(action) {
         'KeyE',
         'KeyM',
         'KeyF',
-        null,
+        'KeyQ',
         'KeyR',
         null,
         null,
@@ -101,6 +107,7 @@ export function controls(action) {
       z: (v - u) * scale,
       fast: key('ShiftLeft', 'ShiftRight') || Math.hypot(x, y) > 0.93 || pad?.buttons[7]?.pressed,
       space: keys.has('Space') || last[0],
+      wheelie: keys.has('KeyQ') || last[5],
     }
   }
 }

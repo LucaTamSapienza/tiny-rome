@@ -1,6 +1,5 @@
 import { spanRequired } from './framing.js'
 import { T, ease, mix, pi } from './toys.js'
-import { player as p } from './ride.js'
 import { camera, scene, state } from './set.js'
 import { $ } from './input.js'
 export function view() {
@@ -70,8 +69,10 @@ export function view() {
   let width = 18,
     lift = 0,
     leadX = 0,
-    leadZ = 0
-  return function draw(dt) {
+    leadZ = 0,
+    elevationY = 0,
+    spread = 0
+  return function draw(dt, p) {
     const speed = p.speed,
       aspect = camera.aspect
     const wide = state.map
@@ -90,7 +91,9 @@ export function view() {
         state.campus ? 36 : 0,
         state.shop ? 23 : 0,
       ) * horizontal
-    width = mix(width, goal, 1 - Math.exp(-dt * 5.2))
+    const damping = 1 - Math.exp(-dt * 8)
+    spread = mix(spread || goal, goal, damping)
+    width = mix(width, spread, damping)
     const k = 1 - Math.exp(-dt * 8)
     leadX = mix(leadX, p.vx * 0.675, k)
     leadZ = mix(leadZ, p.vz * 0.675, k)
@@ -105,7 +108,8 @@ export function view() {
     )
     lift = mix(lift, targetLift, 1 - Math.exp(-dt * 7))
     const rider = state.follow || p
-    const focalY = rider.y * 0.78 + 0.83 + lift * ease(1 - speed / 9)
+    elevationY = mix(elevationY, rider.y, 1 - Math.exp(-dt * (p.launch ? 14 : 8)))
+    const focalY = elevationY * (p.launch ? 0.78 : 0.61) + 0.83 + lift * ease(1 - speed / 9)
     const needed = spanRequired(
       p.vx,
       p.vz,
@@ -116,9 +120,12 @@ export function view() {
     )
     focus.set(rider.x + leadX, focalY, rider.z + leadZ).multiplyScalar(1 - wide)
     focus.y += wide * (state.ending ? 1 : 14)
+    // Round the transition to the safety limit on a tight bend.
+    const delta = Math.max(0, 3 - Math.abs(width - needed))
+    const framed = Math.max(width, needed) + (delta * delta) / 12
     width = Math.max(width, needed)
     const w = mix(
-      Math.max(needed, width * Math.min(1, Math.max(0.68, aspect))),
+      Math.max(needed, framed * Math.min(1, Math.max(0.68, aspect))),
       Math.max(aspect < 0.8 ? 298 : 334, 212 * aspect),
       wide,
     )

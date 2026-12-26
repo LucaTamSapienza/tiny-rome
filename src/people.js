@@ -1,5 +1,6 @@
-import { T, box, ball, tube, group, span, clamp, mix, ease, pi, turn } from './toys.js'
-import { player as p, bike } from './ride.js'
+import { T, box, ball, tube, group, span, clamp, ease, pi, turn } from './toys.js'
+import { footfall } from './stride.js'
+import { player, bike } from './ride.js'
 
 const navy = '#202856',
   ash = '#a6c4e3',
@@ -106,45 +107,56 @@ export function person(parent, look = {}) {
     })
   }
   for (const limb of limbs) limb.hand.name = 'palm' + limb.s
-  function pose(t, u = 0, stride = 0, jump = 0, work = 0, travel = 0, seated = false) {
-    const step = travel / 1.82
-    const bob = Math.cos(step * 4 * pi) * stride * 0.05
-    body.position.y = 1.025 + 0.171 * u + bob + 0.012 * Math.sin(3 * t)
-    body.rotation.x = 0.145 * u + 0.135 * stride
+  function pose(
+    t,
+    u = 0,
+    stride = 0,
+    jump = 0,
+    work = 0,
+    step = 0,
+    seated = false,
+    speed = 4,
+    lean = 0,
+    lift = 0,
+  ) {
+    const run = ease((speed - 4) / 3)
+    const beat = 2 * pi * step
+    const weight = stride * (1 - jump)
+    const bob = -Math.cos(beat * 2 - 2.4) * weight * (0.034 + run * 0.041)
+    const twist = Math.cos(beat - 0.42) * weight
+    body.position.x = 0.038 * Math.sin(beat) * weight
+    body.position.y = 1.025 + 0.171 * u + bob + 0.012 * Math.sin(3 * t) - 0.041 * weight
+    body.rotation.set(
+      0.145 * u + (0.1 + 0.18 * run) * stride + lift * 0.49,
+      (0.117 + 0.089 * run) * twist,
+      -0.035 * twist - lean * (0.13 - 0.08 * u),
+    )
     if (seated) {
       body.position.y = 0.846
       body.rotation.x = 0.139 * work
     }
-    head.rotation.x = -0.14 - 0.09 * u + 0.06 * Math.sin(t * 2)
-    head.rotation.y = (1 - stride) * (1 - u) * 0.25 * Math.sin(t * 1.6)
-    eyes.scale.y = t % 3.8 < 0.115 ? 0.08 : 1
+    head.rotation.x = -0.14 - 0.09 * u + 0.06 * Math.sin(t * 2) - 0.172 * stride + 0.18 * lift - 0.39 * bob
+    head.rotation.y =
+      (1 - stride) * (1 - u) * 0.25 * Math.sin(t * 1.6) - body.rotation.y * 0.71 + lean * 0.23
+    head.rotation.z = -body.rotation.z * 0.58 + 0.124 * lean * u
+    eyes.scale.y = 1 - 0.94 * Math.sin(pi * clamp((t % 3.8) / 0.148))
     mouth.rotation.z = jump ? pi : 0
     locks.visible = u < 0.87
     helmet.visible = !locks.visible
     for (const l of limbs) {
       const s = l.s,
         phase = (step + (s < 0 ? 0.5 : 0)) % 1,
-        swing = Math.sin(phase * 2 * pi)
-      // During stance the shoe has a fixed world anchor, even on a bend.
+        swing = -Math.cos(phase * 2 * pi - 0.34)
       const ankle = V(s * 0.16, 0.112 + 0.29 * jump, 0.025 + jump * s * 0.29)
-      if (stride > 0.02 && u === 0 && !jump) {
-        if (phase < 0.5) {
-          if (l.phase >= 0.5 || !l.active || l.plant.distanceToSquared(root.position) > 2.25) {
-            l.plant.copy(ankle)
-            l.plant.z += 0.455 - 0.91 * phase * 2
-            l.plant.applyQuaternion(root.quaternion).add(root.position)
-          }
-          ankle.copy(l.plant).sub(root.position).applyQuaternion(root.quaternion.clone().invert())
-        } else {
-          ankle.z += mix(-0.455, 0.455, ease(2 * phase - 1)) * stride
-          ankle.y -= swing * 0.28 * stride
-        }
-        l.active = true
+      l.foot.rotation.set(0, 0, 0)
+      l.contact = false
+      if (weight > 0.002 && u === 0) {
+        footfall(root, l, ankle, phase, weight, run, speed)
       } else l.active = false
       l.phase = phase
       ankle.lerp(V(0.259 * s, 0.531, 0.52), u)
       ankle.y += Math.sin(pi * u) * (s > 0 ? 0.5 : 0.84)
-      const hip = V(s * 0.151, body.position.y - 0.035, 0)
+      const hip = V(s * 0.151 + body.position.x, body.position.y - 0.035, 0.043 * twist * s)
       const knee = hip.clone().lerp(ankle, 0.5)
       knee.z +=
         Math.max(0.035, Math.sqrt(Math.max(0, 0.198 - hip.distanceToSquared(ankle) * 0.25))) * 0.69 +
@@ -157,11 +169,14 @@ export function person(parent, look = {}) {
       fit(l.thigh, hip, knee)
       fit(l.shin, knee, ankle)
       l.foot.position.copy(ankle)
-      const shoulder = V(s * 0.357, body.position.y + 0.552, body.rotation.x * 0.5)
+      const shoulder = V(s * 0.357, 0.552, 0)
+        .applyQuaternion(body.quaternion)
+        .add(body.position)
+      const pump = stride * (1 - jump * 0.72)
       const hand = V(
-        0.405 * s,
-        0.916 + bob + Math.abs(swing) * stride * 0.12,
-        0.07 - Math.cos(phase * 2 * pi) * stride * 0.46,
+        0.405 * s + body.position.x - lean * 0.06 * pump,
+        0.916 + bob + pump * (swing ** 2 * 0.1 + run * (0.32 + 0.156 * swing)),
+        0.07 + (swing * (0.44 + run * 0.045) + run * 0.124) * pump,
       )
       hand.y += jump * 0.53 + work * (0.58 + 0.1 * s * Math.sin(t * 5))
       hand.z += work * 0.46
@@ -169,9 +184,9 @@ export function person(parent, look = {}) {
         hand.set(s * 0.247, 1.128 + work * (0.2 + 0.048 * s * Math.sin(16 * t)), 0.426 + work * 0.345)
       hand.lerp(V(0.461 * s, 1.56, 0.912), ease(u * 1.48))
       const elbow = shoulder.clone().lerp(hand, 0.52)
-      elbow.z -= 0.105
+      elbow.z -= 0.105 + 0.193 * pump * run
       elbow.x += s * (0.035 + 0.13 * u)
-      elbow.y -= 0.14 * (u + work)
+      elbow.y -= 0.14 * (u + work) + 0.111 * pump * (run + swing * 0.4)
       fit(l.arm, shoulder, elbow)
       fit(l.sleeve, elbow, hand)
       l.hand.position.copy(hand)
@@ -307,33 +322,45 @@ export function heroes(scene) {
     sym = scooter(scene),
     fifty = scooter(scene, '#252231', false)
   for (const model of [luca, sym, fifty]) silhouette(model.root)
-  let wheelie = 0,
-    prev = 0
-  return (t, dt) => {
+  let prev = false
+  return (t, dt, p = player) => {
     const u = ease(p.seat),
       a = luca.root
-    wheelie = mix(wheelie, p.ride && p.boost && !p.brake ? 0.235 : 0, 1 - Math.exp(-7 * dt))
+    const wheelie = p.pitch
     sym.root.visible = p.vehicle !== 'Panda' && p.vehicle !== 'Peugeot 50'
     fifty.root.visible = p.vehicle === 'Peugeot 50'
     a.visible = p.vehicle !== 'Panda' || u < 0.79
-    if (p.vehicle === 'Panda') wheelie = 0
-    sym.root.position.set(bike.x, bike.y || 0, bike.z)
-    sym.root.rotation.y = bike.a
+    const chassis = p.ride ? p : bike
+    sym.root.position.set(chassis.x, chassis.y || 0, chassis.z)
+    sym.root.rotation.y = chassis.a
     sym.hull.rotation.set(-wheelie, 0, -p.lean * 0.42 * u)
     fifty.root.position.copy(sym.root.position)
     fifty.root.rotation.copy(sym.root.rotation)
     fifty.hull.rotation.copy(sym.hull.rotation)
-    if (p.ride) for (const w of sym.wheels) w.rotation.x += (dt * p.speed) / 0.397
-    if (p.ride && !prev) {
-      p.start = { x: a.position.x, y: a.position.y, z: a.position.z, a: a.rotation.y }
+    if (p.ride) {
+      for (const model of [sym, fifty]) for (const w of model.wheels) w.rotation.x += (dt * p.speed) / 0.397
     }
-    const from = p.ride ? p.start : p
+    if (p.ride && !prev) {
+      player.start = { x: a.position.x, y: a.position.y, z: a.position.z, a: a.rotation.y }
+    }
+    const from = p.ride ? player.start : p
     sym.g.updateWorldMatrix(true, false)
     const seat = sym.g.localToWorld(V(0, 0, -0.272))
     a.position.set(from.x, from.y, from.z).lerp(seat, u)
     a.position.y += Math.sin(pi * u) * 0.24
-    a.rotation.set(-wheelie * u, from.a + turn(from.a, bike.a) * u, sym.hull.rotation.z * u, 'YXZ')
-    luca.pose(t, u, clamp(p.speed / 3) * (1 - u), clamp((p.y - (p.floor || 0)) * 2), 0, p.distance)
+    a.rotation.set(-wheelie * u, from.a + turn(from.a, chassis.a) * u, sym.hull.rotation.z * u, 'YXZ')
+    luca.pose(
+      t,
+      u,
+      p.gait * (1 - u),
+      ease((p.y - p.floor) * 1.5),
+      0,
+      p.cycle,
+      false,
+      p.speed,
+      p.lean,
+      wheelie,
+    )
     prev = p.ride
     return a.position
   }

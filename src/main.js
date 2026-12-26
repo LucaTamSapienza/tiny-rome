@@ -25,7 +25,7 @@ import {
   camera,
   place,
 } from './set.js'
-import { player as p, bike, mount, drive, warp, near, home } from './ride.js'
+import { player as p, bike, mount, presentation, drive, warp, near, home } from './ride.js'
 import { controls, $ } from './input.js'
 import { heroes } from './people.js'
 import { view } from './view.js'
@@ -138,21 +138,24 @@ function frame(now) {
   )
   setText(
     'guide',
-    'WASD / arrows · Move　Shift · ' + (p.ride ? 'Boost　Space · Brake　H · Horn' : 'Sprint　Space · Jump'),
+    'WASD / arrows · Move　Shift · ' +
+      (p.ride ? 'Boost　Space · Brake　Q · Wheelie　H · Horn' : 'Sprint　Space · Jump'),
   )
+  $('wheelie').hidden = !p.ride || p.vehicle === 'Panda'
   setText('jump', p.ride ? 'Brake' : 'Jump')
   stuck = Math.hypot(input.x, input.z) > 0.4 && p.speed < 0.5 ? stuck + dt : 0
   $('reset').hidden = stuck < 1.6
   if (!p.ride) bike.y = ground(bike.x, bike.z)
   const catDist = cat.update(state.time, dt)
   state.catView = clamp(1 - (catDist - 23) / 22) * 49
-  state.follow = animate(state.time, dt)
+  const pose = presentation(lag * 120)
+  state.follow = animate(state.time, dt, pose)
   sound(state.time, catDist)
   shoes.position.set(p.x, 0.056 + ground(p.x, p.z), p.z)
   tires.position.set(bike.x, 0.049 + ground(bike.x, bike.z), bike.z)
   tires.rotation.set(-Math.PI / 2, bike.a, 0, 'YXZ')
   setText('hint', state.hint || '')
   hud()
-  draw(dt)
+  draw(dt, pose)
 }
 requestAnimationFrame(frame)
