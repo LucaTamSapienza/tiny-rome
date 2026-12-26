@@ -221,16 +221,24 @@ export function scooter(parent, color = '#bec5cf', full = true) {
 }
 export function heroes(scene) {
   const luca = person(scene),
-    sym = scooter(scene)
+    sym = scooter(scene),
+    fifty = scooter(scene, '#252231', false)
   let wheelie = 0,
     prev = 0
   return (t, dt) => {
     const u = ease(p.seat),
       a = luca.root
     wheelie = mix(wheelie, p.ride && p.boost && !p.brake ? 0.235 : 0, 1 - Math.exp(-7 * dt))
+    sym.root.visible = p.vehicle !== 'Panda' && p.vehicle !== 'Peugeot 50'
+    fifty.root.visible = p.vehicle === 'Peugeot 50'
+    a.visible = p.vehicle !== 'Panda' || u < 0.79
+    if (p.vehicle === 'Panda') wheelie = 0
     sym.root.position.set(bike.x, bike.y || 0, bike.z)
     sym.root.rotation.y = bike.a
     sym.hull.rotation.set(-wheelie, 0, -p.lean * 0.42 * u)
+    fifty.root.position.copy(sym.root.position)
+    fifty.root.rotation.copy(sym.root.rotation)
+    fifty.hull.rotation.copy(sym.hull.rotation)
     if (p.ride) for (const w of sym.wheels) w.rotation.x += (dt * p.speed) / 0.397
     if (p.ride && !prev) {
       p.start = { x: a.position.x, y: a.position.y, z: a.position.z, a: a.rotation.y }

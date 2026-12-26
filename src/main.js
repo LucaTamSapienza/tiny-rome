@@ -1,3 +1,4 @@
+import { trips } from './trips.js'
 import { desk } from './desk.js'
 import { keyboard } from './keys.js'
 import { arena } from './arena.js'
@@ -41,6 +42,7 @@ workshop()
 arena()
 keyboard()
 desk()
+trips()
 state.meow = cat.horn
 bake(town)
 place('Lulù', -86, -27)

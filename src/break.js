@@ -130,7 +130,7 @@ export function prop(x, z, kind, callback) {
 
   const body = solid(x, z, w, d, (r, b) => {
     if (r.y - (r.floor || 0) > h) return true
-    if (kind === 'fort' && !(r.ride && r.boost)) {
+    if (kind === 'fort' && !(r.ride && (r.boost || r.vehicle === 'Panda'))) {
       say('Hold boost. The wall started it.', 1.8)
       return false
     }

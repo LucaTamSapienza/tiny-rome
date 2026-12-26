@@ -79,6 +79,7 @@ export function view() {
       Math.max(
         18 + 12 * p.seat + Math.max(0, speed - 10) * 1.5,
         state.catView || 0,
+        p.launch ? 74 : 0,
         state.office ? 24 : 0,
         state.arena ? 27 : 0,
         state.campus ? 34 : 0,

@@ -27,6 +27,7 @@ export function solid(x, z, w, d, hit) {
   return b
 }
 export function warp(x, z) {
+  player.launch = 0
   player.trip = (player.trip || 0) + 1
   Object.assign(player, { x, z, y: 0, vy: 0, vx: 0, vz: 0, speed: 0 })
   Object.assign(bike, { y: 0, x: x + (player.ride ? 0 : 1.65), z: z - (player.ride ? 0 : 0.65) })
@@ -51,7 +52,7 @@ function collide(p) {
     if (!b.live) continue
     const dx = p.x - b.x,
       dz = p.z - b.z,
-      r = p.ride ? 0.58 : 0.37
+      r = p.ride ? (p.vehicle === 'Panda' ? 1.09 : 0.58) : 0.37
     const ax = b.w + r - Math.abs(dx),
       az = b.d + r - Math.abs(dz)
     if (ax <= 0 || az <= 0 || b.hit?.(p, b)) continue
@@ -68,6 +69,23 @@ function collide(p) {
 }
 export function drive(dt, input, ground, fall) {
   const p = player
+  if (p.coffee > 0) p.coffee = Math.max(0, p.coffee - dt)
+  if (p.launch) {
+    p.launch += dt / 3.5
+    const f = Math.min(p.launch, 1)
+    Object.assign(p, {
+      x: -106 + 177 * f,
+      z: 47 - 16 * f,
+      y: Math.sin(Math.PI * f) * 32,
+      a: 1.67,
+      speed: 0,
+      vx: 0,
+      vz: 0,
+    })
+    if (p.ride) Object.assign(bike, { x: p.x, z: p.z, y: p.y, a: p.a })
+    if (f === 1) p.launch = 0
+    return
+  }
   p.seat = clamp(p.seat + (p.ride ? 1 : -1) * dt * 1.7)
   if (p.seat !== Number(p.ride)) return
   if (p.cool > 0) {
@@ -83,7 +101,8 @@ export function drive(dt, input, ground, fall) {
   const steer = turn(p.a, desired)
   p.a += clamp(steer, -dt * 7, dt * 7) * (p.ride ? 1 : 2)
   p.lean += (clamp(steer, -1, 1) * clamp(p.speed / 6) - p.lean) * dt * 7
-  const speed = mag * (p.ride ? (p.boost ? 20 : 11) : p.boost ? 7 : 4)
+  const model = p.vehicle === 'Peugeot 50' ? 0.61 : p.vehicle === 'Panda' ? 0.78 : 1
+  const speed = mag * (p.ride ? model * (p.boost ? (p.coffee > 0 ? 40 : 20) : 11) : p.boost ? 7 : 4)
   const grip = 1 - Math.exp(-dt * (p.ride ? (p.brake ? 2.9 : mag ? 5 : 3) : 23))
   p.vx += ((p.brake ? 0 : Math.sin(p.a) * speed) - p.vx) * grip
   p.vz += ((p.brake ? 0 : Math.cos(p.a) * speed) - p.vz) * grip
