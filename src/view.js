@@ -94,7 +94,25 @@ export function view() {
     const k = 1 - Math.exp(-dt * 8)
     leadX = mix(leadX, p.vx * 0.675, k)
     leadZ = mix(leadZ, p.vz * 0.675, k)
-    const needed = spanRequired(p.vx, p.vz, leadX, leadZ, aspect)
+    // At rest by the paws, leave room for the face above the street.
+    const watch = state.feline.z < -32 ? ease((state.catView - 25) / 19) * ease(1 - p.y / 12) : 0
+    const targetLift = Math.max(
+      state.campus ? 3.76 : state.shop ? 1.73 : 0,
+      watch * (aspect < 0.8 ? 4.7 : 11.2),
+    )
+    lift = mix(lift, targetLift, 1 - Math.exp(-dt * 7))
+    const rider = state.follow || p
+    const focalY = rider.y * 0.78 + 0.83 + lift * ease(1 - speed / 9)
+    const needed = spanRequired(
+      p.vx,
+      p.vz,
+      leadX + rider.x - p.x,
+      leadZ + rider.z - p.z,
+      aspect,
+      focalY - (p.floor || 0),
+    )
+    focus.set(rider.x + leadX, focalY, rider.z + leadZ).multiplyScalar(1 - wide)
+    focus.y += wide * (state.ending ? 1 : 14)
     width = Math.max(width, needed)
     const w = mix(
       Math.max(needed, width * Math.min(1, Math.max(0.68, aspect))),
@@ -103,16 +121,6 @@ export function view() {
     )
     const elevation = mix(0.746, state.map ? 1.14 : 0.637, wide)
     const distance = w / (2 * Math.tan((13 * pi) / 180) * aspect)
-    const rider = state.follow || p
-    focus.set(rider.x + leadX, rider.y * 0.78 + 0.83, rider.z + leadZ).multiplyScalar(1 - wide)
-    // At rest by the paws, leave room for the face above the street.
-    const watch = state.feline.z < -32 ? ease((state.catView - 25) / 19) * ease(1 - p.y / 12) : 0
-    const targetLift = Math.max(
-      state.campus ? 3.76 : state.shop ? 1.73 : 0,
-      watch * (aspect < 0.8 ? 4.7 : 11.2),
-    )
-    lift = mix(lift, targetLift, 1 - Math.exp(-dt * 7))
-    focus.y += wide * (state.ending ? 1 : 14) + lift * (1 - wide) * ease(1 - speed / 9)
     const yaw = mix(pi / 4, state.map ? 0.14 : 0.24, wide)
     offset.set(
       Math.sin(yaw) * Math.cos(elevation),

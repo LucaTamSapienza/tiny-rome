@@ -23,22 +23,35 @@ test('the ground 1.5 seconds ahead stays in frame in every compass direction', (
   for (const ratio of [390 / 844, 844 / 390, 1280 / 800, 1920 / 1080, 1]) {
     camera.aspect = ratio
     camera.updateProjectionMatrix()
-    for (const speed of [4, 7, 11, 20, 40]) {
-      for (let i = 0; i < 360; i++) {
-        const u = Math.sin((i * Math.PI) / 180) * speed,
-          v = Math.cos((i * Math.PI) / 180) * speed
-        const width = Math.max(spanRequired(u, v, 0.675 * u, 0.675 * v, ratio), 12)
-        const distance = width / (2 * ratio * Math.tan((13 * Math.PI) / 180))
-        focus.set(0.675 * u, 0.83, 0.675 * v)
-        camera.position
-          .set(Math.cos(a) * Math.SQRT1_2, Math.sin(a), Math.cos(a) * Math.SQRT1_2)
-          .multiplyScalar(distance)
-          .add(focus)
-        camera.lookAt(focus)
-        camera.updateMatrixWorld()
-        for (const t of [0, 1.5]) {
-          point.set(u * t, 0, v * t).project(camera)
-          assert.ok(Math.max(Math.abs(point.x), Math.abs(point.y)) < 1)
+    // Cruise, accelerate and turn with the previous frame's camera lead at different heights.
+    for (const [lead, lateral, height] of [
+      [0.675, 0, 0.83],
+      [0, 0, 0.83],
+      [-0.2, 0.46, 0.83],
+      [0.4, 0.15, 4.59],
+      [0.5, -0.4, 2.56],
+      [0.675, 0, 12.03],
+      [0.25, 0, -3.49],
+    ]) {
+      for (const speed of [4, 7, 11, 20, 40]) {
+        for (let i = 0; i < 360; i++) {
+          const u = Math.sin((i * Math.PI) / 180) * speed,
+            v = Math.cos((i * Math.PI) / 180) * speed
+          const x = lead * u + lateral * v,
+            z = lead * v - lateral * u
+          const width = Math.max(spanRequired(u, v, x, z, ratio, height), 12)
+          const distance = width / (2 * ratio * Math.tan((13 * Math.PI) / 180))
+          focus.set(x, height, z)
+          camera.position
+            .set(Math.cos(a) * Math.SQRT1_2, Math.sin(a), Math.cos(a) * Math.SQRT1_2)
+            .multiplyScalar(distance)
+            .add(focus)
+          camera.lookAt(focus)
+          camera.updateMatrixWorld()
+          for (const t of [0, 1.5]) {
+            point.set(u * t, 0, v * t).project(camera)
+            assert.ok(Math.max(Math.abs(point.x), Math.abs(point.y)) < 1)
+          }
         }
       }
     }
