@@ -44,10 +44,12 @@ function makeEar(parent, side) {
   return shell
 }
 
-function coatPattern() {
-  return canvasMap(768, 384, (c, w, h) => {
+function coatPattern(belly = false) {
+  const width = belly ? 384 : 768
+  return canvasMap(width, width / 2, (c, w, h) => {
     const pixels = c.createImageData(w, h)
-    const rgb = [fur, seal, tan].map((tone) =>
+    const palette = belly ? [tan, '#9b795f', '#d4ad81'] : [fur, seal, tan]
+    const rgb = palette.map((tone) =>
       new T.Color(tone)
         .convertLinearToSRGB()
         .toArray()
@@ -62,7 +64,7 @@ function coatPattern() {
           x = -r * Math.cos(a),
           z = r * Math.sin(a)
         const ribbon = Math.cos(x * 31 + 1.6 * Math.sin(z * 6 + x * 11) + y)
-        const color = rgb[y < -0.42 ? 2 : ribbon > 0.29 + 0.42 * Math.abs(z) ? 1 : 0]
+        const color = rgb[y < -0.42 ? 2 : ribbon > 0.29 + 0.42 * Math.abs(z) + (belly ? 0.114 : 0) ? 1 : 0]
         const k = 4 * (row * w + col)
         for (let i = 0; i < 3; i++) pixels.data[k + i] = color[i]
         pixels.data[k + 3] = 255
@@ -70,6 +72,26 @@ function coatPattern() {
     }
     c.putImageData(pixels, 0, 0)
   })
+}
+function foreleg() {
+  const g = new T.CylinderGeometry(1, 1, 1, 24, 20, true)
+  const a = g.attributes.position
+  for (let i = 0; i < a.count; i++) {
+    const y = a.getY(i) + 0.5
+    const r = 2.734 - 0.64 * y - 0.675 * ease((y - 0.81) / 0.19)
+    a.setXYZ(i, a.getX(i) * r, y, a.getZ(i) * r)
+  }
+  g.computeVertexNormals()
+  const map = canvasMap(16, 256, (c, w, h) => {
+    const tint = c.createLinearGradient(0, 0, 0, h)
+    tint.addColorStop(0.18, tan)
+    tint.addColorStop(0.57, fur)
+    c.fillStyle = tint
+    c.fillRect(0, 0, w, h)
+    c.fillStyle = seal
+    for (const y of [0.3, 0.46, 0.63]) c.fillRect(0, y * h, w, 14)
+  })
+  return [g, new T.MeshLambertMaterial({ map })]
 }
 // Taper each cheek and forehead marking against the curved face.
 function mark(face, x, y, dx, dy, radius) {
@@ -179,7 +201,17 @@ export function lulu() {
     11.4,
     15.3,
   )
-  ball(body, tan, -4, 5.1, 8, 17, 5.5, 9, true)
+  shape(
+    body,
+    new T.SphereGeometry(1, 32, 20),
+    new T.MeshLambertMaterial({ map: coatPattern(true) }),
+    -4,
+    5.1,
+    8,
+    17,
+    5.5,
+    9,
+  )
   // The tail curls forward around the haunches.
   for (let j = 0; j < 38; j++) {
     const a = pi * 0.95 - j * 0.079
@@ -200,6 +232,7 @@ export function lulu() {
   for (let j = -2; j <= 2; j++) {
     mark(face, j * 1.42, 2.38 + Math.abs(j) * 0.213, j * 0.473, 4.64 - Math.abs(j) * 0.695, 0.409)
   }
+  const [legGeometry, legMaterial] = foreleg()
   for (const s of [-1, 1]) {
     ears.push(makeEar(face, s))
     eyes.push(makeEye(face, s))
@@ -213,8 +246,7 @@ export function lulu() {
     paws.push(foot)
     const arm = group(body)
     const shoulder = new T.Vector3(9 + s * 3.4, 4.4, 6.17)
-    tube(arm, fur, 0, 0.5, 0, 2.77, 1, 0.77, 18)
-    for (const y of [0.44, 0.61, 0.78]) tube(arm, seal, 0, y, 0, 2.86 - y * 0.62, 0.061, 0.987, 18)
+    shape(arm, legGeometry, legMaterial, 0, 0, 0)
     arms.push({ arm, shoulder })
     for (const j of [-1, 1]) {
       const leg = group(cat, s * 14, 0, j * 6)
@@ -299,8 +331,8 @@ export function lulu() {
       if (i) paws[i].position.x = 14.46 + (state.reach || 0)
       const { arm, shoulder } = arms[i]
       wrist.copy(paws[i].position)
-      wrist.y += 1.78
-      wrist.z -= 1.11
+      wrist.y += 1.55
+      wrist.z -= 0.44
       wrist.sub(shoulder)
       arm.position.copy(shoulder)
       arm.scale.y = wrist.length()

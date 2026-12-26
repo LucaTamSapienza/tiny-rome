@@ -354,6 +354,12 @@ function streets(map) {
     14,
   )
   road.castShadow = false
+  // Match the exact UV phase of the street on the raised deck over the river.
+  const bridge = stone.clone()
+  bridge.repeat.x = (14 * stone.repeat.x) / 232
+  bridge.offset.x = ((116 - 34 - 7) * stone.repeat.x) / 232
+  const paving = new T.MeshLambertMaterial({ map: bridge, color: road.material.color })
+  box(scene, paving, -34, 0.227, 29, 14, 0.014, 14).castShadow = false
   for (const [x, z, w, d] of [
     [-84, 14, 15, 15],
     [-70, 14, 11, 15],

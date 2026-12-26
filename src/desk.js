@@ -95,11 +95,12 @@ function tiber() {
     const w = z === 29 ? 14 : 9
     box(spill, '#926268', 0, 0.094, z, 14, 0.264, w)
     const depth = (w - 2.26) / 12
-    for (let i = 0; i < 14; i++)
-      for (let j = 0; j < 12; j++) {
-        const tone = ['#a57571', '#a57470', '#a07170', '#9f6a66'][(i * 3 + j * j + i * j) % 4]
-        box(spill, tone, i - 6.5, 0.227, z + (j - 5.5) * depth, 0.977, 0.014, depth - 0.027)
-      }
+    if (z !== 29)
+      for (let i = 0; i < 14; i++)
+        for (let j = 0; j < 12; j++) {
+          const tone = ['#a57571', '#a57470', '#a07170', '#9f6a66'][(i * 3 + j * j + i * j) % 4]
+          box(spill, tone, i - 6.5, 0.227, z + (j - 5.5) * depth, 0.977, 0.014, depth - 0.027)
+        }
     if (z === 29) for (const x of [-4, 0, 4]) box(spill, '#ffdb98', x, 0.25, z, 1.48, 0.027, 0.119)
     for (const s of [-1, 1]) {
       for (let j = 0; j < 10; j++)
@@ -283,7 +284,7 @@ export function desk() {
     pine(x, z, 0.83)
   for (const x of [-24, 1, 25, 48, 69, 101]) {
     lamp(x, 36.73)
-    lamp(x - 4, 21)
+    if (x !== -24) lamp(x - 4, 21)
   }
   for (const [x, z, w, d] of [
     [34, 1, 10, 2.46],
