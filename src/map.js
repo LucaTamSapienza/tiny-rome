@@ -1,6 +1,6 @@
-import { state, places, scene, say, hooks, ticks } from './set.js'
-import { player as p, bike, warp } from './ride.js'
-import { audio, note } from './sound.js'
+import { state, places, say, hooks } from './set.js'
+import { player as p, warp } from './ride.js'
+import { note } from './sound.js'
 import { $ } from './input.js'
 export function navigation() {
   places.sort((a, b) => (a.part ?? 99) - (b.part ?? 99))

@@ -1,4 +1,4 @@
-import { T, box, group, put, random, mat, pi } from './toys.js'
+import { T, group, put, mat, pi } from './toys.js'
 import { player as p, near } from './ride.js'
 import { $ } from './input.js'
 export const scene = new T.Scene(),
@@ -187,6 +187,6 @@ export function uncover() {
       dz = z - p.z
     const u = Math.max(0, dx - w / 2, dz - d / 2),
       v = Math.min(dx + w / 2, dz + d / 2, (h - p.y) * 0.71)
-    g.visible = state.map || state.intro < 0.8 || u > v
+    g.visible = state.map || state.intro < 0.8 || state.ending > 1 || u > v
   }
 }

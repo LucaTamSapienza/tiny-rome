@@ -1,6 +1,6 @@
 import { T, box, ball, tube, group, span, random, pi, clamp } from './toys.js'
-import { scene, town, sign, place, action, shade, glow, say, bake, ticks, state, canvasMap } from './set.js'
-import { player as p, near, warp, solid, mount, bike } from './ride.js'
+import { scene, sign, place, action, shade, say, bake, ticks, state, canvasMap } from './set.js'
+import { player as p, near, warp, solid, mount } from './ride.js'
 import { garden, pot, leaves, lamp } from './rome.js'
 import { person } from './people.js'
 import { earn } from './parts.js'
@@ -42,9 +42,9 @@ export function office() {
     const frame = z === -3 ? roof : floor
     for (let i = -6; i <= 6; i++) {
       const x = 55 + i * 2
-      if (z === -3 && Math.abs(i) < 1) continue
+      if (i === 0) continue
       box(frame, ink, x, 2.18, z, 0.13, 4.36, 0.174)
-      if (i < 6 && (z !== -3 || i !== -1)) box(frame, glass, x + 1, 2.13, z, 2, 4.22, 0.14)
+      if (i < 6 && i !== -1) box(frame, glass, x + 1, 2.13, z, 2, 4.22, 0.14)
     }
     box(frame, ink, 55, 4.28, z, 24, 0.19, 0.172)
   }
@@ -343,6 +343,7 @@ export function office() {
         dodge = clamp(1.48 - d)
       human.root.position.set(x + (x > p.x ? 1 : -1) * dodge, 0.112, z)
       human.root.rotation.y = d < 3 ? Math.atan2(p.x - x, p.z - z) : 0.48 + Math.sin(t * 0.96 + i) * 0.44
+      shadow.position.x = mark.position.x = human.root.position.x
       mark.position.y = 3 + 0.107 * Math.sin(t * 3 + i)
       human.pose(t + i, 0, 0, i === 7 ? Math.max(0, Math.sin(t * 2)) * 0.707 : 0, i % 3 === 0 ? 0.73 : 0.1)
     }

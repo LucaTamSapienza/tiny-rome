@@ -1,4 +1,4 @@
-import { group, box, tube, ball, clamp, pi, mix } from './toys.js'
+import { group, box, tube, ball, clamp, pi } from './toys.js'
 import { scene, state, ticks, say, glow } from './set.js'
 import { player as p } from './ride.js'
 import { note } from './sound.js'

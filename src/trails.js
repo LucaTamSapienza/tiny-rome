@@ -1,4 +1,4 @@
-import { T, box, group, clamp, random } from './toys.js'
+import { T, box, clamp, random } from './toys.js'
 import { scene, ticks, ground } from './set.js'
 import { player as p } from './ride.js'
 

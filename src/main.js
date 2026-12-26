@@ -8,7 +8,7 @@ import { workshop } from './workshop.js'
 import { campus } from './campus.js'
 import { office } from './office.js'
 import { navigation } from './map.js'
-import { T, box, ball, group, clamp, mix } from './toys.js'
+import { T, clamp } from './toys.js'
 import {
   scene,
   town,
@@ -25,14 +25,14 @@ import {
   camera,
   place,
 } from './set.js'
-import { player as p, bike, mount, drive, solid, warp, near, home } from './ride.js'
+import { player as p, bike, mount, drive, warp, near, home } from './ride.js'
 import { controls, $ } from './input.js'
 import { heroes } from './people.js'
 import { view } from './view.js'
 import { district } from './rome.js'
 import { mess, debris } from './break.js'
 import { lulu } from './lulu.js'
-import { honk, audio, mute, sound, note } from './sound.js'
+import { honk, audio, mute, sound } from './sound.js'
 
 const draw = view(),
   animate = heroes(scene),

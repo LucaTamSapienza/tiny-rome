@@ -303,8 +303,7 @@ dialog form {
   background: #491e39;
   font-weight: bold;
 }
-.opening #intro,
-.finished #finale {
+.opening #intro {
   display: block;
 }
 :is(.opening, .finished) :is(footer, nav, #hint, #toast) {
@@ -492,7 +491,7 @@ a:focus-visible {
   top: max(124px, 15%);
   transition: opacity 0.15s;
 }
-@media (min-width: 875px) {
+@media (min-width: 1070px) {
   #toast {
     top: 29px;
     max-width: min(38vw, 460px);
@@ -503,5 +502,82 @@ a:focus-visible {
   #toast {
     top: 70px;
     max-width: 53vw;
+  }
+}
+.finished #finale {
+  display: grid;
+  grid-template-columns: auto auto auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px 16px;
+  bottom: max(2%, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: 96vw;
+  padding: 18px 22px 18px 16px;
+  border-radius: 30px;
+  background: #351932f0;
+  box-shadow: 0 6px 0 #49193666;
+}
+#finale h2 {
+  font-size: clamp(32px, 4.5vw, 61px);
+  color: #ffdd93;
+  grid-row: 1/3;
+}
+#finale p {
+  margin: 0;
+  text-align: left;
+  grid-column: 2;
+  font-size: clamp(14px, 1.5vw, 20px);
+}
+#score {
+  color: #ffd1b2;
+}
+#finale a,
+#back {
+  grid-row: 1/3;
+}
+#finale a {
+  grid-column: 3;
+}
+#back {
+  grid-column: 4;
+}
+@media (max-width: 979px) and (min-height: 501px) {
+  .finished #finale {
+    grid-template-columns: auto auto;
+    padding: 18px;
+    gap: 10px 6px;
+    bottom: max(6%, env(safe-area-inset-bottom));
+  }
+  #finale h2,
+  #finale p,
+  #finale a,
+  #back {
+    grid-row: auto;
+    grid-column: auto;
+  }
+  #finale h2,
+  #finale p {
+    grid-column: span 2;
+    text-align: center;
+  }
+  #finale h2 {
+    font-size: 41px;
+    margin-bottom: 5px;
+  }
+}
+@media (max-height: 500px) {
+  .finished #finale {
+    padding: 8px 14px;
+    gap: 3px 10px;
+  }
+  #finale p,
+  #back,
+  #finale a {
+    font-size: 12px;
+  }
+  #back,
+  #finale a {
+    padding: 10px;
   }
 }

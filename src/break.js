@@ -1,6 +1,6 @@
 import { earn } from './parts.js'
-import { T, box, ball, tube, group, span, random, pi, clamp } from './toys.js'
-import { scene, state, say, ticks, sign, shade, bake, town } from './set.js'
+import { box, ball, tube, group, random, pi, clamp } from './toys.js'
+import { scene, state, say, sign, shade } from './set.js'
 import { solid, near, player as p } from './ride.js'
 import { smash } from './sound.js'
 import { awning, pot } from './rome.js'

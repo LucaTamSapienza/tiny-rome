@@ -1,4 +1,4 @@
-import { group, ball, tube, box, span, pi, clamp } from './toys.js'
+import { group, ball, tube, box, span, pi } from './toys.js'
 import { scene, town, glow, sign, place, action, bake, state, ticks, say, hideBehind } from './set.js'
 import { player as p, solid, near, warp } from './ride.js'
 import { garden, lamp } from './rome.js'

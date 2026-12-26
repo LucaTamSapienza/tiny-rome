@@ -1,25 +1,10 @@
-import { T, box, ball, tube, group, span, random, pi, clamp, mix } from './toys.js'
-import {
-  scene,
-  town,
-  glow,
-  sign,
-  place,
-  action,
-  bake,
-  state,
-  ticks,
-  say,
-  hideBehind,
-  terrain,
-  shade,
-} from './set.js'
-import { player as p, solid, near } from './ride.js'
-import { house, garden, lamp, pine, pot, tables } from './rome.js'
+import { T, box, ball, tube, group, span, random, pi } from './toys.js'
+import { scene, town, glow, sign, place, bake, state, ticks, hideBehind, terrain, shade } from './set.js'
+import { player as p, solid } from './ride.js'
+import { house, garden, lamp, pine, tables } from './rome.js'
 import { prop } from './break.js'
 const cream = '#ffe2ad',
   rust = '#c94630',
-  teal = '#307969',
   iron = '#332638'
 function tiber() {
   const spill = group(town, -34, 0, 0)
@@ -27,13 +12,19 @@ function tiber() {
   const glass = new T.MeshBasicMaterial({
     color: '#bee9fe',
     transparent: true,
-    opacity: 0.27,
+    opacity: 0.15,
     depthWrite: false,
     side: T.DoubleSide,
   })
-  const cup = group(scene, -40, 6.74, -47)
-  cup.rotation.set(1.48, 0.46, 0, 'YXZ')
-  tube(cup, glass, 0, 0, 0, 6.4, 16, 1.08, 32)
+  const cup = group(scene, -40, 6.79, -47)
+  cup.rotation.set(1.597, 0.46, 0, 'YXZ')
+  cup.add(new T.Mesh(new T.CylinderGeometry(6.81, 6.39, 16, 36, 1, true), glass))
+  tube(cup, glass, 0, -7.79, 0, 6.36, 0.43, 1, 36)
+  shade(scene, -40, -47, 19, 27, 0.122).rotation.set(-pi / 2, 0.46, 0, 'YXZ')
+  for (const x of [-4.6, -3.4, 5.2]) {
+    const r = Math.sqrt(6.62 ** 2 - x ** 2)
+    span(cup, '!#cffbff', [x, -6.68, -r + 0.34], [x, 5.94, -r - 0.21], x === -3.4 ? 0.06 : 0.135)
+  }
   for (const s of [-1, 1]) {
     const rim = new T.Mesh(
       new T.TorusGeometry(6.6 + s * 0.21, 0.19, 8, 44),
@@ -43,11 +34,33 @@ function tiber() {
     rim.position.y = s * 8
     cup.add(rim)
   }
-  box(spill, water, 0, 0.022, 10, 8.52, 0.109, 107)
+  // The overturned tumbler feeds the river, which pools just inside the desk's stitched edge.
+  box(spill, water, 0, 0.022, 8, 8.52, 0.109, 103)
+  for (const [x, z, radius] of [
+    [-2.8, -41, 5.1],
+    [0, 59, 5.52],
+    [4.32, 58, 2.4],
+    [-3.72, 61, 2.67],
+    [-6.22, 57, 1.05],
+    [5.87, 61, 0.65],
+  ]) {
+    tube(spill, '#8bebe6', x, 0.083, z, radius, 0.17, 0.96, 32)
+    tube(spill, water, x, 0.117, z, radius * 0.91, 0.164, 0.98, 32)
+  }
+  for (const [x, z, r] of [
+    [-3.67, 62, 0.36],
+    [2.46, 62.2, 0.33],
+    [1.68, 62.8, 0.14],
+    [4.8, 59, 0.49],
+    [-3.27, -37, 0.66],
+  ]) {
+    ball(spill, '!#fff8bc', x, 0.209, z, r, 0.044, r * 0.5)
+  }
   const ripples = []
   for (let i = 0; i < 42; i++) {
     const z = i * 2.52 - 40
-    tube(spill, water, 0, 0.039, z, 4.389 + random() * 0.81, 0.096, 1, 16)
+    const radius = 4.389 + random() * 0.81
+    if (z < 59) tube(spill, water, 0, 0.039, z, radius, 0.096, 1, 16)
     for (const s of [-1, 1]) {
       const m = box(
         scene,

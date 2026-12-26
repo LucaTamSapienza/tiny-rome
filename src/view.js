@@ -1,5 +1,5 @@
 import { spanRequired } from './framing.js'
-import { T, clamp, ease, mix, group, box, pi } from './toys.js'
+import { T, ease, mix, pi } from './toys.js'
 import { player as p } from './ride.js'
 import { camera, scene, state, uncover } from './set.js'
 import { $ } from './input.js'
@@ -103,7 +103,7 @@ export function view() {
     const distance = w / (2 * Math.tan((13 * pi) / 180) * aspect)
     const rider = state.follow || p
     focus.set(rider.x + leadX, rider.y * 0.78 + 0.83, rider.z + leadZ).multiplyScalar(1 - wide)
-    focus.y += wide * 14 + (state.campus ? 2.36 * (1 - wide) : 0)
+    focus.y += wide * (state.ending ? 1 : 14) + (state.campus ? 2.36 * (1 - wide) : 0)
     const yaw = mix(pi / 4, state.map ? 0.14 : 0.24, wide)
     offset.set(
       Math.sin(yaw) * Math.cos(elevation),

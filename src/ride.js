@@ -1,5 +1,5 @@
 import { clamp, turn } from './toys.js'
-export const home = [-80, 26]
+export const home = [-80.5, 26.8]
 export const player = {
   x: home[0],
   z: home[1],
@@ -16,7 +16,8 @@ export const player = {
   brake: false,
   distance: 0,
 }
-export const bike = { x: home[0] + 1.65, z: home[1] - 0.65, a: 1.75 }
+const stand = { x: 2.15, z: -1.45, a: 1.75 }
+export const bike = { x: home[0] + stand.x, z: home[1] + stand.z, a: stand.a }
 export function near(o, x, z) {
   return Math.hypot(o.x - x, o.z - z)
 }
@@ -34,15 +35,21 @@ export function warp(x, z) {
   player.lean = 0
   player.trip = (player.trip || 0) + 1
   Object.assign(player, { x, z, y: 0, vy: 0, vx: 0, vz: 0, speed: 0 })
-  Object.assign(bike, { y: 0, x: x + (player.ride ? 0 : 1.65), z: z - (player.ride ? 0 : 0.65) })
+  Object.assign(bike, {
+    y: 0,
+    x: x + (player.ride ? 0 : stand.x),
+    z: z + (player.ride ? 0 : stand.z),
+    a: player.ride ? player.a : stand.a,
+  })
 }
 export function mount() {
   const p = player
   if (p.seat !== Number(p.ride)) return
   if (p.ride) {
     p.ride = false
-    p.x += Math.cos(bike.a) * 1.3
-    p.z -= Math.sin(bike.a) * 1.3
+    const gap = p.vehicle === 'Panda' ? 1.86 : 1.4
+    p.x += Math.cos(bike.a) * gap
+    p.z -= Math.sin(bike.a) * gap
   } else if (near(player, bike.x, bike.z) < 3.3) {
     p.ride = true
     p.x = bike.x

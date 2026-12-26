@@ -1,19 +1,6 @@
-import { T, box, ball, tube, group, span, random, pi, put } from './toys.js'
-import {
-  scene,
-  town,
-  hideBehind,
-  bake,
-  canvasMap,
-  sign,
-  shade,
-  glow,
-  ticks,
-  state,
-  terrain,
-  place,
-} from './set.js'
-import { solid, player as p } from './ride.js'
+import { T, box, ball, tube, group, span, random, pi } from './toys.js'
+import { scene, town, hideBehind, bake, canvasMap, sign, shade, glow, terrain, place } from './set.js'
+import { solid } from './ride.js'
 const cream = '#ffe2ad',
   wine = '#55223a',
   dark = '#312338',
@@ -258,7 +245,7 @@ export function district() {
       z = 20 + random() * 12
     box(town, pick(['#ffd462', '#e85759', '#fff9bc']), x, 0.045, z, 0.115, 0.016, 0.088).rotation.y = x
   }
-  const grass = box(town, '#a4b747', -101, 0.006, -8, 31, 0.044, 23, true)
+  box(town, '#a4b747', -101, 0.006, -8, 31, 0.044, 23, true)
   for (let i = 0; i < 210; i++) {
     const x = -115 + random() * 28,
       z = -18 + random() * 21

@@ -1,20 +1,6 @@
-import { T, box, ball, tube, group, span, clamp, mix, ease, pi, random } from './toys.js'
-import {
-  scene,
-  town,
-  glow,
-  sign,
-  place,
-  places,
-  action,
-  bake,
-  state,
-  ticks,
-  say,
-  hideBehind,
-  hooks,
-} from './set.js'
-import { player as p, bike, mount, warp, near } from './ride.js'
+import { T, box, ball, tube, group, clamp, mix, ease, pi } from './toys.js'
+import { scene, places, bake, state, ticks, say, hooks } from './set.js'
+import { player as p, near } from './ride.js'
 import { part } from './parts.js'
 import { note, smash } from './sound.js'
 import { $ } from './input.js'

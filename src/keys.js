@@ -1,20 +1,6 @@
-import { T, box, ball, tube, group, clamp, pi, mix } from './toys.js'
-import {
-  scene,
-  town,
-  glow,
-  sign,
-  place,
-  action,
-  bake,
-  state,
-  ticks,
-  say,
-  hideBehind,
-  terrain,
-  canvasMap,
-} from './set.js'
-import { player as p, bike, near } from './ride.js'
+import { T, box, group, mix } from './toys.js'
+import { scene, town, sign, place, state, ticks, say, hideBehind, terrain, canvasMap } from './set.js'
+import { player as p } from './ride.js'
 import { earn } from './parts.js'
 import { note } from './sound.js'
 import { shatter } from './break.js'
@@ -31,7 +17,7 @@ export function keyboard() {
   box(monitor, charcoal, 0, 6, 0, 8, 12, 4, true)
   box(monitor, '#211d31', 0, 40, 0, 112, 62, 4, true)
   const map = canvasMap(1024, 512, () => {})
-  const screen = box(monitor, new T.MeshBasicMaterial({ map }), 0, 40, 2.019, 107.8, 56.59, 0.48)
+  box(monitor, new T.MeshBasicMaterial({ map }), 0, 40, 2.019, 107.8, 56.59, 0.48)
   const c = map.image.getContext('2d')
   function repaint(text) {
     c.fillStyle = '#372238'

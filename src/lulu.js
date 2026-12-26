@@ -1,7 +1,6 @@
 import { T, box, ball, tube, group, span, clamp, ease, mix, pi, shape } from './toys.js'
-import { scene, terrain, state, say, shade, bake } from './set.js'
+import { scene, terrain, state, say, shade } from './set.js'
 import { player as p, near } from './ride.js'
-import { note } from './sound.js'
 const fur = '#907767',
   seal = '#42343b',
   tan = '#bd9876',
@@ -101,7 +100,7 @@ export function lulu() {
     paws.push(foot)
     for (const j of [-1, 1]) {
       const leg = group(cat, s * 14, 0, j * 6)
-      const hand = paw(leg)
+      paw(leg)
       tube(leg, fur, 0, 14, 0, 2.34, 24, 1.45)
       for (let i = 0; i < 4; i++) tube(leg, seal, 0, 4 + i * 3, 0, 2.63 + i * 0.177, 1.07)
       feet.push(leg)

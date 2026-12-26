@@ -1,21 +1,7 @@
-import { T, box, ball, tube, group, span, pi, turn, clamp } from './toys.js'
-import {
-  scene,
-  town,
-  place,
-  sign,
-  say,
-  bake,
-  action,
-  ticks,
-  state,
-  glow,
-  hideBehind,
-  canvasMap,
-  shade,
-} from './set.js'
+import { T, box, ball, tube, group, pi, turn } from './toys.js'
+import { scene, town, place, sign, say, bake, action, ticks, state, glow, canvasMap } from './set.js'
 import { player as p, bike, near, solid } from './ride.js'
-import { lamp, garden, pine } from './rome.js'
+import { lamp } from './rome.js'
 import { prop } from './break.js'
 import { earn } from './parts.js'
 import { person } from './people.js'
@@ -26,7 +12,7 @@ const ivory = '#ffe1ab',
   deep = '#b05241',
   sand = '#e69e61'
 function arches() {
-  tube(town, '#a0575c', 0, 0.005, 0, 23, 0.044, 1, 80)
+  tube(town, '#a0575c', 0, 0.005, 0, 25, 0.044, 1, 80)
   tube(town, ivory, 0, 0.03, 0, 16.91, 0.068, 1, 72)
   tube(town, sand, 0, 0.071, 0, 14.61, 0.043, 1, 72)
   const arcs = []
@@ -70,7 +56,7 @@ function arches() {
       if (l === levels - 1 && i % 3 === 0) box(g, stone, 0.68, 4.163, -0.36, 1.03, 0.453, 0.91)
     }
     if (!opening) {
-      const b = solid(x, z, 2.66, 2.66, () => {
+      solid(x, z, 2.66, 2.66, () => {
         if (p.speed > 5) say('Already broken. Not my fault.', 1.61)
         return false
       })
@@ -82,7 +68,7 @@ function arches() {
       mark.rotation.y = a
       box(mark, ivory, 0, 0, 0, 2.1, 0.022, 0.16)
     }
-    if (i % 4 === 2) lamp(Math.sin(a) * 22.51, Math.cos(a) * 22.51)
+    if (i % 4 === 2 && z < 12) lamp(Math.sin(a) * 25.24, Math.cos(a) * 25.24)
   }
   ticks.push(() => {
     const cut = near(p, 0, 0) < 14.8 && !state.map
