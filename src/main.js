@@ -101,11 +101,12 @@ function frame(now) {
   const dt = Math.max(0, Math.min(0.08, (now - previous) / 1000))
   previous = now
   if (location.hash === '#work') return
+  // Remember held gamepad buttons while drawing so closing cannot immediately reopen the board.
+  const input = read()
   if ($('board').open) {
     state.brush(dt)
     return
   }
-  const input = read()
   if (!state.map) {
     state.time += dt
     if (state.intro < 1) state.intro = clamp((now - cinematicStart) / Math.max(3850, 5730 - cinematicStart))
