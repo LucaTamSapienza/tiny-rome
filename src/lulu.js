@@ -7,6 +7,86 @@ const fur = '#907767',
   ivory = '#ffdfb6',
   ear = '#cc7868'
 
+function makeEar(parent, side) {
+  const shell = group(parent, side * 5.81, 4.81, 0.12)
+  shell.rotation.z = -side * 0.51
+  const points = [],
+    colors = []
+  const triangle = (tone, a, b, c) => {
+    points.push(...a, ...b, ...c)
+    const color = new T.Color(tone)
+    for (let i = 0; i < 3; i++) colors.push(color.r, color.g, color.b)
+  }
+  // The pink patch and the rim share vertices around the fold.
+  const outside = [
+    [-3.72, -1.7, 3.8],
+    [3.72, -1.7, 3.8],
+    [0, 5.77, 0.92],
+  ]
+  const inside = [
+    [-2.81, -0.971, 3.49],
+    [2.81, -0.971, 3.49],
+    [0, 4.54, 1.34],
+  ]
+  const back = [0, -1.59, -3.47]
+  for (let i = 0; i < 3; i++) {
+    const n = (i + 1) % 3
+    triangle(seal, outside[i], outside[n], inside[i])
+    triangle(seal, inside[i], outside[n], inside[n])
+    triangle(fur, outside[n], outside[i], back)
+    triangle(ear, inside[i], inside[n], [0, 1.05, 2.44])
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+  g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  g.computeVertexNormals()
+  shape(shell, g, new T.MeshLambertMaterial({ vertexColors: true }), 0, 0, 0).receiveShadow = false
+  return shell
+}
+
+function coatPattern() {
+  return canvasMap(768, 384, (c, w, h) => {
+    const pixels = c.createImageData(w, h)
+    const rgb = [fur, seal, tan].map((tone) =>
+      new T.Color(tone)
+        .convertLinearToSRGB()
+        .toArray()
+        .map((n) => n * 255),
+    )
+    for (let row = 0; row < h; row++) {
+      const angle = (pi * (row + 0.5)) / h,
+        y = Math.cos(angle),
+        r = Math.sin(angle)
+      for (let col = 0; col < w; col++) {
+        const a = (2 * pi * (col + 0.5)) / w,
+          x = -r * Math.cos(a),
+          z = r * Math.sin(a)
+        const ribbon = Math.cos(x * 31 + 1.6 * Math.sin(z * 6 + x * 11) + y)
+        const color = rgb[y < -0.42 ? 2 : ribbon > 0.29 + 0.42 * Math.abs(z) ? 1 : 0]
+        const k = 4 * (row * w + col)
+        for (let i = 0; i < 3; i++) pixels.data[k + i] = color[i]
+        pixels.data[k + 3] = 255
+      }
+    }
+    c.putImageData(pixels, 0, 0)
+  })
+}
+// Taper each cheek and forehead marking against the curved face.
+function mark(face, x, y, dx, dy, radius) {
+  const strip = new T.PlaneGeometry(1, 1, 6, 24)
+  const { position, uv } = strip.attributes
+  const length = Math.hypot(dx, dy)
+  for (let i = 0; i < position.count; i++) {
+    const f = uv.getY(i)
+    const r = radius * (uv.getX(i) * 2 - 1) * Math.pow(Math.sin(pi * f), 0.66)
+    const a = x + dx * f + (r * dy) / length,
+      b = y + dy * f - (r * dx) / length
+    position.setXYZ(i, a, b, 7.71 * Math.sqrt(1 - (a / 9.33) ** 2 - (b / 7.33) ** 2) + 0.04)
+  }
+  strip.computeVertexNormals()
+  shape(face, strip, seal, 0, 0, 0).castShadow = false
+}
+
 // Wrap the iris around the head. Both poses share the same tapered corners.
 function makeEye(face, side) {
   const map = canvasMap(256, 200, (c, w, h) => {
@@ -88,22 +168,10 @@ export function lulu() {
     rescue = -8
   const coat = group(body, -2, 8.9, -2)
   // Put the tabby markings directly on the ellipsoid, tapering at the flanks.
-  const geometry = new T.SphereGeometry(1, 76, 44).toNonIndexed(),
-    colors = []
-  const pos = geometry.attributes.position
-  for (let i = 0; i < pos.count; i += 3) {
-    const x = pos.getX(i),
-      y = pos.getY(i),
-      z = pos.getZ(i)
-    const ribbon = Math.cos(x * 31 + 1.6 * Math.sin(z * 6 + x * 11) + y)
-    const color = new T.Color(y < -0.42 ? tan : ribbon > 0.29 + 0.42 * Math.abs(z) ? seal : fur)
-    for (let k = 0; k < 3; k++) colors.push(color.r, color.g, color.b)
-  }
-  geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   shape(
     coat,
-    geometry,
-    new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }),
+    new T.SphereGeometry(1, 48, 32),
+    new T.MeshLambertMaterial({ map: coatPattern(), flatShading: true }),
     0,
     0,
     0,
@@ -130,20 +198,13 @@ export function lulu() {
   }
   shape(face, new T.SphereGeometry(1, 56, 32), fur, 0, 0, 0, 9.33, 7.33, 7.71)
   for (let j = -2; j <= 2; j++) {
-    const stripe = ball(face, seal, j * 2.08, 4.57, 5.66 - j * j * 0.295, 0.614, 3.31, 0.501)
-    stripe.rotation.set(-0.756, 0, -j * 0.21)
+    mark(face, j * 1.42, 2.38 + Math.abs(j) * 0.213, j * 0.473, 4.64 - Math.abs(j) * 0.695, 0.409)
   }
   for (const s of [-1, 1]) {
-    const e = group(face, s * 5.61, 4.21, 0.51)
-    ears.push(e)
-    e.rotation.z = -s * 0.51
-    tube(e, seal, 0, 2, 0, 4.42, 7.32, 0.08, 3).rotation.y = pi
-    tube(e, ear, 0, 2.41, 1.39, 3.16, 5.5, 0.04, 3).rotation.y = pi
+    ears.push(makeEar(face, s))
     eyes.push(makeEye(face, s))
     for (let i = 0; i < 3; i++) {
-      const a = group(face, s * 6.91, -1.34 + i * 1.43, 4.48)
-      a.rotation.y = s * 0.78
-      ball(a, seal, 0, 0, 0, 1.91, 0.43, 0.518).rotation.z = s * 0.29
+      mark(face, s * 5.624, -2.36 + 1.311 * i, s * 2.694, 0.859, 0.266)
       span(face, ivory, [s * 2.16, -2.16, 7.73], [s * (10.44 + i * 0.48), -4.34 + i * 1.51, 8.86], 0.074)
     }
     ball(face, ivory, s * 1.45, -1.94, 7.142, 2.17, 1.6, 1.31, true)
