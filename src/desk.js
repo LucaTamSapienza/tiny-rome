@@ -1,5 +1,6 @@
+import { bedroom } from './room.js'
 import { T, box, ball, tube, group, span, random, pi } from './toys.js'
-import { scene, town, glow, sign, place, bake, state, ticks, terrain, shade } from './set.js'
+import { scene, town, glow, sign, place, bake, ticks, terrain, shade } from './set.js'
 import { player as p, solid } from './ride.js'
 import { house, garden, lamp, pine, tables, leaves } from './rome.js'
 import { prop } from './break.js'
@@ -195,23 +196,7 @@ function desktop() {
   tube(lamp, '#d33e32', -13, 50, 4, 10.71, 12, 0.21, 24)
   tube(lamp, '!#ffe48e', -13, 44, 4, 10, 0.5, 1, 24)
   glow(lamp, -13, 41, 4, 34, '#ffc44d')
-  // A window past the back edge and a painted silhouette of the skyline.
-  const wall = group(scene, 0, -8, -103)
-  box(wall, '#803547', 0, 25, -13, 810, 950, 10)
-  for (let i = 0; i < 17; i++) box(wall, '!#ff995f', -128, 3 + i * 5, -4, 120, 5.28, 0.97)
-  ball(wall, '!#fff193', -128, 27, -2, 14, 14, 2, true)
-  glow(wall, -128, 27, 0.74, 71)
-  for (let i = 0; i < 16; i++) {
-    const h = 7 + random() * 15
-    box(wall, '#793f61', -184 + 7.61 * i, h * 0.5, -0.621, 8, h, 2)
-  }
-  for (const x of [-190, -129, -68]) box(wall, iron, x, 41, 3, 4, 86, 6)
-  for (const y of [0, 45, 85]) box(wall, iron, -129, y, 3, 126, 4, 6)
-  wall.visible = false
-  ticks.push(() => {
-    wall.visible = state.intro < 1 || state.ending > 0
-  })
-  bake(wall)
+  bedroom()
 }
 function aqueduct() {
   const brick = '#b44c38'

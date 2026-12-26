@@ -290,7 +290,6 @@ dialog form {
 #finale p {
   font-size: clamp(16px, 2.15vw, 24px);
 }
-#intro button,
 #finale a,
 #finale button {
   pointer-events: auto;

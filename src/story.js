@@ -48,9 +48,6 @@ export function story(cat) {
     document.body.classList.remove('finished')
   }
   $('back').onclick = resume
-  $('skip').onclick = () => {
-    state.intro = 1
-  }
   hooks.unshift((code) => {
     if (!state.ending) return false
     if (code === 'Escape' || code === 'KeyE' || code === 'Enter') resume()

@@ -57,10 +57,7 @@ const shoes = shade(scene, 0, 0, 1.79),
 function action(code, e) {
   if ($('board').open) return
   if (navigator.userActivation?.hasBeenActive !== false) audio()
-  if (state.intro < 1) {
-    state.intro = 1
-    if (code !== 'KeyM') return
-  }
+  if (state.intro < 1) return
   for (const hook of hooks) if (hook(code, e)) return
   const target = closest()
   if (code === 'KeyE') target ? target.run() : mount()
@@ -94,13 +91,13 @@ let previous = performance.now(),
   lag = 0,
   stuck = 0
 state.intro = 0
-const cinematicStart = performance.now()
+let shown = 0
 const touch = matchMedia('(pointer:coarse)')
 function frame(now) {
   requestAnimationFrame(frame)
   const dt = Math.max(0, Math.min(0.08, (now - previous) / 1000))
   previous = now
-  if (location.hash === '#work') return
+  if (location.hash === '#work' || document.hidden) return
   // Remember held gamepad buttons while drawing so closing cannot immediately reopen the board.
   const input = read()
   if ($('board').open) {
@@ -109,7 +106,10 @@ function frame(now) {
   }
   if (!state.map) {
     state.time += dt
-    if (state.intro < 1) state.intro = clamp((now - cinematicStart) / Math.max(3850, 5730 - cinematicStart))
+    if (state.intro < 1) {
+      shown += dt
+      state.intro = clamp(shown / 5.34)
+    }
     for (lag += dt; lag >= 1 / 120; lag -= 1 / 120) {
       if (state.intro === 1 && !state.ending)
         drive(1 / 120, input, ground, () => {

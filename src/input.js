@@ -21,6 +21,7 @@ export function controls(action) {
   addEventListener('keydown', (e) => {
     if (location.hash === '#work' || $('board').open || e.metaKey || e.ctrlKey || e.altKey) return
     if (e.code === 'Space') e.preventDefault()
+    if (document.body.classList.contains('opening')) return action(e.code)
     keys.add(e.code)
     if (!e.repeat) action(e.code)
   })
@@ -39,7 +40,7 @@ export function controls(action) {
     button.onlostpointercapture = () => keys.delete(code)
   }
   canvas.onpointerdown = (e) => {
-    if (finger != null) return
+    if (finger != null || document.body.classList.contains('opening')) return
     action('touch', e)
     finger = e.pointerId
     canvas.setPointerCapture(finger)
