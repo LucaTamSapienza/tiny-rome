@@ -75,7 +75,12 @@ export function view() {
       aspect = camera.aspect
     const wide = state.map || state.ending > 0 ? 1 : 1 - ease(state.intro)
     const horizontal = Math.max(1, aspect / 1.76)
-    const goal = Math.max(18 + 12 * p.seat + Math.max(0, speed - 10) * 1.5, state.catView || 0) * horizontal
+    const goal =
+      Math.max(
+        18 + 12 * p.seat + Math.max(0, speed - 10) * 1.5,
+        state.catView || 0,
+        state.office ? 24 : 0,
+      ) * horizontal
     width = mix(width, goal, 1 - Math.exp(-dt * 5.2))
     const k = 1 - Math.exp(-dt * 8)
     leadX = mix(leadX, p.vx * 0.675, k)

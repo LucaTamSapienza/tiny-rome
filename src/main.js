@@ -1,3 +1,4 @@
+import { office } from './office.js'
 import { navigation } from './map.js'
 import { T, box, ball, group, clamp, mix } from './toys.js'
 import {
@@ -29,11 +30,13 @@ const draw = view(),
   cat = lulu()
 district()
 mess()
+office()
 bake(town)
 place('Lulù', -86, -27)
 const shoes = shade(scene, 0, 0, 1.79),
   tires = shade(scene, 0, 0, 1.95, 3.8)
 function action(code, e) {
+  if ($('board').open) return
   audio()
   if (state.intro < 1) {
     state.intro = 1
@@ -69,7 +72,7 @@ function frame(now) {
   requestAnimationFrame(frame)
   const dt = Math.max(0, Math.min(0.08, (now - previous) / 1000))
   previous = now
-  if (location.hash === '#work') return
+  if (location.hash === '#work' || $('board').open) return
   const input = read()
   if (!state.map) {
     state.time += dt
@@ -84,6 +87,7 @@ function frame(now) {
         })
       debris(1 / 120)
     }
+    state.hint = ''
     for (const tick of ticks) tick(state.time, dt)
   }
   const target = closest()
@@ -109,6 +113,7 @@ function frame(now) {
   shoes.position.set(p.x, 0.056 + ground(p.x, p.z), p.z)
   tires.position.set(bike.x, 0.049 + ground(bike.x, bike.z), bike.z)
   tires.rotation.set(-Math.PI / 2, bike.a, 0, 'YXZ')
+  $('hint').textContent = state.hint || ''
   hud()
   draw(dt)
 }

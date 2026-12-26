@@ -219,3 +219,41 @@ nav span {
     padding: 6px 12px 6px 6px;
   }
 }
+#hint {
+  position: fixed;
+  bottom: 108px;
+  text-align: center;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 800;
+  text-shadow:
+    0 2px 6px #42142c,
+    0 1px 3px #42142c;
+  pointer-events: none;
+  width: 95vw;
+}
+.map #hint {
+  display: none;
+}
+dialog {
+  background: #452136;
+  border: none;
+  padding: 16px;
+  border-radius: 20px;
+  max-width: 95vw;
+}
+dialog::backdrop {
+  background: #20092188;
+}
+#sketch {
+  display: block;
+  width: min(78vw, 640px, 116vh);
+  height: auto;
+  touch-action: none;
+  border-radius: 9px;
+}
+dialog form {
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+}
