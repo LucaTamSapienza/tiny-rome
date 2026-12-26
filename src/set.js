@@ -51,8 +51,8 @@ export function say(text, seconds = 3) {
 }
 export function hud() {
   $('toast').hidden = state.time > until || state.map
-  $('bill').textContent = 'Lulù  €' + state.bill.toLocaleString('en-IE')
-  $('parts').textContent = state.parts.size + ' / 8'
+  $('bill').textContent = 'Lulù’s bill  €' + state.bill.toLocaleString('en-IE')
+  $('parts').textContent = 'PC  ' + state.parts.size + ' / 8'
 }
 // Flatten immutable scenery into spatially bounded draws. Keep signs and lights independent.
 export function bake(root, cell = 28) {

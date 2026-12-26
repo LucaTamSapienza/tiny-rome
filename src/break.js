@@ -1,3 +1,4 @@
+import { earn } from './parts.js'
 import { T, box, ball, tube, group, span, random, pi, clamp } from './toys.js'
 import { scene, state, say, ticks, sign, shade, bake, town } from './set.js'
 import { solid, near, player as p } from './ride.js'
@@ -134,10 +135,11 @@ export function prop(x, z, kind, callback) {
       return false
     }
     if (!r.ride && (!r.boost || r.speed < 2.8)) {
-      say('Get a running start.', 1.25)
+      say('Sprint into it to break it.', 1.25)
       return false
     }
     if (callback?.(q) === false) return true
+    if (r.ride && near(r, -80, 26) < 18) earn(0)
     q.visible = b.live = false
     b.cool = 8
     state.damage++

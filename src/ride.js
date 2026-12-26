@@ -28,7 +28,7 @@ export function solid(x, z, w, d, hit) {
 }
 export function warp(x, z) {
   Object.assign(player, { x, z, y: 0, vy: 0, vx: 0, vz: 0, speed: 0 })
-  Object.assign(bike, { x: x + (player.ride ? 0 : 1.65), z: z - (player.ride ? 0 : 0.65) })
+  Object.assign(bike, { y: 0, x: x + (player.ride ? 0 : 1.65), z: z - (player.ride ? 0 : 0.65) })
 }
 export function mount() {
   const p = player
@@ -54,6 +54,8 @@ function collide(p) {
     const ax = b.w + r - Math.abs(dx),
       az = b.d + r - Math.abs(dz)
     if (ax <= 0 || az <= 0 || b.hit?.(p, b)) continue
+    if (!b.hit && ax < az && Math.abs(p.vz) < 0.5) p.vz = (dz < 0 ? -1 : 1) * p.speed * 0.56
+    if (!b.hit && az <= ax && Math.abs(p.vx) < 0.5) p.vx = (dx < 0 ? -1 : 1) * p.speed * 0.56
     if (ax < az) {
       p.x += ax * (dx < 0 ? -1 : 1)
       p.vx = 0
@@ -67,6 +69,10 @@ export function drive(dt, input, ground, fall) {
   const p = player
   p.seat = clamp(p.seat + (p.ride ? 1 : -1) * dt * 1.7)
   if (p.seat !== Number(p.ride)) return
+  if (p.cool > 0) {
+    p.cool -= dt
+    return
+  }
   const { x, z, fast, space } = input
   const mag = Math.hypot(x, z)
   p.boost = fast && mag > 0.1

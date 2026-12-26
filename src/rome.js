@@ -32,7 +32,7 @@ export function lamp(x, z, h = 3.35) {
   ball(g, dark, 0, h + 0.88, 0, 0.081)
   glow(g, 0, h + 0.35, 0, 2.95)
   shade(g, 0, 0, 1.4)
-  glow(g, 0, 0.038, 0, 5, '#ffb03d', 0.54, true)
+  glow(g, 0, 0.225, 0, 6, '#ffb03d', 0.54, true)
 }
 export function leaves(g, x, y, z, n, r, bloom = false) {
   for (let i = 0; i < n; i++) {
@@ -62,7 +62,8 @@ export function pot(g, x, y, z, size = 1) {
   return q
 }
 export function pine(x, z, s = 1) {
-  const g = group(town, x, 0, z)
+  const g = group(scene, x, 0, z)
+  hideBehind(g, x, z, 5 * s, 5 * s, 7.2 * s)
   g.scale.setScalar(s)
   shade(g, 0, 0, 4)
   tube(g, '#81402d', 0, 2.16, 0, 0.31, 4.32, 0.48, 7)
@@ -76,7 +77,7 @@ export function pine(x, z, s = 1) {
     ball(g, pick(['#799a2e', '#5b812c', '#92a82b']), dx, y, dz, 2.04, 1.12, 1.9)
   }
   leaves(g, 0, 0.2, 0, 6, 0.83)
-  solid(x, z, 0.49 * s, 0.49 * s)
+  bake(g)
 }
 export function awning(g, x, y, z, w, c = '#db3830') {
   for (let i = 0; i < 9; i++) {
@@ -105,6 +106,14 @@ export function house(x, z, w, d, h, c, name) {
   box(g, '#fc7c42', 0, h + 1.16, 0, w + 1, 0.322, 0.389, true)
   box(g, '#b63c2b', w * 0.3, h + 1.12, -0.75, 0.9, 1.39, 0.94)
   box(g, cream, w * 0.3, h + 1.8, -0.75, 1.07, 0.19, 1.12)
+  if (x % 3) {
+    const deck = group(g, 0, h + 1.19, 0)
+    box(deck, cream, 0, 0, 0, w * 0.5, 0.35, d * 0.56)
+    box(deck, '#e3a165', 0, 0.21, 0, w * 0.46, 0.095, d * 0.525)
+    for (let j = -1; j <= 1; j++) pot(deck, j * 1.35, 0.24, -1.7, 0.85)
+    if (x % 2) awning(deck, 0, 1.75, 0, w * 0.45, fern)
+    if (x % 2) for (const s of [-1, 1]) tube(deck, dark, s * w * 0.197, 0.86, -0.57, 0.051, 1.96)
+  }
   for (let k = 0; k < 4; k++) {
     const wall = group(g)
     wall.rotation.y = (k * pi) / 2
@@ -152,7 +161,7 @@ function paving() {
       for (let x = -1; x < 32; x++) {
         let u = (x + (y % 2) * 0.5) * 32,
           v = y * 25.6
-        c.fillStyle = 'hsl(' + (10 + random() * 5) + ' 52% ' + (63 + random() * 8) + '%)'
+        c.fillStyle = 'hsl(' + (10 + random() * 5) + ' 40% ' + (63 + random() * 8) + '%)'
         c.beginPath()
         c.roundRect(u, v, 31.4, 25.15, 4)
         c.fill()
@@ -166,6 +175,7 @@ function paving() {
   const road = new T.MeshLambertMaterial({ map })
   const m = box(scene, road, 0, -0.055, 0, 232, 0.111, 116)
   m.castShadow = false
+  streets(map)
   for (let x = -114; x <= 114; x += 4) {
     for (const z of [21.96, 36.04]) box(town, cream, x, 0.014, z, 3.95, 0.027, 0.169)
     box(town, '#ffdb98', x, 0.014, 29, 1.48, 0.027, 0.119)
@@ -193,6 +203,12 @@ export function district() {
   for (let i = 0; i < 24; i++)
     box(town, pick(['#c56d47', '#ce7655', '#d88251']), 0, -0.116, 6 * i - 69, 255.98, 0.148, 5.976)
   paving()
+  for (const s of [-1, 1]) {
+    for (let i = -124; i < 128; i += 4)
+      box(town, '#ffb643', i, -0.032, s * 69, 2.4, 0.043, 0.6).rotation.y = 0.26
+    for (let i = -68; i < 70; i += 4)
+      box(town, '#ffb643', s * 125, -0.032, i, 0.6, 0.043, 2.4).rotation.y = 0.26
+  }
   place('Casa', -80, 26, 0)
   house(-85, 15, 12, 10, 7.56, '#ffa845', 'CASA')
   house(-70, 14, 9, 10, 6.42, '#ed8152')
@@ -278,4 +294,96 @@ export function district() {
   }
   hideBehind(card, -110, -20, 32, 2, 11)
   bake(card)
+}
+export function garden(x, z, w, d) {
+  const g = group(town, x, 0, z)
+  box(g, '#ffe2a6', 0, 0.113, 0, w, 0.23, d, true)
+  box(g, '#759537', 0, 0.23, 0, w - 0.26, 0.124, d - 0.26, true)
+  for (let i = 0; i < Math.floor(w * d * 0.89); i++) {
+    const dx = (random() - 0.5) * (w - 0.51),
+      dz = (random() - 0.5) * (d - 0.51)
+    if (i % 7 === 1) leaves(g, dx, 0.62, dz, 6, 0.698, i % 3 === 0)
+    else {
+      for (let j = 0; j < 3; j++)
+        tube(
+          g,
+          pick(['#9cae28', '#c6ce3b', '#629333']),
+          dx + j * 0.067,
+          0.41,
+          dz,
+          0.085,
+          0.38 + random() * 0.46,
+          0.01,
+          4,
+        ).rotation.z = (j - 1) * 0.52
+    }
+  }
+  terrain.push((u, v) => (Math.abs(u - x) < w / 2 && Math.abs(v - z) < d / 2 ? 0.29 : 0))
+}
+export function tables(x, z) {
+  const g = group(town, x, 0, z)
+  for (let i = -1; i <= 1; i++) {
+    tube(g, dark, i * 2, 0.48, 0, 0.066, 0.94)
+    tube(g, cream, i * 2, 0.92, 0, 0.621, 0.097)
+    tube(g, '#fef5d6', i * 2, 0.998, 0, 0.162, 0.083)
+    tube(g, '#e24719', i * 2, 1.08, 0, 0.085, 0.14, 1.4)
+    for (let s of [-1, 1]) {
+      const chair = group(g, i * 2, 0, s * 0.931)
+      box(chair, '#ba522a', 0, 0.513, 0, 0.52, 0.123, 0.493, true)
+      box(chair, '#bc4a23', 0, 0.76, s * 0.267, 0.52, 0.544, 0.09, true)
+      for (let j of [-1, 1]) tube(chair, dark, j * 0.219, 0.24, 0, 0.048, 0.535)
+    }
+  }
+}
+function streets(map) {
+  const stone = map.clone()
+  stone.repeat.set(16, 1)
+  const road = box(
+    scene,
+    new T.MeshLambertMaterial({ map: stone, color: '#bdbee2' }),
+    0,
+    -0.013,
+    29,
+    232,
+    0.041,
+    14,
+  )
+  road.castShadow = false
+  for (const [x, z, w, d] of [
+    [-84, 14, 15, 15],
+    [-70, 14, 11, 15],
+    [-106, 12, 16, 19],
+    [-52, 14, 14, 15],
+    [-96, 46, 16, 18],
+    [-70, 46, 16, 18],
+    [-51, 46, 14, 18],
+  ]) {
+    box(town, '#eeb77e', x, 0.072, z, w, 0.151, d)
+    terrain.push((u, v) => (Math.abs(u - x) < w * 0.5 && Math.abs(v - z) < d * 0.5 ? 0.16 : 0))
+    for (const s of [-1, 1])
+      for (let i = 0; i < w; i++) {
+        box(town, cream, x - w / 2 + 0.5 + i, 0.103, z + (s * d) / 2, 0.987, 0.21, 0.376, true)
+      }
+  }
+  garden(-87, 38.7, 13, 3.8)
+  garden(-88, 4, 8, 2.4)
+  garden(-109, 38, 12, 3)
+  garden(-79, 15, 2.5, 9)
+  garden(-108, -16, 10, 3)
+  garden(-62, 44, 2.6, 13)
+  garden(-53, 38, 13, 2.3)
+  tables(-106, 20.23)
+  for (const x of [-110, -91, -84, -65, -43])
+    for (const z of [38, 3]) {
+      const g = group(town, x, 0, z)
+      for (let i = -1; i <= 1; i++) box(g, '#99532f', 0, 0.53, i * 0.216, 2.22, 0.114, 0.19, true)
+      box(g, '#ac6541', 0, 0.965, -0.341, 2.22, 0.382, 0.123, true)
+      for (const s of [-1, 1]) box(g, dark, s * 0.926, 0.356, 0, 0.136, 0.661, 0.54)
+    }
+  for (const x of [-109, -83, -64, -52])
+    for (let i = 0; i < 4; i++) {
+      const c = group(town, x + 1.6 * i, 0, 21.39)
+      tube(c, '#f4cf97', 0, 0.497, 0, 0.17, 0.93, 0.87, 8)
+      ball(c, cream, 0, 0.93, 0, 0.184)
+    }
 }

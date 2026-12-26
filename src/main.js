@@ -51,7 +51,7 @@ function action(code, e) {
     honk()
     cat.horn()
   }
-  if (code === 'KeyM') state.map = !state.map
+
   if (code === 'KeyR') warp(...home)
 }
 navigation()
@@ -78,8 +78,9 @@ function frame(now) {
       if (state.intro === 1)
         drive(1 / 120, input, ground, () => {
           cat.save()
-          say('One life down. Eight left.')
-          warp(...home)
+          say('Lulù has decided to keep you.')
+          warp(clamp(p.x, -119, 119), clamp(p.z, -62, 62))
+          p.cool = 0.7
         })
       debris(1 / 120)
     }
@@ -102,6 +103,7 @@ function frame(now) {
   stuck = Math.hypot(input.x, input.z) > 0.4 && p.speed < 0.5 ? stuck + dt : 0
   $('reset').hidden = stuck < 1.6
   const catDist = cat.update(state.time)
+  state.catView = clamp(1 - (catDist - 23) / 22) * 49
   animate(state.time, dt)
   sound(state.time, catDist)
   shoes.position.set(p.x, 0.056 + ground(p.x, p.z), p.z)

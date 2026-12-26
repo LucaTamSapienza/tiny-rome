@@ -122,7 +122,7 @@ export function lulu() {
     if (state.time - hit > 6) wake = 0
     hit = state.time
     wake++
-    if (wake === 1) say('One ear. Proceed with caution.', 1.8)
+    if (wake === 1) say('Lulù twitched an ear. Honk again?', 1.8)
     if (wake === 2) say('That eye was closed a second ago.', 1.8)
     if (wake >= 3) {
       wake = 3
@@ -158,12 +158,14 @@ export function lulu() {
         14.55 + (i ? 1 : 0) * (age < 1.4 && wake >= 3 ? Math.sin((age * pi) / 1.4) * 9 : 0)
       paws[i].position.y = i ? state.swat || 0 : 0
     }
-    const passing = lift > 0.55 && near(p, track.x, track.z) < 46 && !state.map
+    const passing = w > 0.004 && w < 0.996 && near(p, track.x, track.z) < 54 && !state.map
     body.visible = face.visible = !passing
     for (let i = 0; i < feet.length; i++) {
       const leg = feet[i],
         a = 10 * t + (i === 0 || i === 3 ? 0 : pi)
-      leg.visible = lift > 0.11
+      leg.visible =
+        lift > 0.11 &&
+        (!passing || Math.abs(leg.position.x + track.x - p.x - (leg.position.z + track.z - p.z)) > 5.2)
       leg.position.y = -28 * lift + Math.max(0, Math.sin(a)) * 5.2
       leg.position.x = (i < 2 ? -14 : 14) + Math.cos(a) * 5
     }
