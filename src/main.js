@@ -1,3 +1,4 @@
+import { story } from './story.js'
 import { trips } from './trips.js'
 import { desk } from './desk.js'
 import { keyboard } from './keys.js'
@@ -46,6 +47,7 @@ trips()
 state.meow = cat.horn
 bake(town)
 place('Lulù', -86, -27)
+story(cat)
 const shoes = shade(scene, 0, 0, 1.79),
   tires = shade(scene, 0, 0, 1.95, 3.8)
 function action(code, e) {
@@ -53,7 +55,7 @@ function action(code, e) {
   audio()
   if (state.intro < 1) {
     state.intro = 1
-    return
+    if (code !== 'KeyM') return
   }
   for (const hook of hooks) if (hook(code, e)) return
   const target = closest()
@@ -89,9 +91,9 @@ function frame(now) {
   const input = read()
   if (!state.map) {
     state.time += dt
-    state.intro = clamp(state.intro + dt / 3)
+    state.intro = clamp(state.intro + dt / 5.8)
     for (lag += dt; lag >= 1 / 120; lag -= 1 / 120) {
-      if (state.intro === 1)
+      if (state.intro === 1 && !state.ending)
         drive(1 / 120, input, ground, () => {
           cat.save()
           say('Lulù has decided to keep you.')

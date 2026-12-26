@@ -151,12 +151,14 @@ export function lulu() {
     shadow.position.set(track.x, 0.068, track.z)
     body.scale.y = 1 + 0.025 * pulse
     face.rotation.x = 0.137 + pulse * 0.018
+    face.rotation.y = state.intro < 0.4 ? 0.64 * Math.cos(state.intro * 15) : -0.12
     ears[0].rotation.z = 0.51 + Math.sin(age * 19) * 0.36 * clamp(1 - age)
     for (let i = 0; i < 2; i++) {
       eyes[i].scale.y = 0.038 + (state.intro < 0.36 || (age < 6 && wake >= 2 && i === 0) ? 1 : 0)
       paws[i].position.z =
         14.55 + (i ? 1 : 0) * (age < 1.4 && wake >= 3 ? Math.sin((age * pi) / 1.4) * 9 : 0)
       paws[i].position.y = i ? state.swat || 0 : 0
+      if (i) paws[i].position.x = 14.46 + (state.reach || 0)
     }
     const passing = w > 0.004 && w < 0.996 && near(p, track.x, track.z) < 54 && !state.map
     body.visible = face.visible = !passing

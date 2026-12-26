@@ -73,7 +73,11 @@ export function view() {
   return function draw(dt) {
     const speed = p.speed,
       aspect = camera.aspect
-    const wide = state.map || state.ending > 0 ? 1 : 1 - ease(state.intro)
+    const wide = state.map
+      ? 1
+      : state.ending
+        ? ease(state.ending / 1.2)
+        : 1 - ease((state.intro - 0.46) / 0.54)
     const horizontal = Math.max(1, aspect / 1.76)
     const goal =
       Math.max(
@@ -98,8 +102,8 @@ export function view() {
     const elevation = mix(0.746, state.map ? 1.14 : 0.637, wide)
     const distance = w / (2 * Math.tan((13 * pi) / 180) * aspect)
     focus.set(p.x + leadX, p.y * 0.78 + 0.83, p.z + leadZ).multiplyScalar(1 - wide)
-    focus.y += wide * 8 + (state.campus ? 2.36 * (1 - wide) : 0)
-    const yaw = mix(pi / 4, 0.14, wide)
+    focus.y += wide * 14 + (state.campus ? 2.36 * (1 - wide) : 0)
+    const yaw = mix(pi / 4, state.map ? 0.14 : 0.24, wide)
     offset.set(
       Math.sin(yaw) * Math.cos(elevation),
       Math.sin(elevation),
@@ -131,6 +135,7 @@ export function view() {
     sun.intensity = 3.55 - 1.42 * n
     scene.fog.color.set('#ffa77f').lerp(new T.Color('#612570'), n)
     scene.background.copy(scene.fog.color)
+    if (state.intro < 0.6 || state.ending) scene.background.set('#a74848')
     uncover()
     renderer.setRenderTarget(target)
     renderer.render(scene, camera)

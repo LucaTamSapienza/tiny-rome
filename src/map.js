@@ -3,6 +3,7 @@ import { player as p, bike, warp } from './ride.js'
 import { audio, note } from './sound.js'
 import { $ } from './input.js'
 export function navigation() {
+  places.sort((a, b) => (a.part ?? 99) - (b.part ?? 99))
   const grid = $('trips')
   let selected = 0
   function paint() {

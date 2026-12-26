@@ -257,3 +257,62 @@ dialog form {
   display: flex;
   justify-content: space-between;
 }
+#intro,
+#finale {
+  display: none;
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 6%;
+  width: 92%;
+  text-align: center;
+  text-shadow:
+    0 3px 4px #722843,
+    0 1px 9px #40143f;
+  pointer-events: none;
+}
+#intro h1,
+#finale h2 {
+  margin: 0;
+  font:
+    italic 1000 clamp(44px, 6.6vw, 92px)/1 ui-rounded,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.07em;
+  transform: rotate(-4deg);
+  text-shadow:
+    0 4px #9f3541,
+    0 7px #562236,
+    0 8px 19px #53294099;
+}
+#intro p,
+#finale p {
+  font-size: clamp(16px, 2.15vw, 24px);
+}
+#intro button,
+#finale a,
+#finale button {
+  pointer-events: auto;
+  font-weight: 800;
+  text-shadow: none;
+}
+#finale a {
+  padding: 13px;
+  border-radius: 22px;
+  background: #491e39;
+  font-weight: bold;
+}
+.opening #intro,
+.finished #finale {
+  display: block;
+}
+:is(.opening, .finished) :is(footer, nav, #hint, #toast) {
+  display: none;
+}
+@media (max-width: 680px) {
+  #intro,
+  #finale {
+    bottom: 9%;
+  }
+}

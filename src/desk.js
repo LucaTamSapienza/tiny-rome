@@ -170,7 +170,7 @@ function desktop() {
   for (const y of [0, 45, 85]) box(wall, iron, -129, y, 3, 126, 4, 6)
   wall.visible = false
   ticks.push(() => {
-    wall.visible = state.intro < 0.39 || state.ending > 0
+    wall.visible = state.intro < 1 || state.ending > 0
   })
   bake(wall)
 }
