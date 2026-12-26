@@ -47,8 +47,11 @@ export function workshop() {
     tube(machine, cream, x, 3.27, -0.17, 0.579, 0.225)
   }
   box(machine, steel, -0.653, 1.56, 0.85, 4.08, 1.018, 0.136, true)
-  const fixed = sign(machine, 'torch_adapter', -0.653, 1.56, 0.934, 3.83, 0.85, teal)
+  const fixed = group(scene, 91.347, 1.56, 6.934)
+  for (let i = 0; i < 10; i++)
+    box(fixed, i < 7 ? '!#74ffb2' : '!#ffca4f', (i - 4.5) * 0.366, 0, 0, 0.273, 0.526, 0.035, true)
   const broken = sign(machine, 'torch', -0.653, 1.56, 0.934, 3.83, 0.85, '#8e2940')
+  const label = sign(machine, 'torch_adapter', 0, 2.447, 0, 3.27, 0.82, teal, cream, 0, true)
   const wheel = group(scene, 94.293, 1.746, 6.97)
   tube(wheel, steel, 0, 0, 0, 0.84, 0.126).rotation.x = pi / 2
   for (let j = 0; j < 4; j++) box(wheel, cream, 0, 0, 0.093, 1.424, 0.11, 0.08).rotation.z = (j * pi) / 4
@@ -89,11 +92,13 @@ export function workshop() {
     const done = state.parts.has(3)
     state.shop = near(p, 92, 7) < 10
     broken.visible = !done
-    fixed.visible = light.visible = done
+    fixed.visible = label.visible = light.visible = done
     piece.visible = !done
     piece.position.set(held ? p.x : 86, (held ? p.y + 3 : 0.33) + Math.sin(t * 3) * 0.131, held ? p.z : 9)
-    if (done) wheel.rotation.z += dt * 6.92
-    else if (near(p, 91, 7) < 14)
+    if (done) {
+      wheel.rotation.z += dt * 6.92
+      for (const [i, bar] of fixed.children.entries()) bar.scale.y = 0.438 + 0.224 * Math.sin(t * 7 + i)
+    } else if (near(p, 91, 7) < 14)
       state.hint = held ? 'Fit the adapter to the machine' : 'torch  →  torch_adapter'
   })
   podium()

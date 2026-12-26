@@ -22,7 +22,17 @@ export function part(parent, i) {
   const w = [1.6, 1.51, 1.7, 1.82, 1.49, 2.4, 1.48, 2.53][i],
     h = [2.5, 1.35, 0.8, 1.93, 1.49, 1.23, 1.48, 0.67][i]
   box(g, i === 0 ? shell : i === 1 || i === 6 ? dark : board, 0, 0, 0, w, h, i === 0 ? 1 : 0.21, true)
-  if (i === 4 || i === 3) {
+  if (i === 3) {
+    box(g, dark, -0.241, 0.347, 0.149, 0.86, 0.87, 0.077, true)
+    box(g, shell, -0.241, 0.347, 0.196, 0.617, 0.618, 0.081, true)
+    for (let j = 0; j < 3; j++) {
+      box(g, j === 1 ? gold : dark, 0.289 + j * 0.18, 0.263, 0.163, 0.119, 1.144, 0.113)
+      box(g, j === 0 ? shell : dark, -0.143, -0.279 - j * 0.195, 0.163, 1.259, 0.109, 0.138)
+    }
+    for (let j = 0; j < 6; j++)
+      tube(g, gold, -0.728, -0.66 + j * 0.259, 0.16, 0.063, 0.149).rotation.x = pi / 2
+  }
+  if (i === 4) {
     box(g, gold, 0, 0, 0.142, w * 0.72, w * 0.72, 0.16, true)
     box(g, shell, 0, 0, 0.244, w * 0.56, w * 0.56, 0.085, true)
   }
@@ -60,8 +70,15 @@ export function earn(i) {
   note(1448, 0.42, 0.18, 'sine', 1644, 0.15)
   const show = (t) => {
     const f = clamp((t - start) / 2)
-    prize.position.set(p.x, p.y + 3 + f * 2.35, p.z)
-    prize.rotation.y = pi * 0.25 + f * pi * 2
+    // Keep the chips and contacts facing the player at the top of the toss.
+    const drift = i === 3 ? -1.38 : 0
+    prize.position.set(p.x + drift, p.y + 3 + f * 2.35, p.z - drift)
+    prize.rotation.set(
+      -0.59 + 0.244 * Math.cos(f * pi * 2),
+      pi * 0.25 + 0.62 * Math.sin(2 * pi * f),
+      0.103 * Math.cos(f * pi * 2),
+      'YXZ',
+    )
     prize.scale.setScalar(Math.sin(pi * f))
     if (f === 1) {
       scene.remove(prize)

@@ -134,7 +134,8 @@ export function arena() {
     const mark = group(b.group)
     box(mark, '!#baff36', 0, 1.156, 0, 1.06, 0.062, 0.28)
     for (const s of [-1, 1]) box(mark, '!#c6ff29', s * 0.586, 0.719, 0, 0.05, 0.22, 1.11)
-    sign(mark, '! ! !', 0, 1.393, 0.575, 1.18, 0.451, '#cdff43', '#30203a', pi / 4)
+    const alert = sign(mark, '!', 0, 1.791, 0, 0.81, 0.916, '#cdff43', '#30203a', pi / 4)
+    alert.rotation.x = -0.684
     glow(mark, 0, 1.57, 0, 2, '#b7ff3e', 0.86)
     mark.visible = false
     b.group.position.y = 0.095

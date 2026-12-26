@@ -62,19 +62,51 @@ export function campus() {
   box(goddess, marble, 0, 1.12, 0, 2.72, 1.06, 2.62)
   tube(goddess, bronze, 0, 3.42, 0, 1.36, 3.84, 0.435)
   tube(goddess, '#498673', 0, 5.49, 0, 0.62, 1.64, 1.54)
+  tube(goddess, gold, 0, 4.89, 0, 0.772, 0.151)
+  for (let i = -3; i <= 3; i++) {
+    const a = 0.46 * i
+    span(
+      goddess,
+      '#467866',
+      [Math.sin(a) * 1.31, 1.71, Math.cos(a) * 1.31],
+      [Math.sin(a) * 0.72, 4.78, Math.cos(a) * 0.72],
+      0.057,
+    )
+  }
   ball(head, bronze, 0, 0, 0, 0.72, 0.92, 0.79)
   tube(head, bronze, 0, 0.58, 0, 0.994, 0.774, 0.435)
+  tube(head, gold, 0, 0.21, 0, 1.009, 0.081)
+  ball(head, '#478170', 0, -0.119, 0.758, 0.115, 0.173, 0.124)
   box(head, gold, 0, 1.08, -0.18, 0.174, 0.746, 1.56, true)
   const eyes = []
   for (const s of [-1, 1]) {
+    ball(head, '#ffb84c', s * 0.305, 0.018, 0.707, 0.102, 0.067, 0.064)
     const eye = glow(head, s * 0.31, 0.029, 0.743, 0.82, '#ff5532', 1)
     eyes.push(eye)
     span(goddess, bronze, [s * 0.624, 5.94, 0], [s * 1.72, 6.98, 0.14], 0.286)
     span(goddess, bronze, [s * 1.72, 6.98, 0.14], [s * 2.12, 8.68, 0.041], 0.24)
-    ball(goddess, bronze, s * 2.12, 8.84, 0.041, 0.304, 0.51, 0.309)
+    span(goddess, gold, [s * 2.016, 8.21, 0.068], [s * 2.066, 8.44, 0.054], 0.272)
+    ball(goddess, bronze, s * 2.12, 8.84, 0.041, 0.306, 0.401, 0.192)
+    for (let j = -1; j < 3; j++)
+      span(
+        goddess,
+        bronze,
+        [s * (2.047 + j * 0.14), 9, 0.04],
+        [s * (2.135 + j * 0.187), 9.534 - Math.abs(j) * 0.123, 0.116],
+        0.089,
+      )
+    span(goddess, bronze, [s * 1.95, 8.72, 0.07], [s * 1.683, 9.041, 0.151], 0.109)
   }
-  tube(goddess, bronze, 1.76, 3.24, 0.52, 1.61, 0.23, 1, 18).rotation.x = pi / 2
-  ball(goddess, gold, 1.76, 3.24, 0.69, 0.32)
+  const shield = group(goddess, 1.324, 3.201, 0.64)
+  shield.rotation.set(-0.15, 0.48, 0, 'YXZ')
+  box(goddess, marble, 1.39, 1.26, 0.85, 1.43, 0.85, 1.34, true)
+  tube(shield, gold, 0, 0, 0, 1.61, 0.23, 1, 24).rotation.x = pi / 2
+  tube(shield, bronze, 0, 0, 0.098, 1.46, 0.226, 1, 24).rotation.x = pi / 2
+  for (let i = 0; i < 12; i++) {
+    const a = (i * pi) / 6
+    ball(shield, gold, Math.cos(a) * 1.253, Math.sin(a) * 1.253, 0.209, 0.079)
+  }
+  ball(shield, gold, 0, 0, 0.277, 0.414)
   // Keep the entire reflecting pool clear, including the travertine lip.
   solid(-57, -23, 6.36, 6.36)
   for (let i = 0; i < 24; i++) {
@@ -182,7 +214,8 @@ export function campus() {
       }
     }
     const looking = run && clock % 3.61 > 2.1
-    head.rotation.y = looking ? 0 : -1.71
+    head.rotation.y = looking ? 0 : run ? -1.71 : 0.58
+    head.rotation.x = run ? 0 : -0.29
     for (const m of eyes) m.visible = looking
     for (const m of trail) m.material.color.set(looking ? '#ff2727' : '#4affab')
     for (const [i, page] of pages.entries()) {
