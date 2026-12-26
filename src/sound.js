@@ -76,8 +76,71 @@ export function smash(kind, level = 1) {
 export function sound(t, cat) {
   if (!ctx) return
   const now = ctx.currentTime
+  ambience(t)
   engine.frequency.setTargetAtTime(44 + p.speed * 3.4 + Math.sin(39 * t) * 2, now, 0.046)
   throttle.setTargetAtTime(p.ride ? 0.071 + 0.005 * p.speed : 0, now, 0.09)
   rumble.frequency.value = 32 + Math.sin(t * 8) * 3
   fur.setTargetAtTime(Math.max(0, 1 - cat / 47) * (0.43 + 0.12 * Math.sin(5 * t)), now, 0.08)
 }
+
+// A felt hammer, a slightly stretched overtone series and a quieter second string.
+function piano(f, velocity, delay = 0) {
+  note(2500, 0.061, velocity * 0.32, 'noise', 337, delay)
+  for (const [ratio, strength, decay] of [
+    [1, 1, 3.8],
+    [1.002, 0.33, 2.38],
+    [2.001, 0.49, 1.9],
+    [3.005, 0.148, 1.16],
+    [4.011, 0.092, 0.62],
+    [6.028, 0.051, 0.37],
+  ]) {
+    const pitch = f * ratio
+    note(pitch, decay, velocity * strength, 'sine', pitch * 0.999, delay)
+  }
+}
+const harmony = [
+  [49, 56, 63, 68, 72, 78],
+  [46, 53, 61, 65, 68, 77],
+  [41, 48, 60, 67, 68, 75],
+  [44, 51, 60, 63, 70, 77],
+  [42, 49, 58, 65, 68, 73],
+  [46, 53, 60, 65, 70, 77],
+  [39, 46, 58, 65, 68, 75],
+  [44, 51, 58, 63, 72, 75],
+]
+let beat = 0,
+  due = 0,
+  bells = -1,
+  step = 0,
+  stopped = false
+function ambience(t) {
+  if (t > due) {
+    // Each recovered component changes the voicing of the next phrase.
+    const chord = harmony[(Math.floor(beat / 12) + state.parts.size) % 8]
+    const pattern = [0, null, 3, 2, 4, null, 1, null, 5, 3, null, null]
+    const index = pattern[beat % 12]
+    const pitch = (n) => 440 * 2 ** ((n - 69) / 12)
+    if (index !== null) piano(pitch(chord[index]), index === 0 ? 0.104 : 0.078)
+    if (beat % 12 === 8 && state.parts.size % 2) piano(pitch(chord[4]), 0.034, 0.23)
+    due = t + 0.323 + 0.063 * state.night
+    beat++
+  }
+  if (Math.floor(t / 48) > bells) {
+    bells = Math.floor(t / 48)
+    for (let i = 0; i < 2; i++)
+      for (const r of [1, 2.02, 2.43, 3.04]) note(325 * r, 3.145, 0.052 / r, 'sine', 323 * r, i * 1.17)
+  }
+  if (p.distance > step && !p.ride && p.y <= p.floor + 0.02 && p.speed > 0.5) {
+    step = p.distance + 0.91
+    note(585, 0.122, 0.092, 'noise', 123)
+  }
+  if (!stopped && p.brake && p.speed > 6) note(1798, 0.589, 0.266, 'noise', 471)
+  stopped = p.brake
+}
+export function silence(quiet) {
+  if (!ctx) return
+  if (quiet) ctx.suspend()
+  else ctx.resume()
+}
+addEventListener('visibilitychange', () => silence(document.hidden || location.hash === '#work'))
+addEventListener('hashchange', () => silence(location.hash === '#work'))

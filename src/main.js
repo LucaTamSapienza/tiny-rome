@@ -60,11 +60,14 @@ function action(code, e) {
   for (const hook of hooks) if (hook(code, e)) return
   const target = closest()
   if (code === 'KeyE') target ? target.run() : mount()
+  if (code === 'KeyF') mount()
+  const at = new T.Vector3(bike.x, bike.y || 0, bike.z).project(camera)
   if (
     code === 'KeyH' ||
     (code === 'touch' &&
       p.ride &&
-      Math.hypot(e.clientX - innerWidth * 0.5, e.clientY - innerHeight * 0.5) < 69)
+      Math.hypot(e.clientX - innerWidth * 0.5 * (at.x + 1), e.clientY - innerHeight * 0.5 * (1 - at.y)) <
+        69)
   ) {
     honk()
     cat.horn()

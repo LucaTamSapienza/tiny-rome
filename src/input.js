@@ -16,8 +16,10 @@ export function controls(action) {
     keys.clear()
   }
   addEventListener('blur', reset)
+  addEventListener('hashchange', reset)
+  $('board').addEventListener('close', reset)
   addEventListener('keydown', (e) => {
-    if (location.hash === '#work') return
+    if (location.hash === '#work' || $('board').open || e.metaKey || e.ctrlKey || e.altKey) return
     if (e.code === 'Space') e.preventDefault()
     keys.add(e.code)
     if (!e.repeat) action(e.code)
