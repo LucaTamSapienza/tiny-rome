@@ -1,3 +1,4 @@
+import { keyboard } from './keys.js'
 import { arena } from './arena.js'
 import { workshop } from './workshop.js'
 import { campus } from './campus.js'
@@ -37,6 +38,8 @@ office()
 campus()
 workshop()
 arena()
+keyboard()
+state.meow = cat.horn
 bake(town)
 place('Lulù', -86, -27)
 const shoes = shade(scene, 0, 0, 1.79),
@@ -112,6 +115,7 @@ function frame(now) {
   $('jump').textContent = p.ride ? 'Brake' : 'Jump'
   stuck = Math.hypot(input.x, input.z) > 0.4 && p.speed < 0.5 ? stuck + dt : 0
   $('reset').hidden = stuck < 1.6
+  if (!p.ride) bike.y = ground(bike.x, bike.z)
   const catDist = cat.update(state.time)
   state.catView = clamp(1 - (catDist - 23) / 22) * 49
   animate(state.time, dt)
