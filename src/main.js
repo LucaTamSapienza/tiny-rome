@@ -1,3 +1,4 @@
+import { arena } from './arena.js'
 import { workshop } from './workshop.js'
 import { campus } from './campus.js'
 import { office } from './office.js'
@@ -35,6 +36,7 @@ mess()
 office()
 campus()
 workshop()
+arena()
 bake(town)
 place('Lulù', -86, -27)
 const shoes = shade(scene, 0, 0, 1.79),
