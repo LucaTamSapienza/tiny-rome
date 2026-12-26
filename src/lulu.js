@@ -148,12 +148,14 @@ function legCoat() {
     c.fillStyle = seal
     for (const y of [0.504, 0.635, 0.767]) c.fillRect(0, y * h, w, 11)
   })
-  return new T.MeshLambertMaterial({ map })
+  // The desk bounces warm light into the shadow under the muzzle.
+  return new T.MeshLambertMaterial({ map, emissive: '#9a7e64', emissiveMap: map })
 }
 // From the street the top ring continues past the edge of the frame.
 // Keep the real leg length for shadows, and leave the rider a window of
 // visibility as a paw crosses the line of sight.
 function streetView(material, focus) {
+  material.transparent = true
   material.onBeforeCompile = (shader) => {
     shader.uniforms.street = focus
     shader.vertexShader =
@@ -172,12 +174,11 @@ function streetView(material, focus) {
     shader.fragmentShader =
       'uniform vec4 street; varying vec2 offsetFromRider;\n' +
       shader.fragmentShader.replace(
-        '#include <clipping_planes_fragment>',
+        '#include <opaque_fragment>',
         `
-        #include <clipping_planes_fragment>
-        float view = smoothstep(1.48, 3.8, length(offsetFromRider));
-        float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711, .005838))));
-        if (grain < (1. - view) * street.w) discard;
+        #include <opaque_fragment>
+        float edge = smoothstep(1.05, 5.2, length(offsetFromRider));
+        gl_FragColor.a *= mix(1., .105 + .895 * edge, street.w);
       `,
       )
   }
@@ -357,7 +358,7 @@ export function lulu() {
   }
   const focus = { value: new T.Vector4() }
   const legMaterial = streetView(legCoat(), focus)
-  const nails = streetView(new T.MeshLambertMaterial({ color: ivory }), focus)
+  const nails = streetView(new T.MeshLambertMaterial({ color: ivory, emissive: '#78533d' }), focus)
   for (const s of [-1, 1]) {
     ears.push(makeEar(face, s))
     eyes.push(makeEye(face, s))
