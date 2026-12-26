@@ -106,11 +106,15 @@ export function person(parent, look = {}) {
     })
   }
   for (const limb of limbs) limb.hand.name = 'palm' + limb.s
-  function pose(t, u = 0, stride = 0, jump = 0, work = 0, travel = 0) {
+  function pose(t, u = 0, stride = 0, jump = 0, work = 0, travel = 0, seated = false) {
     const step = travel / 1.82
     const bob = Math.cos(step * 4 * pi) * stride * 0.05
     body.position.y = 1.025 + 0.171 * u + bob + 0.012 * Math.sin(3 * t)
     body.rotation.x = 0.145 * u + 0.135 * stride
+    if (seated) {
+      body.position.y = 0.846
+      body.rotation.x = 0.139 * work
+    }
     head.rotation.x = -0.14 - 0.09 * u + 0.06 * Math.sin(t * 2)
     head.rotation.y = (1 - stride) * (1 - u) * 0.25 * Math.sin(t * 1.6)
     eyes.scale.y = t % 3.8 < 0.115 ? 0.08 : 1
@@ -146,6 +150,10 @@ export function person(parent, look = {}) {
         Math.max(0.035, Math.sqrt(Math.max(0, 0.198 - hip.distanceToSquared(ankle) * 0.25))) * 0.69 +
         0.17 * u
       knee.x += s * u * 0.1
+      if (seated) {
+        knee.set(s * 0.178, 0.75, 0.454)
+        ankle.set(s * 0.199, 0.114, 0.56)
+      }
       fit(l.thigh, hip, knee)
       fit(l.shin, knee, ankle)
       l.foot.position.copy(ankle)
@@ -157,6 +165,8 @@ export function person(parent, look = {}) {
       )
       hand.y += jump * 0.53 + work * (0.58 + 0.1 * s * Math.sin(t * 5))
       hand.z += work * 0.46
+      if (seated)
+        hand.set(s * 0.247, 1.128 + work * (0.2 + 0.048 * s * Math.sin(16 * t)), 0.426 + work * 0.345)
       hand.lerp(V(0.461 * s, 1.56, 0.912), ease(u * 1.48))
       const elbow = shoulder.clone().lerp(hand, 0.52)
       elbow.z -= 0.105

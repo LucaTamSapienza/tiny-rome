@@ -1,4 +1,4 @@
-import { T, box, ball, tube, group, span, random, pi, clamp } from './toys.js'
+import { T, box, ball, tube, group, span, random, pi, clamp, turn } from './toys.js'
 import { scene, sign, place, action, shade, say, bake, ticks, state, canvasMap } from './set.js'
 import { player as p, near, warp, solid, mount } from './ride.js'
 import { garden, pot, leaves, lamp } from './rome.js'
@@ -126,6 +126,7 @@ export function office() {
       for (const j of [-1, 1])
         box(floor, ink, x + i * (w * 0.5 - 0.24), 0.664, z + j * (d * 0.5 - 0.26), 0.11, 1.2, 0.11)
   }
+  let swivel
   for (const [i, x] of [52.53, 54.89, 57.22, 62.66].entries()) {
     const z = x > 60 ? -14 : -12
     box(floor, ink, x, 1.9, z, 1.62, 0.965, 0.126, true)
@@ -141,7 +142,8 @@ export function office() {
     box(floor, '#667180', x, 1.32, z + 0.646, 1.13, 0.089, 0.37, true)
     for (let j = 0; j < 3; j++)
       span(floor, ink, [x - 0.244, 1.28, z], [x + 0.48, 1.29, z - 0.153 - j * 0.085], 0.021)
-    const chair = group(floor, x, 0, z + 1.93)
+    const chair = group(i === 1 ? inside : floor, x, 0, z + 1.93)
+    if (i === 1) swivel = chair
     box(chair, ink, 0, 0.722, 0, 0.916, 0.21, 0.747, true)
     box(chair, ink, 0, 1.22, 0.407, 0.948, 1.134, 0.197, true)
     tube(chair, ink, 0, 0.39, 0, 0.074, 0.622)
@@ -246,6 +248,20 @@ export function office() {
   box(floor, orange, 45, 3.09, -7.326, 1.01, 0.67, 0.041)
   box(floor, cream, 45, 3.09, -7.284, 0.907, 0.56, 0.035)
   const rim = group(floor, 45, 2.81, -6.78)
+  // A taped free throw line around the column.
+  for (let i = 0; i < 27; i++) {
+    const a = pi * (i / 26 - 0.5)
+    box(
+      floor,
+      '#dc6533',
+      45 + Math.sin(a) * 2.09,
+      0.12,
+      -6.8 + Math.cos(a) * 2.09,
+      0.202,
+      0.016,
+      0.084,
+    ).rotation.y = a
+  }
   for (let j = 0; j < 13; j++) {
     const a = (pi * 2 * j) / 13,
       b = (pi * 2 * (j + 1)) / 13
@@ -285,6 +301,24 @@ export function office() {
       ball(human.head, '#245a74', 0, 0.36, -0.027, 0.56, 0.311, 0.531, true)
       box(human.head, '#318394', 0, 0.25, 0.36, 0.849, 0.092, 0.56, true)
     }
+    if (i === 0 || i === 6) {
+      const mug = group(human.root)
+      human.mug = mug
+      tube(mug, i === 6 ? '#ec5134' : '#63d6bf', 0, 0.062, 0, 0.132, 0.267, 1.16)
+      tube(mug, '#633225', 0, 0.201, 0, 0.131, 0.012)
+      for (const y of [0, 0.123]) box(mug, cream, -0.174, y, 0, 0.154, 0.046, 0.045)
+      box(mug, cream, -0.238, 0.061, 0, 0.046, 0.151, 0.043)
+    }
+    if (i === 1 || i === 5) {
+      const tablet = group(human.root, 0, 1.445, 0.473)
+      tablet.rotation.x = -0.58
+      box(tablet, ink, 0, 0, 0, 0.81, 0.57, 0.077, true)
+      box(tablet, '!#fef5d6', 0, 0, -0.047, 0.733, 0.481, 0.023)
+      for (let j = 0; j < 4; j++)
+        box(tablet, green, -0.231 + j * 0.136, -0.112 + j * 0.035, -0.063, 0.089, 0.111 + j * 0.08, 0.012)
+      box(tablet, i === 1 ? orange : green, 0, 0, 0.045, 0.24, 0.13, 0.019, true)
+    }
+    if (i === 2) human.root.rotation.y = pi
     const mark = ball(inside, '!#ffc733', x, 3, z, 0.144, 0.237, 0.144)
     const shadow = shade(inside, x, z, 1.66, 1.66, 0.127)
     guests.push({ human, mark, x, z, i, shadow, offset: 0 })
@@ -381,12 +415,35 @@ export function office() {
       guest.offset += (dodge - guest.offset) * (1 - Math.exp(-dt * 13))
       const q = human.root.position
       q.set(x + guest.offset, 0.112, z - guest.offset)
-      human.root.rotation.y =
-        d < 3 ? Math.atan2(p.x - q.x, p.z - q.z) : 0.48 + Math.sin(t * 0.96 + i) * 0.44
+      const seated = i === 2
+      const typing = clamp((d - 2.27) * 1.48)
+      if (seated) {
+        // Slide away from the table before swivelling to greet a visitor.
+        q.x = 54.89 + clamp(guest.offset * 1.3, -1.24, 1.08)
+        q.z = -9.52 - typing * 0.995 - Math.min(0, guest.offset) * 0.65
+      }
+      const facing =
+        d < 2.77 ? Math.atan2(p.x - q.x, p.z - q.z) : seated ? pi : 0.48 + Math.sin(t * 0.96 + i) * 0.44
+      human.root.rotation.y += turn(human.root.rotation.y, facing) * (1 - Math.exp(-dt * 12))
+      if (seated) {
+        swivel.position.set(q.x, 0, q.z)
+        swivel.rotation.y = human.root.rotation.y - pi
+      }
       shadow.position.x = mark.position.x = q.x
       shadow.position.z = mark.position.z = q.z
-      mark.position.y = 3 + 0.107 * Math.sin(t * 3 + i)
-      human.pose(t + i, 0, 0, i === 7 ? Math.max(0, Math.sin(t * 2)) * 0.707 : 0, i % 3 === 0 ? 0.73 : 0.1)
+      mark.position.y = (seated ? 2.77 : 3) + 0.107 * Math.sin(t * 3 + i)
+      const work = seated
+        ? typing
+        : human.mug
+          ? 0.64 + 0.21 * Math.sin(t * 2 + i)
+          : i === 1 || i === 5
+            ? 0.79
+            : 0.11
+      human.pose(t + i, 0, 0, i === 7 ? Math.max(0, Math.sin(t * 2)) * 0.707 : 0, work, 0, seated)
+      if (human.mug) {
+        human.mug.position.copy(human.limbs[1].hand.position)
+        human.mug.position.x += 0.19
+      }
     }
     const f = (t - shot) / 0.89
     if (f < 1.37) {
