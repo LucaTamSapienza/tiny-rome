@@ -108,8 +108,9 @@ export function campus() {
       g = group(scene, x, 0, z)
     box(g, marble, 0, 0, 0, 1.41, 1.687, 0.089, true)
     for (let j = 0; j < 4; j++) box(g, red, 0, j * 0.154 - 0.578, 0.067, 0.985, 0.046, 0.048)
-    sign(g, name, 0, 0.418, 0.067, 1.383, 0.427, red)
+    sign(g, name, 0, 0.418, 0.067, 2.96, 0.77, red)
     g.rotation.y = pi / 4
+    g.rotation.x = -0.5
     action(
       x,
       z,
@@ -163,6 +164,6 @@ export function campus() {
       page.position.y = 1.176 + 0.225 * Math.sin(t * 2 + i)
       page.rotation.z = 0.127 * Math.sin(t * 3 + i)
     }
-    if (search) state.hint = held ? 'Return to the statue' : 'Find the internship page'
+    if (search) state.hint = held ? 'Return to the statue' : 'My internship  ·  Find Babelscape'
   })
 }

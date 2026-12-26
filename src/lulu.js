@@ -110,13 +110,19 @@ export function lulu() {
   tube(face, '#a94e45', 0, -1.12, 8.35, 0.27, 1.26, 4.5, 3)
   ball(face, ivory, 0, -3.18, 6.28, 2.36, 1.34, 1.38)
   face.rotation.y = -0.12
+  const loose = Array.from({ length: 11 }, (_, i) =>
+    box(scene, i % 2 ? '#ee663e' : '#ffb84c', 0, 0, 0, 0.71, 0.285, 0.381, true),
+  )
   const shadow = shade(scene, -96, -49, 67, 48, 0.087)
   const spare = paw(scene)
   terrain.push((x, z) => {
     if (state.time - trip < 13) return 0
     const a = (x - cat.position.x) / 28,
       b = (z - cat.position.z) / 20
-    return 16 * Math.max(0, 1 - a * a - b * b)
+    const back =
+      1 - ((x - cat.position.x + 2 * cat.scale.x) / 24) ** 2 - ((z - cat.position.z + 2) / 15.3) ** 2
+    const base = 1 - a * a - b * b
+    return Math.max(0, 20 * base, back > 0 ? 9.27 + 11.48 * Math.sqrt(back) : 0, Math.min(9.27, base * 38))
   })
   function horn() {
     if (state.time - hit > 6) wake = 0
@@ -149,6 +155,15 @@ export function lulu() {
     cat.rotation.y = -side * 0.13
     track.x = cat.position.x
     track.z = cat.position.z
+    for (const [i, brick] of loose.entries()) {
+      brick.visible = lift === 0
+      brick.position.set(
+        track.x + (i - 5) * 1.32,
+        0.19 + 0.175 * Math.abs(Math.sin(t * 9 + i)),
+        track.z + 21 + Math.sin(i) * 1.09,
+      )
+      brick.rotation.y = i * 1.392
+    }
     shadow.position.set(track.x, 0.068, track.z)
     body.scale.y = 1 + 0.025 * pulse
     face.rotation.x = 0.137 + pulse * 0.018
@@ -161,16 +176,16 @@ export function lulu() {
       paws[i].position.y = i ? state.swat || 0 : 0
       if (i) paws[i].position.x = 14.46 + (state.reach || 0)
     }
-    const passing = w > 0.004 && w < 0.996 && near(p, track.x, track.z) < 54 && !state.map
+    const passing = w > 0 && w < 1 && near(p, track.x, track.z) < 74 && !state.map
     body.visible = face.visible = !passing
     for (let i = 0; i < feet.length; i++) {
       const leg = feet[i],
         a = 10 * t + (i === 0 || i === 3 ? 0 : pi)
-      leg.visible =
-        lift > 0.11 &&
-        (!passing || Math.abs(leg.position.x + track.x - p.x - (leg.position.z + track.z - p.z)) > 5.2)
       leg.position.y = -28 * lift + Math.max(0, Math.sin(a)) * 5.2
       leg.position.x = (i < 2 ? -14 : 14) + Math.cos(a) * 5
+      const v = leg.getWorldPosition(new T.Vector3())
+      const lateral = Math.abs(v.x - p.x - (v.z - p.z))
+      leg.visible = lift > 0.11 && (!passing || (!state.office && lateral > 9 && near(p, v.x, v.z) > 8))
     }
     for (const node of cat.children) if (node.isMesh || paws.includes(node)) node.visible = !passing
     const r = t - rescue

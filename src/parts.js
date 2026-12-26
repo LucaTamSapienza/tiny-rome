@@ -4,7 +4,7 @@ import { player as p } from './ride.js'
 import { note } from './sound.js'
 import { shatter } from './break.js'
 export const inventory = [
-  ['Case', 'I built my first PC at twelve. Lulù prefers it in pieces.'],
+  ['Case', 'I build AI agents at Martes AI. My cat does demolition.'],
   ['Power supply', 'Computer Engineering, Sapienza. 110/110 cum laude. Now a master’s student.'],
   ['SSD', 'At Babelscape I worked on web sources for ChatMinerva.'],
   ['Motherboard', 'GSoC 2024 with OpenVINO. Eleven merged pull requests.'],

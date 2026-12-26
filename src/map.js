@@ -12,6 +12,13 @@ export function navigation() {
     $('map').setAttribute('aria-expanded', String(state.map))
     $('map').querySelector('span').textContent = state.map ? 'Back' : 'Map'
     if (!state.map) return
+    selected = places.reduce(
+      (closest, d, i) =>
+        Math.hypot(d.x - p.x, d.z - p.z) < Math.hypot(places[closest].x - p.x, places[closest].z - p.z)
+          ? i
+          : closest,
+      0,
+    )
     grid.replaceChildren()
     for (const [i, d] of places.entries()) {
       const b = document.createElement('button')
@@ -19,7 +26,7 @@ export function navigation() {
       b.className = done ? 'found' : ''
       const mark = document.createElement('i')
       mark.textContent = done ? '✓' : d.part == null ? '•' : d.part + 1
-      b.append(mark, d.name)
+      b.append(mark, d.name + (d.part === 4 ? ' · CPU' : d.part === 5 ? ' · GPU' : ''))
       b.onclick = () => travel(i)
       grid.append(b)
     }

@@ -58,7 +58,7 @@ export function workshop() {
   action(
     86,
     9,
-    2.54,
+    3.78,
     'Take adapter',
     () => {
       held = true
@@ -70,7 +70,7 @@ export function workshop() {
   action(
     92,
     8,
-    3.4,
+    2.84,
     () => (held ? 'Swap import' : 'Inspect'),
     () => {
       if (!held) {

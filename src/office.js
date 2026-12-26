@@ -77,7 +77,7 @@ export function office() {
       }
       p.seat = 0
       Object.assign(p, { x: 55, z: -6, vx: 0, vz: 0 })
-      say('Meet the team. Try the hoop and the board.')
+      say('I build AI agents here at Martes AI. Two parts landed inside.')
     },
     () => p.z >= -3.5,
   )
@@ -182,6 +182,9 @@ export function office() {
     ctx.lineCap = 'round'
     const x = ((e.clientX - b.x) * 640) / b.width,
       y = ((e.clientY - b.y) * 320) / b.height
+    if (e.type === 'pointerdown') {
+      ctx.moveTo(x - 0.01, y)
+    }
     ctx.lineTo(x, y)
     ctx.stroke()
     ctx.beginPath()
@@ -299,7 +302,15 @@ export function office() {
     if (!inside.visible) return
     if (here && !state.parts.has(4))
       state.hint =
-        'Meet ' + met.size + '/8  ·  ' + (drawn ? '✓ ' : '') + 'Board  ·  ' + (scored ? '✓ ' : '') + 'Hoop'
+        'CPU  ·  Say hi ' +
+        met.size +
+        '/8  ·  ' +
+        (drawn ? '✓ ' : '') +
+        'Draw  ·  ' +
+        (scored ? '✓ ' : '') +
+        'Shoot'
+    if (here && !state.parts.has(5) && near(p, 61, -13) < 3.15)
+      state.hint = 'GPU  ·  Send the robots to work'
     for (const { human, mark, x, z, i, shadow } of guests) {
       const d = near(p, x, z),
         dodge = clamp(1.48 - d)

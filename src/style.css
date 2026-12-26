@@ -480,3 +480,28 @@ a:focus-visible {
     bottom: 10px;
   }
 }
+#reset {
+  position: fixed;
+  right: 18px;
+  bottom: max(140px, env(safe-area-inset-bottom));
+}
+#reset[hidden] {
+  display: none !important;
+}
+#toast {
+  top: max(124px, 15%);
+  transition: opacity 0.15s;
+}
+@media (min-width: 875px) {
+  #toast {
+    top: 29px;
+    max-width: min(38vw, 460px);
+    left: 44%;
+  }
+}
+@media (max-height: 500px) {
+  #toast {
+    top: 70px;
+    max-width: 53vw;
+  }
+}

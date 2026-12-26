@@ -129,10 +129,10 @@ export function view() {
     sun.position.copy(focus).addScaledVector(direction, wide > 0.32 ? 5 : 1)
     sun.target.position.copy(focus)
     const n = state.night
-    sun.color.set('#ffd2a3').lerp(new T.Color('#8279fa'), n)
+    sun.color.set('#ffd2a3').lerp(new T.Color('#b897ff'), n)
     sky.color.set('#b3a5ff').lerp(new T.Color('#8c71d8'), n)
-    sky.intensity = 1.69 - 0.49 * n
-    sun.intensity = 3.55 - 1.42 * n
+    sky.intensity = 1.69 - 0.14 * n
+    sun.intensity = 3.55 - 1.04 * n
     scene.fog.color.set('#ffa77f').lerp(new T.Color('#612570'), n)
     scene.background.copy(scene.fog.color)
     if (state.intro < 0.6 || state.ending) scene.background.set('#a74848')

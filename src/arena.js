@@ -154,7 +154,8 @@ export function arena() {
     b.group.position.y = 0.095
     crates.push({ b, secret, mark })
   }
-  let start = 0,
+  let trip,
+    start = 0,
     last = 0,
     angle = 0,
     best = Infinity
@@ -171,6 +172,7 @@ export function arena() {
     3.94,
     () => (start ? 'Restart lap' : 'Start lap'),
     () => {
+      trip = p.trip
       start = state.time
       last = Math.atan2(p.x, p.z)
       angle = 0
@@ -197,7 +199,7 @@ export function arena() {
         : 'Ride to reveal hidden lines'
     if (!start) return
     const a = Math.atan2(p.x, p.z)
-    if (r > 25 || r < 16) {
+    if (r > 25 || r < 16 || p.trip !== trip) {
       start = 0
       say('Off the circuit. Try the LAP tile.', 1.66)
       return
