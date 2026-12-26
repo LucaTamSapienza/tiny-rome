@@ -40,20 +40,22 @@ export function office() {
   })
   for (const z of [-21, -3]) {
     const frame = z === -3 ? roof : floor
+    // Keep the rear doorway to the right of the whiteboard.
+    const door = z === -3 ? 0 : 3
     for (let i = -6; i <= 6; i++) {
       const x = 55 + i * 2
-      if (i === 0) continue
+      if (i === door) continue
       box(frame, ink, x, 2.18, z, 0.13, 4.36, 0.174)
-      if (i < 6 && i !== -1) box(frame, glass, x + 1, 2.13, z, 2, 4.22, 0.14)
+      if (i < 6 && i !== door - 1) box(frame, glass, x + 1, 2.13, z, 2, 4.22, 0.14)
     }
+    solid(48 + door, z, 10 + door * 2, 0.23)
+    solid(62 + door, z, 10 - door * 2, 0.23)
     box(frame, ink, 55, 4.28, z, 24, 0.19, 0.172)
   }
   for (let s of [-1, 1]) {
     const q = s < 0 ? floor : roof
     box(q, '#ffc079', 55 + 12 * s, 2.2, -12, 0.34, 4.4, 18)
     solid(55 + s * 12, -12, 0.3, 18)
-    solid(55 + s * 7, -3, 10, 0.23)
-    solid(55 + s * 7, -21, 10, 0.23)
   }
   box(roof, '#743946', 55, 4.51, -12, 24.6, 0.41, 18.55, true)
   box(roof, '#ed7441', 55, 4.75, -12, 24, 0.21, 18)

@@ -321,7 +321,26 @@ export function tables(x, z) {
     }
   }
 }
+function sideStreet(map, x, z, length, north, y) {
+  const road = group(scene, x, y, z)
+  road.rotation.y = north ? pi / 2 : 0
+  const paving = map.clone()
+  paving.repeat.set(length / 14, 0.61)
+  const stone = new T.MeshLambertMaterial({ map: paving, color: '#d5cae0' })
+  box(road, stone, 0, 0, 0, length, 0.012, 8.4).castShadow = false
+  for (let i = 0; i < length - 1; i += 2) {
+    const u = i - length / 2 + 1
+    for (const s of [-1, 1]) {
+      if (north && Math.abs(z - u - 0.8) < 4.4) continue
+      if (!north && Math.abs(x + u + 43.5) < 4.3) continue
+      box(road, '#ffdbab', u, 0.017, s * 4.12, 1.965, 0.039, 0.16)
+    }
+  }
+  bake(road)
+}
 function streets(map) {
+  sideStreet(map, -64.6, 0.8, 50, false, 0.036)
+  sideStreet(map, -43.5, -1.5, 47, true, 0.04)
   const stone = map.clone()
   stone.repeat.set(16, 1)
   const road = box(
@@ -352,7 +371,7 @@ function streets(map) {
       }
   }
   garden(-87, 38.7, 13, 3.8)
-  garden(-88, 4, 8, 2.4)
+  garden(-88, 6.32, 8, 2.4)
   garden(-109, 38, 12, 3)
   garden(-79, 15, 2.5, 9)
   garden(-108, -16, 10, 3)
@@ -360,7 +379,8 @@ function streets(map) {
   garden(-53, 38, 13, 2.3)
   tables(-106, 20.23)
   for (const x of [-110, -91, -84, -65, -43])
-    for (const z of [38, 3]) {
+    for (const z of [38, 5.84]) {
+      if (z < 10 && x > -90 && x !== -65) continue
       const g = group(town, x, 0, z)
       for (let i = -1; i <= 1; i++) box(g, '#99532f', 0, 0.53, i * 0.216, 2.22, 0.114, 0.19, true)
       box(g, '#ac6541', 0, 0.965, -0.341, 2.22, 0.382, 0.123, true)

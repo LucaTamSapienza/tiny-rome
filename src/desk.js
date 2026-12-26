@@ -1,7 +1,7 @@
 import { T, box, ball, tube, group, span, random, pi } from './toys.js'
 import { scene, town, glow, sign, place, bake, state, ticks, hideBehind, terrain, shade } from './set.js'
 import { player as p, solid } from './ride.js'
-import { house, garden, lamp, pine, tables } from './rome.js'
+import { house, garden, lamp, pine, tables, leaves } from './rome.js'
 import { prop } from './break.js'
 const cream = '#ffe2ad',
   rust = '#c94630',
@@ -187,11 +187,46 @@ function desktop() {
   })
   bake(wall)
 }
+function aqueduct() {
+  const brick = '#b44c38'
+  const ochre = '#d87545'
+  garden(54, -47, 27, 13)
+  for (let i = 0; i <= 3; i++) {
+    const x = 38.5 + i * 9.3
+    const pier = group(scene, x, 0, -46)
+    pier.scale.x = 9.3 / 10.6
+    solid(x, -46, 2.4, 2.6)
+    hideBehind(pier, x, -46, i === 3 ? 4 : 14, 3, 11)
+    box(pier, brick, 0, 3.21, 0, 2.2, 6.42, 2.5)
+    for (const y of [0.51, 4.82, 5.78])
+      box(pier, y > 1 ? ochre : cream, 0, y, 0, 2.58, y > 1 ? 0.34 : 1, 2.82, true)
+    for (let k = 0; k < 8; k++)
+      box(pier, ochre, 0.68 * Math.cos(5 * k), 1.35 + k * 0.44, 1.25, 0.69, 0.25, 0.04)
+    if (i < 3) {
+      for (let j = 0; j < 15; j++) {
+        const a = (pi * (j + 0.5)) / 15
+        const dy = Math.sin(a) * 4.64
+        const x = 5.3 + Math.cos(a) * 4.64
+        const block = box(pier, j % 2 ? ochre : '#e4894c', x, 5.9 + dy, 0, 1.09, 1.08, 2.46)
+        block.rotation.z = a
+        if (j > 1 && j < 13) box(pier, brick, x, 8.48 + dy / 2, 0, 1.08, 5.17 - dy, 2.18)
+      }
+      box(pier, brick, 5.3, 11.27, 0, 10.6, 0.68, 2.33)
+      box(pier, cream, 5.3, 11.74, 0, 10.6, 0.28, 2.51)
+      if (i !== 1) leaves(pier, 5.34, 11.91, 0, 8, 1.1)
+    }
+    bake(pier)
+  }
+  for (const x of [44, 54, 65]) lamp(x, -39)
+  pine(62, -54, 0.95)
+  pine(46, -52, 0.68)
+}
 export function desk() {
   tiber()
   circus()
   book()
   desktop()
+  aqueduct()
   rotunda(34, -27, 6.1)
   rotunda(-20, 44, 5.3)
   house(-12, -32, 14, 9, 7, '#eb6950', 'PIZZA')
@@ -240,7 +275,7 @@ export function desk() {
     [42, 16, 'pot'],
     [-86, 4, 'gate'],
     [65, 35, 'wall'],
-    [-46, -1, 'crate'],
+    [-50, 2, 'crate'],
     [30, -19, 'wall'],
     [-20, -21, 'urn'],
     [-18, -20, 'cone'],

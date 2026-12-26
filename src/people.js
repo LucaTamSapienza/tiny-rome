@@ -206,7 +206,35 @@ export function scooter(parent, color = '#bec5cf', full = true) {
   box(g, rubber, 0, 0.999, -0.596, 0.689, 0.215, 1.159, true).rotation.x = 0.092
   ball(g, steel, 0.294, 0.437, -0.757, 0.142, 0.133, 0.631)
   box(g, '!#ff3624', 0, 0.907, -1.34, 0.526, 0.136, 0.083, true)
-  box(g, white, 0, 0.68, -1.321, 0.35, 0.209, 0.04)
+  box(g, white, 0, 0.68, -1.341, 0.35, 0.209, 0.04)
+  if (full) {
+    box(g, '#3953a7', 0.15, 0.68, -1.364, 0.044, 0.204, 0.007)
+    // A fictional 125 plate in three miniature seven-segment digits.
+    const segments = [
+      [0, 1],
+      [1, 0.5],
+      [1, -0.5],
+      [0, -1],
+      [-1, -0.5],
+      [-1, 0.5],
+      [0, 0],
+    ]
+    for (const [i, digit] of ['12', '01346', '02356'].entries()) {
+      for (const k of digit) {
+        const [x, y] = segments[k]
+        box(
+          g,
+          navy,
+          0.071 - i * 0.093 - x * 0.028,
+          0.68 + y * 0.066,
+          -1.364,
+          x ? 0.013 : 0.067,
+          x ? 0.072 : 0.013,
+          0.008,
+        )
+      }
+    }
+  }
   box(g, color, 0, 0.929, 0.805, 0.727, 1.019, 0.328, true).rotation.x = -0.201
   tube(g, rubber, 0, 1.205, 0.963, 0.017, 0.452, 13, 3).rotation.x = -0.26
   ball(g, color, 0, 1.56, 0.818, 0.379, 0.218, 0.221)
