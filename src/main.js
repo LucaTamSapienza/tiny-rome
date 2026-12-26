@@ -1,3 +1,4 @@
+import { campus } from './campus.js'
 import { office } from './office.js'
 import { navigation } from './map.js'
 import { T, box, ball, group, clamp, mix } from './toys.js'
@@ -31,6 +32,7 @@ const draw = view(),
 district()
 mess()
 office()
+campus()
 bake(town)
 place('Lulù', -86, -27)
 const shoes = shade(scene, 0, 0, 1.79),

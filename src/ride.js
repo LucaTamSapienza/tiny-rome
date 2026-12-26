@@ -27,6 +27,7 @@ export function solid(x, z, w, d, hit) {
   return b
 }
 export function warp(x, z) {
+  player.trip = (player.trip || 0) + 1
   Object.assign(player, { x, z, y: 0, vy: 0, vx: 0, vz: 0, speed: 0 })
   Object.assign(bike, { y: 0, x: x + (player.ride ? 0 : 1.65), z: z - (player.ride ? 0 : 0.65) })
 }

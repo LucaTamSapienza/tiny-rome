@@ -80,6 +80,7 @@ export function view() {
         18 + 12 * p.seat + Math.max(0, speed - 10) * 1.5,
         state.catView || 0,
         state.office ? 24 : 0,
+        state.campus ? 34 : 0,
       ) * horizontal
     width = mix(width, goal, 1 - Math.exp(-dt * 5.2))
     const k = 1 - Math.exp(-dt * 8)
@@ -95,7 +96,7 @@ export function view() {
     const elevation = mix(0.746, state.map ? 1.14 : 0.637, wide)
     const distance = w / (2 * Math.tan((13 * pi) / 180) * aspect)
     focus.set(p.x + leadX, p.y * 0.78 + 0.83, p.z + leadZ).multiplyScalar(1 - wide)
-    focus.y += wide * 8
+    focus.y += wide * 8 + (state.campus ? 2.36 * (1 - wide) : 0)
     const yaw = mix(pi / 4, 0.14, wide)
     offset.set(
       Math.sin(yaw) * Math.cos(elevation),
