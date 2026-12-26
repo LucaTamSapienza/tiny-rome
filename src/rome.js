@@ -17,7 +17,7 @@ export function lamp(x, z, h = 3.35, onWater = false) {
   tube(g, dark, 0, h + 0.695, 0, 0.362, 0.28, 0.16, 6)
   for (let s of [-1, 1]) box(g, dark, s * 0.15, h + 0.32, 0.14, 0.035, 0.61, 0.038)
   ball(g, dark, 0, h + 0.88, 0, 0.081)
-  glow(g, 0, h + 0.35, 0, 2.95)
+  glow(g, 0, h + 0.35, 0, onWater ? 2.36 : 2.95, '#ffb03d', onWater ? 0.31 : 0.6)
   shade(g, 0, 0, 1.4)
   if (!onWater) glow(g, 0, 0.225, 0, 6, '#ffb03d', 0.54, true)
 }

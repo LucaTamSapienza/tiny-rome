@@ -45,7 +45,7 @@ function makeEar(parent, side) {
 }
 
 function coatPattern(belly = false) {
-  const width = belly ? 384 : 768
+  const width = belly ? 768 : 1024
   return canvasMap(width, width / 2, (c, w, h) => {
     const pixels = c.createImageData(w, h)
     const palette = belly ? [tan, '#9b795f', '#d4ad81'] : [fur, seal, tan]
@@ -64,15 +64,61 @@ function coatPattern(belly = false) {
           x = -r * Math.cos(a),
           z = r * Math.sin(a)
         const ribbon = Math.cos(x * 31 + 1.6 * Math.sin(z * 6 + x * 11) + y)
-        const color = rgb[y < -0.42 ? 2 : ribbon > 0.29 + 0.42 * Math.abs(z) + (belly ? 0.114 : 0) ? 1 : 0]
+        const edge = 0.29 + 0.42 * Math.abs(z) + (belly ? 0.114 : 0)
+        const stripe = ease(0.5 + (ribbon - edge) * 2.34)
+        const underside = ease((-y - 0.39) * 16)
         const k = 4 * (row * w + col)
-        for (let i = 0; i < 3; i++) pixels.data[k + i] = color[i]
+        for (let i = 0; i < 3; i++)
+          pixels.data[k + i] = mix(mix(rgb[0][i], rgb[1][i], stripe), rgb[2][i], underside)
         pixels.data[k + 3] = 255
       }
     }
     c.putImageData(pixels, 0, 0)
   })
 }
+
+// Roll a single tapered tube along the curl, including both round ends.
+function curledTail(cat) {
+  const segments = 112,
+    sides = 32
+  const mesh = new T.PlaneGeometry(1, 1, segments, sides)
+  const { position, uv } = mesh.attributes
+  for (let i = 0; i < position.count; i++) {
+    const u = uv.getX(i),
+      b = 2 * pi * uv.getY(i)
+    const t = (u - 0.077) / 0.846
+    const a = pi * 0.95 - clamp(t) * 2.923
+    const radius = 3.63 - 0.48 * ease(t)
+    const tip = clamp((t - clamp(t)) * 11, -1, 1)
+    const ring = radius * Math.sqrt(1 - tip * tip)
+    const radial = Math.cos(b) * ring
+    const axial = radius * tip
+    position.setXYZ(
+      i,
+      -10 + (15 + radial) * Math.cos(a) + axial * Math.sin(a),
+      3.42 + 0.316 * Math.cos(2 * a) + Math.sin(b) * ring * 0.922,
+      1 + (16 + radial) * Math.sin(a) - axial * Math.cos(a),
+    )
+  }
+  mesh.computeVertexNormals()
+  const normal = mesh.attributes.normal
+  const avg = new T.Vector3(),
+    other = new T.Vector3()
+  for (let i = 0; i <= segments; i++) {
+    const opposite = i + (segments + 1) * sides
+    avg.fromBufferAttribute(normal, i).add(other.fromBufferAttribute(normal, opposite)).normalize()
+    for (const j of [i, opposite]) normal.setXYZ(j, avg.x, avg.y, avg.z)
+  }
+  const map = canvasMap(1024, 16, (c, w, h) => {
+    c.fillStyle = fur
+    c.fillRect(0, 0, w, h)
+    c.fillStyle = seal
+    for (let i = 0; i < 7; i++) c.fillRect((0.062 + i * 0.113) * w, 0, w * (0.051 - 0.001 * i), h)
+    c.fillRect(0.846 * w, 0, w, h)
+  })
+  shape(cat, mesh, new T.MeshLambertMaterial({ map }), 0, 0, 0)
+}
+
 function legCoat() {
   const map = canvasMap(16, 256, (c, w, h) => {
     const tint = c.createLinearGradient(0, 0, 0, h)
@@ -245,22 +291,7 @@ export function lulu() {
     5.5,
     9,
   )
-  // The tail curls forward around the haunches.
-  for (let j = 0; j < 38; j++) {
-    const a = pi * 0.95 - j * 0.079
-    const tail = ball(
-      cat,
-      j > 34 || j % 5 < 2 ? seal : fur,
-      -10 + 15 * Math.cos(a),
-      3.29 + 0.511 * Math.cos(2 * a),
-      1 + 16 * Math.sin(a),
-      3.96,
-      3.34,
-      3.42,
-      true,
-    )
-    tail.rotation.y = a
-  }
+  curledTail(cat)
   shape(face, new T.SphereGeometry(1, 56, 32), fur, 0, 0, 0, 9.33, 7.33, 7.71)
   for (let j = -2; j <= 2; j++) {
     mark(face, j * 1.42, 2.38 + Math.abs(j) * 0.213, j * 0.473, 4.64 - Math.abs(j) * 0.695, 0.409)
