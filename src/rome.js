@@ -277,7 +277,8 @@ export function district() {
     a.rotation.y = (pi * i) / 6
     span(a, '#61d5e0', [0, 2, 1.37], [0, 0.58, 1.94], 0.06)
   }
-  const card = group(scene, -110, 0, -20)
+  const card = group(scene, -101, 0, -20)
+  card.scale.setScalar(1.5)
   card.rotation.z = 0.065
   box(card, '#214945', 0, 5, 0, 32, 10, 0.72, true)
   for (let i = 0; i < 26; i++) box(card, '#eeba46', -14 + i * 0.99, 0.28, 0.397, 0.74, 0.58, 0.055)
@@ -290,7 +291,7 @@ export function district() {
     }
     tube(card, '#97919a', i * 9, 5.43, 1.16, 0.957, 0.3).rotation.x = pi / 2
   }
-  hideBehind(card, -110, -20, 32, 2, 11)
+  hideBehind(card, -101, -20, 48, 3, 17)
   bake(card)
 }
 export function garden(x, z, w, d) {

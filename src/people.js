@@ -252,5 +252,6 @@ export function heroes(scene) {
     a.rotation.set(-wheelie * u, from.a + turn(from.a, bike.a) * u, sym.hull.rotation.z * u, 'YXZ')
     luca.pose(t, u, clamp(p.speed / 3) * (1 - u), clamp((p.y - (p.floor || 0)) * 2), 0, p.distance)
     prev = p.ride
+    return a.position
   }
 }

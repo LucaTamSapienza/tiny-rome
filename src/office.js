@@ -193,6 +193,33 @@ export function office() {
     sync()
   }
   pad.onpointermove = stroke
+  let cursorX = 320,
+    cursorY = 160,
+    ready = false
+  state.brush = (dt) => {
+    const controller = navigator.getGamepads?.()[0]
+    if (!controller) return
+    if (!controller.buttons[2]?.pressed) ready = true
+    if (ready && controller.buttons[2]?.pressed) {
+      ready = false
+      $('board').close()
+      return
+    }
+    const dx = controller.axes[0] || 0,
+      dy = controller.axes[1] || 0
+    if (Math.hypot(dx, dy) < 0.18) return
+    ctx.strokeStyle = '#24345d'
+    ctx.lineWidth = 7
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(cursorX, cursorY)
+    cursorX = clamp(cursorX + dx * dt * 274, 0, 640)
+    cursorY = clamp(cursorY + dy * dt * 274, 0, 320)
+    ctx.lineTo(cursorX, cursorY)
+    ctx.stroke()
+    inked = true
+    sync()
+  }
   $('erase').onclick = () => {
     clear()
     inked = false

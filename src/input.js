@@ -65,12 +65,30 @@ export function controls(action) {
     const pad = navigator.getGamepads?.()[0]
     let u = x + key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft')
     let v = y + key('KeyS', 'ArrowDown') - key('KeyW', 'ArrowUp')
+    if (!pad) last = []
     if (pad) {
       if (Math.hypot(...pad.axes.slice(0, 2)) > 0.18) {
         u = pad.axes[0]
         v = pad.axes[1]
       }
-      const names = ['Space', 'KeyH', 'KeyE', 'KeyM', null, null, 'KeyR']
+      const names = [
+        'Space',
+        'KeyH',
+        'KeyE',
+        'KeyM',
+        'KeyF',
+        null,
+        'KeyR',
+        null,
+        null,
+        'Enter',
+        null,
+        null,
+        'ArrowUp',
+        'ArrowDown',
+        'ArrowLeft',
+        'ArrowRight',
+      ]
       names.forEach((name, i) => {
         const held = !!pad.buttons[i]?.pressed
         if (held && !last[i] && name) action(name)

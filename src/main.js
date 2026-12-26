@@ -1,3 +1,4 @@
+import { trails } from './trails.js'
 import { story } from './story.js'
 import { trips } from './trips.js'
 import { desk } from './desk.js'
@@ -45,6 +46,7 @@ arena()
 keyboard()
 desk()
 trips()
+trails()
 state.meow = cat.horn
 state.feline = cat.track
 bake(town)
@@ -94,7 +96,11 @@ function frame(now) {
   requestAnimationFrame(frame)
   const dt = Math.max(0, Math.min(0.08, (now - previous) / 1000))
   previous = now
-  if (location.hash === '#work' || $('board').open) return
+  if (location.hash === '#work') return
+  if ($('board').open) {
+    state.brush(dt)
+    return
+  }
   const input = read()
   if (!state.map) {
     state.time += dt
@@ -135,7 +141,7 @@ function frame(now) {
   if (!p.ride) bike.y = ground(bike.x, bike.z)
   const catDist = cat.update(state.time)
   state.catView = clamp(1 - (catDist - 23) / 22) * 49
-  animate(state.time, dt)
+  state.follow = animate(state.time, dt)
   sound(state.time, catDist)
   shoes.position.set(p.x, 0.056 + ground(p.x, p.z), p.z)
   tires.position.set(bike.x, 0.049 + ground(bike.x, bike.z), bike.z)

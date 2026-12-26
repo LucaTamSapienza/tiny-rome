@@ -28,6 +28,10 @@ export function solid(x, z, w, d, hit) {
 }
 export function warp(x, z) {
   player.launch = 0
+  player.seat = Number(player.ride)
+  player.cool = 0
+  player.boost = player.brake = false
+  player.lean = 0
   player.trip = (player.trip || 0) + 1
   Object.assign(player, { x, z, y: 0, vy: 0, vx: 0, vz: 0, speed: 0 })
   Object.assign(bike, { y: 0, x: x + (player.ride ? 0 : 1.65), z: z - (player.ride ? 0 : 0.65) })
@@ -99,7 +103,8 @@ export function drive(dt, input, ground, fall) {
   if (space && !p.ride && p.y <= (p.floor || 0)) p.vy = 7.6
   const desired = mag ? Math.atan2(x, z) : p.a
   const steer = turn(p.a, desired)
-  p.a += clamp(steer, -dt * 7, dt * 7) * (p.ride ? 1 : 2)
+  const limit = dt * (p.ride ? 7 : 14)
+  p.a += clamp(steer, -limit, limit)
   p.lean += (clamp(steer, -1, 1) * clamp(p.speed / 6) - p.lean) * dt * 7
   const model = p.vehicle === 'Peugeot 50' ? 0.61 : p.vehicle === 'Panda' ? 0.78 : 1
   const speed = mag * (p.ride ? model * (p.boost ? (p.coffee > 0 ? 40 : 20) : 11) : p.boost ? 7 : 4)
