@@ -58,6 +58,8 @@ export function story(cat) {
     state.ending = 0
     state.swat = 0
     state.reach = 0
+    pc.position.x = e && cat.track.x > 0 ? 60 : -59
+    origin.x = pc.position.x
     pc.visible = false
     document.body.classList.remove('finished')
   }
@@ -75,6 +77,7 @@ export function story(cat) {
     if (state.parts.size === 8 && !finished) {
       won = won || t
       if (t - won > 3) {
+        cat.settle()
         finished = true
         state.ending = 0.001
       }
@@ -98,6 +101,8 @@ export function story(cat) {
         ? 8 * ease((e - 4) / 2)
         : 0
     state.reach = state.swat * 0.96
+    pc.position.x = e && cat.track.x > 0 ? 60 : -59
+    origin.x = pc.position.x
     pc.visible = (opening && first < 2.5) || e > 2.65
     const tip = opening ? ease((first - 1.277) / 1.008) : 1 - ease((e - 2.72) / 1.1)
     pc.rotation.z = -tip * 1.474

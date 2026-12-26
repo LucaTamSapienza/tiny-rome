@@ -31,7 +31,8 @@ export function navigation() {
   function travel(i) {
     const d = places[i]
     if (!d) return
-    warp(d.x, d.z)
+    if (d.name === 'Lulù') warp(state.feline.x + (state.feline.x > 0 ? -10 : 10), state.feline.z + 23)
+    else warp(d.x, d.z)
     state.map = false
     state.destination = d.name
     paint()

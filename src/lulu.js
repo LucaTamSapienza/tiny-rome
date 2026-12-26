@@ -135,7 +135,7 @@ export function lulu() {
   }
   function update(t) {
     const phase = t - trip
-    if (t > next && phase > 14) {
+    if (!state.ending && t > next && phase > 14) {
       trip = t
       side *= -1
       next = t + 84
@@ -145,6 +145,7 @@ export function lulu() {
     const pulse = Math.sin(t * 2.18),
       age = t - hit
     cat.position.set(mix(-side * 96, side * 96, ease(w)), 28 * lift, -49 + lift * 49)
+    cat.scale.x = -side
     cat.rotation.y = -side * 0.13
     track.x = cat.position.x
     track.z = cat.position.z
@@ -177,5 +178,10 @@ export function lulu() {
     spare.position.set(p.x, 1 + Math.abs(r - 0.54) * 20, p.z)
     return near(p, track.x, track.z)
   }
-  return { update, horn, save, cat, track }
+  function settle() {
+    side = track.x > 0 ? 1 : -1
+    trip = state.time - 16
+    next = state.time + 72
+  }
+  return { update, horn, save, cat, track, settle }
 }

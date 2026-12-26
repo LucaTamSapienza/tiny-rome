@@ -18,6 +18,7 @@ import {
   ground,
   closest,
   hud,
+  setText,
   say,
   shade,
   camera,
@@ -45,6 +46,7 @@ keyboard()
 desk()
 trips()
 state.meow = cat.horn
+state.feline = cat.track
 bake(town)
 place('Lulù', -86, -27)
 story(cat)
@@ -86,6 +88,8 @@ let previous = performance.now(),
   lag = 0,
   stuck = 0
 state.intro = 0
+const cinematicStart = performance.now()
+const touch = matchMedia('(pointer:coarse)')
 function frame(now) {
   requestAnimationFrame(frame)
   const dt = Math.max(0, Math.min(0.08, (now - previous) / 1000))
@@ -94,7 +98,7 @@ function frame(now) {
   const input = read()
   if (!state.map) {
     state.time += dt
-    state.intro = clamp(state.intro + dt / 5.8)
+    if (state.intro < 1) state.intro = clamp((now - cinematicStart) / Math.max(3850, 5730 - cinematicStart))
     for (lag += dt; lag >= 1 / 120; lag -= 1 / 120) {
       if (state.intro === 1 && !state.ending)
         drive(1 / 120, input, ground, () => {
@@ -110,18 +114,22 @@ function frame(now) {
   }
   const target = closest()
   $('use').hidden = !target && !p.ride && near(p, bike.x, bike.z) > 3.3
-  $('use').textContent =
-    (matchMedia('(pointer:coarse)').matches ? '' : 'E · ') +
-    (target
-      ? typeof target.label === 'function'
-        ? target.label()
-        : target.label
-      : p.ride
-        ? 'Get off'
-        : 'Ride')
-  $('guide').textContent =
-    'WASD / arrows · Move　Shift · ' + (p.ride ? 'Boost　Space · Brake　H · Horn' : 'Sprint　Space · Jump')
-  $('jump').textContent = p.ride ? 'Brake' : 'Jump'
+  setText(
+    'use',
+    (touch.matches ? '' : 'E · ') +
+      (target
+        ? typeof target.label === 'function'
+          ? target.label()
+          : target.label
+        : p.ride
+          ? 'Get off'
+          : 'Ride'),
+  )
+  setText(
+    'guide',
+    'WASD / arrows · Move　Shift · ' + (p.ride ? 'Boost　Space · Brake　H · Horn' : 'Sprint　Space · Jump'),
+  )
+  setText('jump', p.ride ? 'Brake' : 'Jump')
   stuck = Math.hypot(input.x, input.z) > 0.4 && p.speed < 0.5 ? stuck + dt : 0
   $('reset').hidden = stuck < 1.6
   if (!p.ride) bike.y = ground(bike.x, bike.z)
@@ -132,7 +140,7 @@ function frame(now) {
   shoes.position.set(p.x, 0.056 + ground(p.x, p.z), p.z)
   tires.position.set(bike.x, 0.049 + ground(bike.x, bike.z), bike.z)
   tires.rotation.set(-Math.PI / 2, bike.a, 0, 'YXZ')
-  $('hint').textContent = state.hint || ''
+  setText('hint', state.hint || '')
   hud()
   draw(dt)
 }

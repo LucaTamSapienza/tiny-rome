@@ -49,10 +49,14 @@ export function say(text, seconds = 3) {
   $('toast').textContent = text
   until = state.time + seconds
 }
+export function setText(id, value) {
+  const el = $(id)
+  if (el.textContent !== value) el.textContent = value
+}
 export function hud() {
   $('toast').hidden = state.time > until || state.map
-  $('bill').textContent = 'Lulù’s bill  €' + state.bill.toLocaleString('en-IE')
-  $('parts').textContent = 'PC  ' + state.parts.size + ' / 8'
+  setText('bill', 'Lulù’s bill  €' + state.bill.toLocaleString('en-IE'))
+  setText('parts', 'PC  ' + state.parts.size + ' / 8')
 }
 // Flatten immutable scenery into spatially bounded draws. Keep signs and lights independent.
 export function bake(root, cell = 28) {
@@ -117,7 +121,8 @@ export function sign(
 ) {
   const key = [text, bg, fg, w / h].join()
   if (!labels.has(key)) {
-    const map = canvasMap(512, Math.max(58, Math.round((512 * h) / w)), (c, w, h) => {
+    const size = text.length === 1 ? 128 : text.length < 6 ? 256 : 512
+    const map = canvasMap(size, Math.max(48, Math.round((size * h) / w)), (c, w, h) => {
       c.fillStyle = bg
       c.fillRect(0, 0, w, h)
       c.fillStyle = fg

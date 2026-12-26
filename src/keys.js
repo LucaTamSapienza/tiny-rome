@@ -28,7 +28,7 @@ export function keyboard() {
   box(board, charcoal, 0, 0.977, 0, 69.6, 0.64, 20.54, true)
   const monitor = group(scene, 0, 0, -70)
   box(monitor, '#493748', 0, 1.195, 0, 37, 2.788, 12, true)
-  box(monitor, charcoal, 0, 16, 0, 8, 32, 5, true)
+  box(monitor, charcoal, 0, 6, 0, 8, 12, 4, true)
   box(monitor, '#211d31', 0, 40, 0, 112, 62, 4, true)
   const map = canvasMap(1024, 512, () => {})
   const screen = box(monitor, new T.MeshBasicMaterial({ map }), 0, 40, 2.019, 107.8, 56.59, 0.48)
