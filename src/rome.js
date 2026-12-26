@@ -258,8 +258,6 @@ export function district() {
       z = 20 + random() * 12
     box(town, pick(['#ffd462', '#e85759', '#fff9bc']), x, 0.045, z, 0.115, 0.016, 0.088).rotation.y = x
   }
-  for (const x of [-92, -64, -11, 99])
-    for (const z of [-19, 4]) if (x > -40) box(town, '#ecb579', x, 2.75, z, 11, 5.5, 10, true)
   const grass = box(town, '#a4b747', -101, 0.006, -8, 31, 0.044, 23, true)
   for (let i = 0; i < 210; i++) {
     const x = -115 + random() * 28,

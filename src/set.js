@@ -60,7 +60,7 @@ export function bake(root, cell = 28) {
     skip = []
   root.updateWorldMatrix(true, true)
   const inverse = root.matrixWorld.clone().invert()
-  root.traverse((m) => {
+  root.traverseVisible((m) => {
     if (!m.isMesh || m.isInstancedMesh || m.material.map || m.material.transparent || m.userData.live)
       return
     const { geometry: g, material: c } = m,

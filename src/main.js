@@ -1,3 +1,4 @@
+import { workshop } from './workshop.js'
 import { campus } from './campus.js'
 import { office } from './office.js'
 import { navigation } from './map.js'
@@ -33,6 +34,7 @@ district()
 mess()
 office()
 campus()
+workshop()
 bake(town)
 place('Lulù', -86, -27)
 const shoes = shade(scene, 0, 0, 1.79),
