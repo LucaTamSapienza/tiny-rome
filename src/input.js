@@ -1,0 +1,86 @@
+export const $ = (id) => document.getElementById(id)
+export function controls(action) {
+  const keys = new Set(),
+    stick = $('stick'),
+    canvas = $('city')
+  let finger,
+    x = 0,
+    y = 0,
+    sx,
+    sy,
+    last = []
+  const reset = () => {
+    x = y = 0
+    stick.hidden = true
+    finger = null
+    keys.clear()
+  }
+  addEventListener('blur', reset)
+  addEventListener('keydown', (e) => {
+    if (location.hash === '#work') return
+    if (e.code === 'Space') e.preventDefault()
+    keys.add(e.code)
+    if (!e.repeat) action(e.code)
+  })
+  addEventListener('keyup', (e) => keys.delete(e.code))
+  $('use').onclick = () => action('KeyE')
+  $('jump').onpointerdown = (e) => {
+    e.target.setPointerCapture(e.pointerId)
+    keys.add('Space')
+    action('Space')
+  }
+  $('jump').onlostpointercapture = () => keys.delete('Space')
+  canvas.onpointerdown = (e) => {
+    if (finger != null) return
+    action('touch', e)
+    finger = e.pointerId
+    canvas.setPointerCapture(finger)
+    sx = e.clientX
+    sy = e.clientY
+    stick.hidden = false
+    stick.style.left = sx + 'px'
+    stick.style.top = sy + 'px'
+    stick.firstChild.style.transform = ''
+  }
+  canvas.onpointermove = (e) => {
+    if (e.pointerId !== finger) return
+    x = (e.clientX - sx) / 52
+    y = (e.clientY - sy) / 52
+    const l = Math.max(1, Math.hypot(x, y))
+    x /= l
+    y /= l
+    stick.firstChild.style.transform = 'translate(' + x * 46 + 'px,' + y * 46 + 'px)'
+  }
+  canvas.onlostpointercapture = (e) => {
+    if (e.pointerId === finger) {
+      x = y = 0
+      finger = null
+      stick.hidden = true
+    }
+  }
+  const key = (a, b) => keys.has(a) || keys.has(b)
+  return () => {
+    const pad = navigator.getGamepads?.()[0]
+    let u = x + key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft')
+    let v = y + key('KeyS', 'ArrowDown') - key('KeyW', 'ArrowUp')
+    if (pad) {
+      if (Math.hypot(...pad.axes.slice(0, 2)) > 0.18) {
+        u = pad.axes[0]
+        v = pad.axes[1]
+      }
+      const names = ['Space', 'KeyH', 'KeyE', 'KeyM', null, null, 'KeyR']
+      names.forEach((name, i) => {
+        const held = !!pad.buttons[i]?.pressed
+        if (held && !last[i] && name) action(name)
+        last[i] = held
+      })
+    }
+    const scale = Math.SQRT1_2 / Math.max(1, Math.hypot(u, v))
+    return {
+      x: (u + v) * scale,
+      z: (v - u) * scale,
+      fast: key('ShiftLeft', 'ShiftRight') || Math.hypot(x, y) > 0.93 || pad?.buttons[7]?.pressed,
+      space: keys.has('Space') || last[0],
+    }
+  }
+}

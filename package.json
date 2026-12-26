@@ -1,0 +1,13 @@
+{
+  "name": "tiny-rome",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/local.js --open",
+    "dev": "node scripts/local.js",
+    "build": "node scripts/local.js --build"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  }
+}

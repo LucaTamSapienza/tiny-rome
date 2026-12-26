@@ -1,0 +1,146 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color: #fff3dc;
+  font:
+    600 16px/1.3 ui-rounded,
+    'Avenir Next',
+    system-ui,
+    sans-serif;
+  background: #a94954;
+}
+body {
+  margin: 0;
+  overscroll-behavior: none;
+}
+#city {
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  background: linear-gradient(#ffbd77, #ce5860);
+  z-index: 0;
+}
+header,
+footer,
+#toast,
+#stick {
+  position: fixed;
+  user-select: none;
+  -webkit-user-select: none;
+}
+header {
+  left: 22px;
+  top: max(env(safe-area-inset-top), 18px);
+  display: grid;
+  text-shadow:
+    0 2px 6px #552034,
+    0 1px 3px #44253c;
+}
+strong {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+header span,
+header a {
+  font-size: 14px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+header a {
+  margin-top: 5px;
+}
+footer {
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  pointer-events: none;
+}
+button,
+#toast,
+#guide {
+  border-radius: 24px;
+  border: 0;
+  padding: 12px 18px;
+  font: inherit;
+  background: #351b35e8;
+  color: inherit;
+  box-shadow: 0 4px 0 #57283d4d;
+}
+button {
+  color: #341833;
+  background: #fff0d3;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+}
+button:active {
+  transform: translateY(2px);
+}
+#toast {
+  left: 50%;
+  top: 16%;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  width: max-content;
+  text-align: center;
+  pointer-events: none;
+}
+#stick {
+  width: 104px;
+  height: 104px;
+  border: 3px solid #fff9;
+  border-radius: 100%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#stick i {
+  display: block;
+  margin: 28px;
+  width: 42px;
+  height: 42px;
+  background: #fff5da;
+  border-radius: 100%;
+}
+.touch,
+main,
+[hidden] {
+  display: none !important;
+}
+#work:target {
+  display: block !important;
+  position: fixed;
+  inset: 0;
+  background: #fff0d3;
+  color: #412039;
+  padding: 8vw;
+  overflow: auto;
+}
+@media (pointer: coarse), (max-width: 740px) {
+  .touch:not([hidden]) {
+    display: block !important;
+  }
+  #guide {
+    display: none;
+  }
+  footer {
+    justify-content: flex-end;
+    padding: 16px;
+    flex-wrap: wrap;
+  }
+  header {
+    left: 14px;
+  }
+  #toast {
+    top: 22%;
+    font-size: 14px;
+  }
+}

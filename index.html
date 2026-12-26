@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Tiny Rome · Luca Tam</title>
+    <meta
+      name="description"
+      content="Explore Luca Tam’s work in AI on a desk-sized scooter ride through Rome."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <canvas id="city" aria-label="Tiny Rome, a 3D game"></canvas>
+    <header>
+      <strong>Luca Tam</strong><span>AI Engineer · Rome</span><a href="#work">See my work ↗</a>
+    </header>
+    <div id="toast" role="status">Tiny Rome</div>
+    <footer>
+      <span id="guide">WASD / arrows &nbsp; Move　 Shift &nbsp; Sprint　 Space &nbsp; Jump</span>
+      <button id="use"></button><button id="jump" class="touch">Jump</button>
+    </footer>
+    <div id="stick" hidden><i></i></div>
+    <main id="work">
+      <a href="#">← Back to Rome</a>
+      <h1>Luca Tam</h1>
+      <p>I build AI agents at Martes AI in Rome.</p>
+      <a href="https://github.com/LucaTamSapienza">GitHub</a> ·
+      <a href="mailto:luca.tam04@gmail.com">Email</a>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

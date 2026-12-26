@@ -1,0 +1,95 @@
+import { clamp, turn } from './toys.js'
+export const home = [-80, 26]
+export const player = {
+  x: home[0],
+  z: home[1],
+  y: 0,
+  vy: 0,
+  a: 0.3,
+  vx: 0,
+  vz: 0,
+  speed: 0,
+  lean: 0,
+  ride: false,
+  seat: 0,
+  boost: false,
+  brake: false,
+  distance: 0,
+}
+export const bike = { x: home[0] + 1.65, z: home[1] - 0.65, a: 1.75 }
+export function near(o, x, z) {
+  return Math.hypot(o.x - x, o.z - z)
+}
+export const blocks = []
+export function solid(x, z, w, d, hit) {
+  const b = { x, z, w: w / 2, d: d / 2, hit, live: true }
+  blocks.push(b)
+  return b
+}
+export function warp(x, z) {
+  Object.assign(player, { x, z, y: 0, vy: 0, vx: 0, vz: 0, speed: 0 })
+  Object.assign(bike, { x: x + (player.ride ? 0 : 1.65), z: z - (player.ride ? 0 : 0.65) })
+}
+export function mount() {
+  const p = player
+  if (p.seat !== Number(p.ride)) return
+  if (p.ride) {
+    p.ride = false
+    p.x += Math.cos(bike.a) * 1.3
+    p.z -= Math.sin(bike.a) * 1.3
+  } else if (near(player, bike.x, bike.z) < 3.3) {
+    p.ride = true
+    p.x = bike.x
+    p.z = bike.z
+    p.a = bike.a
+  }
+  p.vx = p.vz = 0
+}
+function collide(p) {
+  for (const b of blocks) {
+    if (!b.live) continue
+    const dx = p.x - b.x,
+      dz = p.z - b.z,
+      r = p.ride ? 0.58 : 0.37
+    const ax = b.w + r - Math.abs(dx),
+      az = b.d + r - Math.abs(dz)
+    if (ax <= 0 || az <= 0 || b.hit?.(p, b)) continue
+    if (ax < az) {
+      p.x += ax * (dx < 0 ? -1 : 1)
+      p.vx = 0
+    } else {
+      p.z += az * (dz < 0 ? -1 : 1)
+      p.vz = 0
+    }
+  }
+}
+export function drive(dt, input) {
+  const p = player
+  p.seat = clamp(p.seat + (p.ride ? 1 : -1) * dt * 1.7)
+  if (p.seat !== Number(p.ride)) return
+  const { x, z, fast, space } = input
+  const mag = Math.hypot(x, z)
+  p.boost = fast && mag > 0.1
+  p.brake = space && p.ride
+  if (space && !p.ride && p.y === 0) p.vy = 7.6
+  const desired = mag ? Math.atan2(x, z) : p.a
+  const steer = turn(p.a, desired)
+  p.a += clamp(steer, -dt * 7, dt * 7) * (p.ride ? 1 : 2)
+  p.lean += (clamp(steer, -1, 1) * clamp(p.speed / 6) - p.lean) * dt * 7
+  const speed = mag * (p.ride ? (p.boost ? 20 : 11) : p.boost ? 7 : 4)
+  const grip = 1 - Math.exp(-dt * (p.ride ? (p.brake ? 2.9 : mag ? 5 : 3) : 23))
+  p.vx += ((p.brake ? 0 : Math.sin(p.a) * speed) - p.vx) * grip
+  p.vz += ((p.brake ? 0 : Math.cos(p.a) * speed) - p.vz) * grip
+  const ox = p.x,
+    oz = p.z
+  p.x += p.vx * dt
+  p.z += p.vz * dt
+  p.vy -= 20 * dt
+  p.y = Math.max(0, p.y + p.vy * dt)
+  if (!p.y) p.vy = 0
+  collide(p)
+  p.speed = Math.hypot(p.vx, p.vz)
+  p.distance += Math.hypot(p.x - ox, p.z - oz)
+  if (p.ride) Object.assign(bike, { x: p.x, z: p.z, a: p.a })
+  if (Math.abs(p.x) > 128 || Math.abs(p.z) > 72) warp(...home)
+}
