@@ -1,11 +1,66 @@
 import { T, box, ball, tube, group, span, clamp, ease, mix, pi, shape } from './toys.js'
-import { scene, terrain, state, say, shade } from './set.js'
+import { scene, terrain, state, say, shade, canvasMap } from './set.js'
 import { player as p, near } from './ride.js'
 const fur = '#907767',
   seal = '#42343b',
   tan = '#bd9876',
   ivory = '#ffdfb6',
   ear = '#cc7868'
+
+// Wrap the iris around the head. Both poses share the same tapered corners.
+function makeEye(face, side) {
+  const map = canvasMap(256, 200, (c, w, h) => {
+    const color = c.createLinearGradient(0, 0, 0, h)
+    for (const [stop, ink] of [
+      [0, '#30222a'],
+      [0.072, '#35232c'],
+      [0.084, '#789031'],
+      [0.72, '#bada55'],
+      [0.95, '#dcdf72'],
+      [0.972, '#49322d'],
+    ])
+      color.addColorStop(stop, ink)
+    c.fillStyle = color
+    c.fillRect(0, 0, w, h)
+    for (const [x, y, rx, ry, ink] of [
+      [128, 99, 39, 93, '#271921'],
+      [93, 52, 16, 16, '#fffde3'],
+      [163, 128, 7, 7, '#ecfcd6'],
+    ]) {
+      c.fillStyle = ink
+      c.beginPath()
+      c.ellipse(x, y, rx, ry, 0, 0, 2 * pi)
+      c.fill()
+    }
+  })
+  const patch = new T.PlaneGeometry(1, 1, 32, 14),
+    { position, uv } = patch.attributes,
+    shut = position.clone()
+  for (let i = 0; i < position.count; i++) {
+    const u = uv.getX(i) * 2 - 1,
+      v = uv.getY(i) * 2 - 1
+    const width = Math.sqrt(Math.max(0, 1 - u * u))
+    const x = side * 3.59 + 1.91 * u,
+      base = 0.62 + 0.19 * side * u
+    for (const pose of [position, shut]) {
+      const closed = pose === shut
+      const y = base + (closed ? -0.54 * width * width + 0.18 * width * v : 1.47 * width * v)
+      const z = 7.71 * Math.sqrt(1 - (x / 9.33) ** 2 - (y / 7.33) ** 2)
+      pose.setXYZ(i, x, y, z + 0.047 + (closed ? 0 : 0.31 * width * width * (1 - v * v)))
+    }
+  }
+  patch.morphAttributes.position = [shut]
+  patch.computeVertexNormals()
+  const iris = new T.MeshBasicMaterial({ map }),
+    lid = new T.MeshBasicMaterial({ color: '#3c2a31' })
+  const eye = new T.Mesh(patch, iris)
+  face.add(eye)
+  return (open, dt) => {
+    const closed = mix(eye.morphTargetInfluences[0], open ? 0 : 1, 1 - Math.exp(-dt * 24))
+    eye.morphTargetInfluences[0] = closed
+    eye.material = closed > 0.84 ? lid : iris
+  }
+}
 function paw(g) {
   const pad = group(g)
   ball(pad, tan, 0, 1.58, 0, 2.7, 1.86, 3.8, true)
@@ -73,7 +128,7 @@ export function lulu() {
     )
     tail.rotation.y = a
   }
-  ball(face, fur, 0, 0, 0, 9.33, 7.33, 7.71, true)
+  shape(face, new T.SphereGeometry(1, 56, 32), fur, 0, 0, 0, 9.33, 7.33, 7.71)
   for (let j = -2; j <= 2; j++) {
     const stripe = ball(face, seal, j * 2.08, 4.57, 5.66 - j * j * 0.295, 0.614, 3.31, 0.501)
     stripe.rotation.set(-0.756, 0, -j * 0.21)
@@ -84,13 +139,7 @@ export function lulu() {
     e.rotation.z = -s * 0.51
     tube(e, seal, 0, 2, 0, 4.42, 7.32, 0.08, 3).rotation.y = pi
     tube(e, ear, 0, 2.41, 1.39, 3.16, 5.5, 0.04, 3).rotation.y = pi
-    const eye = group(face, s * 3.59, 0.48, 7.04)
-    eye.rotation.y = 0.344 * s
-    ball(eye, '#aad04f', 0, 0, 0, 1.92, 1.51, 0.71, true)
-    ball(eye, '#291c27', 0, 0, 0.49, 0.59, 1.45, 0.32, true)
-    ball(eye, '!#fffad9', -0.54, 0.56, 0.742, 0.253)
-    const lid = span(face, seal, [s * 1.93, 0.36, 7.852], [s * 5.37, 0.858, 6.52], 0.226)
-    eyes.push({ eye, lid })
+    eyes.push(makeEye(face, s))
     for (let i = 0; i < 3; i++) {
       const a = group(face, s * 6.91, -1.34 + i * 1.43, 4.48)
       a.rotation.y = s * 0.78
@@ -181,11 +230,8 @@ export function lulu() {
     face.rotation.y = state.intro < 0.44 ? 0.42 + 0.33 * Math.cos(state.intro * 23) : -0.12 + looking * 0.53
     ears[0].rotation.z = 0.51 + Math.sin(age * 19) * 0.36 * clamp(1 - age)
     for (let i = 0; i < 2; i++) {
-      const { eye, lid } = eyes[i]
       const open = state.intro < 0.36 || (i === 0 && (state.ending > 2.91 || (age < 6 && wake >= 2)))
-      eye.scale.y = mix(eye.scale.y, open ? 1 : 0, 1 - Math.exp(-dt * 24))
-      eye.visible = eye.scale.y > 0.093
-      lid.visible = !eye.visible
+      eyes[i](open, dt)
       paws[i].position.z =
         14.55 + (i ? 1 : 0) * (age < 1.4 && wake >= 3 ? Math.sin((age * pi) / 1.4) * 9 : 0)
       paws[i].position.y = i ? state.swat || 0 : 0
