@@ -8,8 +8,9 @@
       name="description"
       content="Explore Luca Tam’s work in AI on a desk-sized scooter ride through Rome."
     />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="./src/tabby.svg" />
     <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./src/paper.css" />
     <script type="importmap">
       { "imports": { "three": "./vendor/three.module.js" } }
     </script>
@@ -38,9 +39,23 @@
       </form>
     </dialog>
     <div id="toast" role="status">Tiny Rome</div>
-    <nav>
-      <span id="bill">Lulù €0</span><span id="parts">0 / 8</span><button id="sound">Sound</button
-      ><button id="map">M · Map</button><button id="reset" hidden>Reset</button>
+    <nav aria-label="Game controls">
+      <div class="scoreboard">
+        <img alt="" src="./src/tabby.svg" width="38" height="38" /><span id="bill">Lulù’s bill €0</span
+        ><span id="parts">PC 0 / 8</span>
+      </div>
+      <button id="sound" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" />
+          <path class="loud" d="M15.5 8c2 2 2 6 0 8M18 5c4 3.5 4 10.5 0 14" />
+          <path class="silent" d="M16 10l5 5m-5 0 5-5" />
+        </svg>
+      </button>
+      <button id="map" aria-label="Map" aria-expanded="false" title="Map (M)">
+        <svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15" /></svg
+        ><span>Map</span>
+      </button>
+      <button id="reset" hidden>Reset</button>
     </nav>
     <footer>
       <span id="guide">WASD / arrows &nbsp; Move　 Shift &nbsp; Sprint　 Space &nbsp; Jump</span>
@@ -48,13 +63,94 @@
     </footer>
     <div id="stick" hidden><i></i></div>
     <section id="trips" aria-label="Travel" hidden></section>
-    <main id="work">
-      <a href="#">← Back to Rome</a>
-      <h1>Luca Tam</h1>
-      <p>I build AI agents at Martes AI in Rome.</p>
-      <a href="https://github.com/LucaTamSapienza">GitHub</a> ·
-      <a href="mailto:luca.tam04@gmail.com">Email</a>
+    <main id="work" tabindex="-1">
+      <div class="paper">
+        <div class="paperhead">
+          <a href="#" class="return">← Back to Rome</a><span>Tiny Rome / 1 : 160</span>
+        </div>
+        <div class="bio">
+          <div>
+            <h1>Luca Tam</h1>
+            <p>AI Engineer in Rome</p>
+          </div>
+          <div class="stamp">
+            <img src="./src/tabby.svg" width="72" height="72" alt="Lulù, my tabby cat" /><small>ROMA</small>
+          </div>
+        </div>
+        <p class="lead">
+          I build AI agents at Martes AI and measure what they cost. I joined in June 2025, before Martes
+          was a company.
+        </p>
+        <div class="links">
+          <a href="mailto:luca.tam04@gmail.com">Email me ↗</a
+          ><a href="https://github.com/LucaTamSapienza">GitHub ↗</a
+          ><a href="https://www.linkedin.com/in/luca-tam">LinkedIn ↗</a>
+        </div>
+        <div class="columns">
+          <section>
+            <h2>Selected work</h2>
+            <a class="project" href="https://github.com/LucaTamSapienza/glance"
+              ><b>glance ↗</b>A Markdown reader in C that doubles as memory for AI agents.</a
+            >
+            <a class="project" href="https://github.com/LucaTamSapienza/injection-check"
+              ><b>injection-check ↗</b>Checks files for hidden instructions before an agent reads them.</a
+            >
+            <a class="project" href="https://github.com/LucaTamSapienza/skill-scanner-bench"
+              ><b>skill-scanner-bench ↗</b>How often do scanners catch a few bad lines in a real agent
+              skill?</a
+            >
+            <a class="project" href="https://github.com/LucaTamSapienza/my-agents-wrapped"
+              ><b>my-agents-wrapped ↗</b>A year of coding agents, pieced together from local logs.</a
+            >
+            <a class="project" href="https://github.com/LucaTamSapienza/torch_adapter"
+              ><b>torch_adapter ↗</b>Run PyTorch code with OpenVINO by changing an import.</a
+            >
+          </section>
+          <section>
+            <h2>Along the way</h2>
+            <p>
+              <b>Babelscape</b>As an NLP Engineer Intern from October 2025 to July 2026, I worked on web
+              retrieval for Minerva. I trained and evaluated models on Leonardo at CINECA.
+            </p>
+            <p>
+              <b>Sapienza</b>I graduated in Computer Engineering with 110/110 cum laude. I’m studying for a
+              master’s in Computer Science and AI.
+            </p>
+            <p>
+              <b>Google Summer of Code 2024</b>I worked with OpenVINO.
+              <a
+                href="https://github.com/openvinotoolkit/openvino/pulls?q=is%3Apr+author%3ALucaTamSapienza+is%3Amerged"
+                >Eleven pull requests merged ↗</a
+              >
+            </p>
+            <p><b>Two podiums</b>Second at BESTech Rome in 2025. Third at Hackathon24 in 2024.</p>
+            <p>
+              <b>At home</b>I built my first PC at twelve. I played piano in middle school. Lulù is my cat.
+            </p>
+          </section>
+        </div>
+        <div class="byline">
+          Thanks to <a href="https://bruno-simon.com">Bruno Simon</a> for inspiring this ride.
+          <a href="./CREDITS.md">Credits</a>
+        </div>
+      </div>
     </main>
-    <script type="module" src="./src/main.js"></script>
+    <noscript
+      ><style>
+        #work {
+          display: block !important;
+          position: relative;
+          background: #fff2db;
+          color: #382538;
+        }
+        body > :not(main) {
+          display: none !important;
+        }
+        .return {
+          display: none;
+        }
+      </style></noscript
+    >
+    <script type="module" src="./src/start.js"></script>
   </body>
 </html>

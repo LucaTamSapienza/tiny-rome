@@ -9,7 +9,8 @@ export function navigation() {
   function paint() {
     grid.hidden = !state.map
     document.body.classList.toggle('map', state.map)
-    $('map').textContent = state.map ? '× Back' : 'M · Map'
+    $('map').setAttribute('aria-expanded', String(state.map))
+    $('map').querySelector('span').textContent = state.map ? 'Back' : 'Map'
     if (!state.map) return
     grid.replaceChildren()
     for (const [i, d] of places.entries()) {

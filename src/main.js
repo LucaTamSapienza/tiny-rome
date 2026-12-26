@@ -76,7 +76,7 @@ navigation()
 const read = controls(action)
 $('map').onclick = () => action('KeyM')
 $('sound').onclick = () => {
-  $('sound').textContent = mute() ? 'Muted' : 'Sound'
+  $('sound').setAttribute('aria-pressed', String(!mute()))
 }
 $('reset').onclick = () => action('KeyR')
 let previous = performance.now(),
@@ -108,7 +108,7 @@ function frame(now) {
   const target = closest()
   $('use').hidden = !target && !p.ride && near(p, bike.x, bike.z) > 3.3
   $('use').textContent =
-    'E · ' +
+    (matchMedia('(pointer:coarse)').matches ? '' : 'E · ') +
     (target
       ? typeof target.label === 'function'
         ? target.label()

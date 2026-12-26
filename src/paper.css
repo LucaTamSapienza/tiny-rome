@@ -1,0 +1,149 @@
+#work:target,
+.text-only #work {
+  display: block !important;
+  z-index: 10;
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #382538;
+  background: #fff2db;
+  outline: none;
+  padding: 0;
+}
+.text-only > :not(main),
+.text-only .return {
+  display: none;
+}
+.paper {
+  max-width: 970px;
+  padding: max(28px, env(safe-area-inset-top)) 6vmin 60px;
+  margin: auto;
+  font:
+    500 17px/1.53 system-ui,
+    sans-serif;
+}
+.paperhead,
+.links,
+.byline,
+.stamp {
+  font-size: 0.87em;
+  font-weight: 750;
+}
+.paperhead,
+.bio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.paperhead {
+  border-bottom: 2px solid;
+  padding-bottom: 19px;
+}
+.paperhead span {
+  margin-left: auto;
+}
+.bio {
+  margin: 55px 0 26px;
+}
+.bio h1 {
+  font-size: clamp(44px, 9vw, 100px);
+  line-height: 1;
+  letter-spacing: -0.08em;
+  margin: 0;
+  font-weight: 970;
+}
+.bio p {
+  font-size: 1.13em;
+  margin: 0.4em 0 0;
+  font-weight: 800;
+  color: #a43431;
+}
+.stamp {
+  display: grid;
+  place-items: center;
+  outline: 6px dotted #ec9450;
+  background: #ec9450;
+  border: 3px solid #fff3da;
+  transform: rotate(9deg);
+  padding: 4px 8px;
+  letter-spacing: 0.13em;
+}
+.stamp img {
+  width: clamp(38px, 12vw, 72px);
+  height: auto;
+}
+.lead {
+  max-width: 690px;
+  font-size: clamp(19px, 2.4vw, 25px);
+  letter-spacing: -0.022em;
+  line-height: 1.36;
+}
+.links {
+  display: flex;
+  align-items: center;
+  gap: 21px;
+  flex-wrap: wrap;
+}
+.links a:first-child {
+  padding: 9px 17px;
+  color: #ffe9b7;
+  background: #392338;
+  border-radius: 28px;
+  text-decoration: none;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  gap: 7%;
+  margin: 55px auto 43px;
+}
+.columns section {
+  border-top: 2px solid;
+}
+.paper h2 {
+  font-size: 1.43rem;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  margin: 18px 0 24px;
+}
+.project,
+.columns p {
+  margin: 0 0 21px;
+  display: block;
+  text-decoration: none;
+}
+.paper b {
+  display: block;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+.project b,
+.paper a:hover {
+  color: #a43431;
+}
+.project:hover b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.byline {
+  border-top: 2px solid;
+  padding: 15px 0;
+}
+@media (max-width: 740px) {
+  .paper {
+    font-size: 16px;
+  }
+  .columns {
+    gap: 20px;
+  }
+  .stamp {
+    margin-right: 7px;
+  }
+  .links {
+    gap: 14px;
+  }
+  .bio {
+    margin: 38px 0 22px;
+  }
+}

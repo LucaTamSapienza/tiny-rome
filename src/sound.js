@@ -31,7 +31,7 @@ export function audio() {
 }
 export function mute() {
   if (!ctx) audio()
-  else bus.gain.value = bus.gain.value ? 0 : 0.35
+  bus.gain.value = bus.gain.value ? 0 : 0.35
   return bus.gain.value === 0
 }
 export function note(start, duration, volume = 0.25, wave = 'sine', end = start, delay = 0) {

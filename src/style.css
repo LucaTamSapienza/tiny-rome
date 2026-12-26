@@ -316,3 +316,167 @@ dialog form {
     bottom: 9%;
   }
 }
+header strong {
+  font-size: clamp(24px, 2.48vw, 34px);
+  line-height: 1.11;
+  letter-spacing: -0.065em;
+}
+header a {
+  width: max-content;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 820;
+  text-decoration: none;
+  background: #fff0d6;
+  color: #442038;
+  text-shadow: none;
+  padding: 7px 12px;
+  border-radius: 18px;
+  box-shadow: 0 3px #50233955;
+}
+header span {
+  font-weight: 750;
+}
+nav {
+  font-weight: 790;
+}
+nav span {
+  padding: 0;
+  background: transparent;
+}
+nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 45px;
+  padding: 0 14px;
+  gap: 7px;
+}
+#sound {
+  width: 45px;
+  padding: 0;
+}
+nav svg {
+  width: 23px;
+  height: 23px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+[aria-pressed='true'] .silent,
+[aria-pressed='false'] .loud {
+  display: none;
+}
+.scoreboard {
+  display: flex;
+  align-items: center;
+  background: #3d203bf0;
+  height: 45px;
+  padding: 0 15px 0 6px;
+  gap: 9px;
+  border-radius: 26px;
+  box-shadow: 0 3px #53213952;
+  font-size: 14px;
+}
+#parts {
+  padding-left: 12px;
+  border-left: 1px solid #fff2d750;
+  border-radius: 0;
+  color: #ffcf61;
+}
+#guide {
+  font-size: 14px;
+}
+#hint {
+  width: max-content;
+  max-width: 95vw;
+  padding: 6px 13px;
+  border-radius: 16px;
+  bottom: 86px;
+  background: #472139cd;
+  font-size: 14px;
+}
+#hint:empty {
+  display: none;
+}
+#use {
+  font-weight: 850;
+}
+#toast {
+  font-size: 16px;
+  max-width: min(90vw, 540px);
+}
+button:hover,
+header a:hover {
+  filter: brightness(1.075);
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #3ccda4;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .scoreboard {
+    height: 34px;
+    font-size: 11px;
+    gap: 4px;
+    padding-right: 10px;
+  }
+  .scoreboard img {
+    width: 27px;
+    height: 27px;
+  }
+  nav {
+    max-width: 55vw;
+  }
+  nav button {
+    height: 42px;
+    padding: 0 13px;
+  }
+  #sound {
+    width: 42px;
+  }
+  #parts {
+    padding-left: 6px;
+  }
+  header span {
+    font-size: 12px;
+  }
+  #toast {
+    font-size: 14px;
+  }
+  #hint {
+    font-size: 12px;
+    bottom: max(116px, calc(env(safe-area-inset-bottom) + 88px));
+  }
+}
+@media (max-height: 520px) {
+  header {
+    top: 8px;
+  }
+  nav {
+    top: 8px;
+  }
+  #hint {
+    bottom: 8px;
+  }
+  #intro h1 {
+    font-size: 42px;
+  }
+  #intro p {
+    margin: 10px;
+  }
+  #toast {
+    top: 27%;
+    font-size: 13px;
+  }
+  #trips {
+    max-height: 49vh;
+    overflow: auto;
+  }
+  footer {
+    bottom: 10px;
+  }
+}
