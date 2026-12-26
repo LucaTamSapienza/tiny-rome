@@ -15,7 +15,7 @@ export function view() {
     sky = new T.HemisphereLight('#d1a6ff', '#ff997b', 1.72)
   sun.castShadow = true
   const small = matchMedia('(pointer:coarse)').matches || innerWidth < 600
-  const target = new T.WebGLRenderTarget(1, 1, { samples: small ? 0 : 4 })
+  const target = new T.WebGLRenderTarget(1, 1, { samples: small ? 0 : 4, stencilBuffer: true })
   sun.shadow.mapSize.setScalar(small ? 1024 : 2048)
   sun.shadow.normalBias = 0.027
   sun.shadow.bias = -0.00018

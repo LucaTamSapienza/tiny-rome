@@ -151,34 +151,24 @@ function legCoat() {
   // The desk bounces warm light into the shadow under the muzzle.
   return new T.MeshLambertMaterial({ map, emissive: '#9a7e64', emissiveMap: map })
 }
-// From the street the top ring continues past the edge of the frame.
-// Keep the real leg length for shadows, and leave the rider a window of
-// visibility as a paw crosses the line of sight.
-function streetView(material, focus) {
+// Keep the full leg and its real shadow. Only pixels occupied by the
+// rider or vehicle are protected when a leg goes in front of the camera.
+function streetView(material, below) {
   material.transparent = true
+  material.stencilWrite = true
+  material.stencilFunc = T.NotEqualStencilFunc
+  material.stencilRef = 1
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.street = focus
+    shader.uniforms.below = below
     shader.vertexShader =
-      'uniform vec4 street; varying vec2 offsetFromRider;\n' +
+      'uniform float below;\n' +
       shader.vertexShader.replace(
         '#include <project_vertex>',
         `
         #include <project_vertex>
-        vec3 rider = (viewMatrix * vec4(street.xyz, 1.)).xyz;
-        offsetFromRider = mvPosition.xy - rider.xy * (mvPosition.z / min(-0.1, rider.z));
-        if (uv.y < .001 && street.w > 0. && position.y > 4.) {
-          gl_Position.y = mix(gl_Position.y, max(gl_Position.y, gl_Position.w * 1.15), street.w);
+        if (uv.y < .001 && position.y > 4.) {
+          gl_Position.y = mix(gl_Position.y, max(gl_Position.y, gl_Position.w * 1.15), below);
         }
-      `,
-      )
-    shader.fragmentShader =
-      'uniform vec4 street; varying vec2 offsetFromRider;\n' +
-      shader.fragmentShader.replace(
-        '#include <opaque_fragment>',
-        `
-        #include <opaque_fragment>
-        float edge = smoothstep(1.05, 5.2, length(offsetFromRider));
-        gl_FragColor.a *= mix(1., .105 + .895 * edge, street.w);
       `,
       )
   }
@@ -356,9 +346,9 @@ export function lulu() {
   for (let j = -2; j <= 2; j++) {
     mark(face, j * 1.42, 2.38 + Math.abs(j) * 0.213, j * 0.473, 4.64 - Math.abs(j) * 0.695, 0.409)
   }
-  const focus = { value: new T.Vector4() }
-  const legMaterial = streetView(legCoat(), focus)
-  const nails = streetView(new T.MeshLambertMaterial({ color: ivory, emissive: '#78533d' }), focus)
+  const below = { value: 0 }
+  const legMaterial = streetView(legCoat(), below)
+  const nails = streetView(new T.MeshLambertMaterial({ color: ivory, emissive: '#78533d' }), below)
   for (const s of [-1, 1]) {
     ears.push(makeEar(face, s))
     eyes.push(makeEye(face, s))
@@ -475,8 +465,7 @@ export function lulu() {
       eyes[i](open, dt)
     }
     const passing = !state.map && !state.ending && near(p, track.x, track.z) < 70
-    const below = passing ? ease((rise - 0.61) / 0.38) : 0
-    focus.value.set(p.x, p.y + 0.94, p.z, below)
+    below.value = passing ? ease((rise - 0.61) / 0.38) : 0
     body.visible = face.visible = !passing || rise < 1
     overhead.visible = !body.visible
     for (const { s, front, leg, toe, reach } of feet) {

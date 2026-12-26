@@ -258,10 +258,30 @@ export function scooter(parent, color = '#bec5cf', full = true) {
   }
   return { root, hull, g, wheels }
 }
+// Render the rider after the opaque scenery, leaving a stencil silhouette
+// for the cat. These paints must stay separate from the rest of the city.
+export function silhouette(root) {
+  const paints = new Map()
+  root.traverse((node) => {
+    node.renderOrder = 2
+    if (!node.isMesh || node.material.transparent) return
+    const base = node.material
+    if (!paints.has(base)) {
+      const paint = base.clone()
+      paint.stencilWrite = true
+      paint.stencilRef = 1
+      paint.stencilZPass = T.ReplaceStencilOp
+      paints.set(base, paint)
+    }
+    node.material = paints.get(base)
+  })
+}
+
 export function heroes(scene) {
   const luca = person(scene),
     sym = scooter(scene),
     fifty = scooter(scene, '#252231', false)
+  for (const model of [luca, sym, fifty]) silhouette(model.root)
   let wheelie = 0,
     prev = 0
   return (t, dt) => {
