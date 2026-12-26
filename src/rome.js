@@ -381,6 +381,13 @@ function streets(map) {
         box(town, cream, x - w / 2 + 0.5 + i, 0.103, z + (s * d) / 2, 0.987, 0.21, 0.376, true)
       }
   }
+  // A single landing for the riverside bench and the near end of the bridge.
+  box(town, '#eeb77e', -41.7, 0.072, 38.93, 4.6, 0.151, 3.86)
+  terrain.push((x, z) => (x >= -44 && x < -39.4 && z >= 37 && z <= 40.86 ? 0.16 : 0))
+  for (let i = 0; i < 4; i++) {
+    box(town, cream, -43.5 + i, 0.103, 37, 0.987, 0.21, 0.376, true)
+    box(town, cream, -43.5 + i, 0.103, 40.86, 0.987, 0.21, 0.376, true)
+  }
   garden(-87, 38.7, 13, 3.8)
   garden(-88, 6.32, 8, 2.4)
   garden(-109, 38, 12, 3)
@@ -392,7 +399,8 @@ function streets(map) {
   for (const x of [-110, -91, -84, -65, -43])
     for (const z of [38, 5.84]) {
       if (z < 10 && x > -90 && x !== -65) continue
-      const g = group(town, x, 0, z)
+      const river = x === -43 && z === 38
+      const g = group(town, river ? -42.1 : x, river ? 0.15 : 0, river ? 39 : z)
       for (let i = -1; i <= 1; i++) box(g, '#99532f', 0, 0.53, i * 0.216, 2.22, 0.114, 0.19, true)
       box(g, '#ac6541', 0, 0.965, -0.341, 2.22, 0.382, 0.123, true)
       for (const s of [-1, 1]) box(g, dark, s * 0.926, 0.356, 0, 0.136, 0.661, 0.54)

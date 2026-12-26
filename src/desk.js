@@ -104,6 +104,18 @@ function tiber() {
       terrain.push((x, u) => (Math.abs(x + 34) < 7 && Math.abs(z - u) < w * 0.5 ? 0.237 : 0))
     } else for (const x of [-4, 0, 4]) box(spill, '#ffdb98', x, 0.25, z, 1.48, 0.027, 0.119)
     for (const s of [-1, 1]) {
+      // The bank is laid in two-metre sections. Close the remainder at each abutment.
+      const edge = z + s * w * 0.5
+      const gap = z === 29 ? 1 : z === -25 ? 1.5 : 0.5
+      for (const bank of [-1, 1]) {
+        const join = edge + s * gap * 0.5
+        box(spill, '#ffb97a', bank * 5, 0.259, join, 0.62, 0.56, gap)
+        box(spill, cream, bank * 5, 0.578, join, 0.709, 0.16, gap)
+        // Sloped end stones continue the footpath down to the crossing.
+        const ramp = box(spill, '#fac990', bank * 7.52, 0.114, edge - s * 0.584, 1.086, 0.101, 1.177)
+        ramp.rotation.z = -bank * 0.241
+        tube(spill, cream, bank * 6.98, 0.437, edge, 0.25, 0.87, 0.95, 12)
+      }
       for (let j = 0; j < 10; j++)
         box(spill, '#fac990', j * 1.4 - 6.3, 0.251, z + s * (w * 0.5 - 0.584), 1.375, 0.076, 1.177)
       box(spill, cream, 0, 0.254, z + s * (w * 0.5 - 1.355), 14, 0.02, 0.119)
