@@ -85,16 +85,16 @@ export function lulu() {
     tube(e, seal, 0, 2, 0, 4.42, 7.32, 0.08, 3).rotation.y = pi
     tube(e, ear, 0, 2.41, 1.39, 3.16, 5.5, 0.04, 3).rotation.y = pi
     const eye = group(face, s * 3.59, 0.48, 7.04)
-    eyes.push(eye)
     eye.rotation.y = 0.344 * s
     ball(eye, '#aad04f', 0, 0, 0, 1.92, 1.51, 0.71, true)
     ball(eye, '#291c27', 0, 0, 0.49, 0.59, 1.45, 0.32, true)
     ball(eye, '!#fffad9', -0.54, 0.56, 0.742, 0.253)
-    span(face, seal, [s * 1.93, 0.36, 7.852], [s * 5.37, 0.858, 6.52], 0.226)
+    const lid = span(face, seal, [s * 1.93, 0.36, 7.852], [s * 5.37, 0.858, 6.52], 0.226)
+    eyes.push({ eye, lid })
     for (let i = 0; i < 3; i++) {
-      const a = group(face, s * 6.4, -1.34 + i * 1.43, 4.76)
+      const a = group(face, s * 6.91, -1.34 + i * 1.43, 4.48)
       a.rotation.y = s * 0.78
-      ball(a, seal, 0, 0, 0, 2.37, 0.43, 0.518).rotation.z = s * 0.29
+      ball(a, seal, 0, 0, 0, 1.91, 0.43, 0.518).rotation.z = s * 0.29
       span(face, ivory, [s * 2.16, -2.16, 7.73], [s * (10.44 + i * 0.48), -4.34 + i * 1.51, 8.86], 0.074)
     }
     ball(face, ivory, s * 1.45, -1.94, 7.142, 2.17, 1.6, 1.31, true)
@@ -146,7 +146,7 @@ export function lulu() {
   function save() {
     rescue = state.time
   }
-  function update(t) {
+  function update(t, dt) {
     const phase = t - trip
     if (!state.ending && t > next && phase > 14) {
       trip = t
@@ -181,8 +181,11 @@ export function lulu() {
     face.rotation.y = state.intro < 0.44 ? 0.42 + 0.33 * Math.cos(state.intro * 23) : -0.12 + looking * 0.53
     ears[0].rotation.z = 0.51 + Math.sin(age * 19) * 0.36 * clamp(1 - age)
     for (let i = 0; i < 2; i++) {
-      eyes[i].scale.y =
-        0.038 + (state.intro < 0.36 || ((state.ending > 2.91 || (age < 6 && wake >= 2)) && i === 0) ? 1 : 0)
+      const { eye, lid } = eyes[i]
+      const open = state.intro < 0.36 || (i === 0 && (state.ending > 2.91 || (age < 6 && wake >= 2)))
+      eye.scale.y = mix(eye.scale.y, open ? 1 : 0, 1 - Math.exp(-dt * 24))
+      eye.visible = eye.scale.y > 0.093
+      lid.visible = !eye.visible
       paws[i].position.z =
         14.55 + (i ? 1 : 0) * (age < 1.4 && wake >= 3 ? Math.sin((age * pi) / 1.4) * 9 : 0)
       paws[i].position.y = i ? state.swat || 0 : 0

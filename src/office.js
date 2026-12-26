@@ -9,7 +9,7 @@ import { $ } from './input.js'
 const profiles = [
   [46, -15, 1, '#754035', '#ffbd88', false, 'We build agents for companies. Ours still can’t make coffee.'],
   [51, -14, 2, '#272644', '#c37950', true, 'Luca joined before Martes was even a company.'],
-  [54, -10, 3, '#843927', '#f69b69', false, 'I called dibs on the swivel chair. No one has seen me since.'],
+  [54, -10, 3, '#462c33', '#f69b69', false, 'I called dibs on the swivel chair. No one has seen me since.'],
   [57, -14, 4, '#40233a', '#af694e', true, 'We measure what agents cost. That includes all the “ok”s.'],
   [63, -8, 5, '#c64320', '#fdbc84', false, 'The bonsai has the best cable management.'],
   [64, -17, 6, '#d58a45', '#ffad75', false, 'The meeting room is soundproof. The hoop isn’t.'],
@@ -239,7 +239,9 @@ export function office() {
   }
   action(55, -19.36, 3.22, 'Draw', () => $('board').showModal())
   // A parabolic shot, through the rim, then a short bounce.
+  box(floor, ink, 45, 0.23, -8, 1.41, 0.26, 1.41, true)
   box(floor, '#a85c38', 45, 2, -8, 1, 4, 1, true)
+  box(floor, '#db8e50', 45, 0.42, -8, 1.12, 0.18, 1.12, true)
   box(floor, cream, 45, 3.09, -7.41, 1.986, 1.364, 0.135, true)
   box(floor, orange, 45, 3.09, -7.326, 1.01, 0.67, 0.041)
   box(floor, cream, 45, 3.09, -7.284, 0.907, 0.56, 0.035)
@@ -313,7 +315,17 @@ export function office() {
       ball(q, '!#60ffc8', s * 0.124, 0.57, 0.327, 0.055)
       tube(q, ink, s * 0.267, 0.275, 0, 0.181, 0.118).rotation.z = pi / 2
     }
-    const block = box(inside, i % 2 ? green : orange, 63.26, i * 0.51 + 0.353, -10, 1.05, 0.482, 0.93, true)
+    const block = box(
+      inside,
+      i % 2 ? green : orange,
+      65.12,
+      i * 0.51 + 0.353,
+      -10.58,
+      1.05,
+      0.482,
+      0.93,
+      true,
+    )
     q.visible = block.visible = false
     bots.push({ q, block })
   }
@@ -391,10 +403,12 @@ export function office() {
       if (start == null) continue
       const u = clamp((t - start) / 1.1)
       q.visible = true
+      // Round the desk chair, then park in a semicircle by the stack.
+      const arc = (i - 1.5) * 0.87
       q.position.set(
-        61.52 + u * (1.34 + (i % 2)),
+        61.52 + u * (3.6 + Math.sin(arc) * 1.21),
         0.12 + 0.05 * Math.sin(t * 17),
-        -12.2 + u * (3.46 - 0.43 * i),
+        -12.2 + u * (1.62 + Math.cos(arc) * 1.21) + Math.sin(u * pi) * 0.52,
       )
       block.visible = u === 1
     }

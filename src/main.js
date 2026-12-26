@@ -139,7 +139,7 @@ function frame(now) {
   stuck = Math.hypot(input.x, input.z) > 0.4 && p.speed < 0.5 ? stuck + dt : 0
   $('reset').hidden = stuck < 1.6
   if (!p.ride) bike.y = ground(bike.x, bike.z)
-  const catDist = cat.update(state.time)
+  const catDist = cat.update(state.time, dt)
   state.catView = clamp(1 - (catDist - 23) / 22) * 49
   state.follow = animate(state.time, dt)
   sound(state.time, catDist)

@@ -32,7 +32,8 @@ export function workshop() {
     for (let j = 0; j < 4; j++) box(shop, teal, x, 1.1 + j * 0.68, 4.14, 4.32, 0.61, 0.09)
     box(shop, '#c85329', x, 5.614, 0, 5.321, 0.21, 8.817).rotation.z = 0.22
   }
-  sign(shop, 'SAN LORENZO', 0, 4.574, 4.17, 8, 1, steel)
+  box(shop, steel, 0, 4.665, 4.375, 8.24, 1.16, 0.894, true)
+  sign(shop, 'SAN LORENZO', 0, 4.665, 4.837, 8, 1, steel)
   awning(shop, 0, 3.93, 5.1, 14.4, teal)
   hideBehind(shop, 92, 0, 17, 8, 6)
   bake(shop)
@@ -45,8 +46,9 @@ export function workshop() {
     tube(machine, steel, x, 2.3, -0.17, 0.465, 1.88)
     tube(machine, cream, x, 3.27, -0.17, 0.579, 0.225)
   }
-  const fixed = sign(machine, 'torch_adapter', 0, 1.48, 0.88, 3.83, 0.792, teal)
-  const broken = sign(machine, 'torch', 0, 1.48, 0.89, 3.83, 0.792, '#8e2940')
+  box(machine, steel, -0.653, 1.56, 0.85, 4.08, 1.018, 0.136, true)
+  const fixed = sign(machine, 'torch_adapter', -0.653, 1.56, 0.934, 3.83, 0.85, teal)
+  const broken = sign(machine, 'torch', -0.653, 1.56, 0.934, 3.83, 0.85, '#8e2940')
   const wheel = group(scene, 94.293, 1.746, 6.97)
   tube(wheel, steel, 0, 0, 0, 0.84, 0.126).rotation.x = pi / 2
   for (let j = 0; j < 4; j++) box(wheel, cream, 0, 0, 0.093, 1.424, 0.11, 0.08).rotation.z = (j * pi) / 4
