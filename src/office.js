@@ -8,11 +8,11 @@ import { note } from './sound.js'
 import { $ } from './input.js'
 const profiles = [
   [46, -15, 1, '#754035', '#ffbd88', false, 'We build agents for companies. Ours still can’t make coffee.'],
-  [51, -14, 2, '#241925', '#c37950', true, 'Luca joined before Martes was even a company.'],
-  [54, -10, 3, '#562924', '#f69b69', false, 'I called dibs on the swivel chair. No one has seen me since.'],
-  [57, -14, 4, '#291c25', '#af694e', true, 'We measure what agents cost. That includes all the “ok”s.'],
+  [51, -14, 2, '#272644', '#c37950', true, 'Luca joined before Martes was even a company.'],
+  [54, -10, 3, '#843927', '#f69b69', false, 'I called dibs on the swivel chair. No one has seen me since.'],
+  [57, -14, 4, '#40233a', '#af694e', true, 'We measure what agents cost. That includes all the “ok”s.'],
   [63, -8, 5, '#c64320', '#fdbc84', false, 'The bonsai has the best cable management.'],
-  [64, -17, 6, '#35242c', '#ffad75', false, 'The meeting room is soundproof. The hoop isn’t.'],
+  [64, -17, 6, '#d58a45', '#ffad75', false, 'The meeting room is soundproof. The hoop isn’t.'],
   [50, -6, 7, '#ad6138', '#ef915c', true, 'Please don’t teach the scooter to take the stairs.'],
   [60, -6, 0, '#1f1928', '#985339', false, 'One more shot. Then I’ll get back to work.'],
 ]
@@ -126,10 +126,17 @@ export function office() {
       for (const j of [-1, 1])
         box(floor, ink, x + i * (w * 0.5 - 0.24), 0.664, z + j * (d * 0.5 - 0.26), 0.11, 1.2, 0.11)
   }
-  for (const x of [52.53, 54.89, 57.22, 62.66]) {
+  for (const [i, x] of [52.53, 54.89, 57.22, 62.66].entries()) {
     const z = x > 60 ? -14 : -12
     box(floor, ink, x, 1.9, z, 1.62, 0.965, 0.126, true)
-    box(floor, '!#fff0c0', x, 1.92, z + 0.078, 1.47, 0.81, 0.032)
+    box(floor, '!#474461', x, 1.92, z + 0.078, 1.47, 0.81, 0.032)
+    box(floor, '!#968eba', x, 2.273, z + 0.103, 1.46, 0.091, 0.024)
+    for (let j = 0; j < 5; j++) {
+      const color = ['!#ffcd79', '!#7bdfed', '!#ff91a4', '!#acffbd'][(i + j) % 4]
+      const w = 0.16 + ((3 * i + 2 * j) % 5) * 0.103
+      box(floor, color, x - 0.64 + w / 2, 2.13 - j * 0.129, z + 0.109, w, 0.058, 0.029)
+      box(floor, color, x + 0.112 + j * 0.122, 1.64 + w / 2, z + 0.109, 0.077, w, 0.029)
+    }
     span(floor, ink, [x, 1.3, z], [x, 1.733, z], 0.081)
     box(floor, '#667180', x, 1.32, z + 0.646, 1.13, 0.089, 0.37, true)
     for (let j = 0; j < 3; j++)
@@ -263,9 +270,22 @@ export function office() {
       shirt: '#fff3df',
       pants: i % 3 === 0 ? '#344864' : '#49364b',
     })
+    if (i === 1 || i === 5) {
+      const color = i === 1 ? '#70e1c4' : '#e94328'
+      for (const s of [-1, 1]) {
+        ball(human.head, color, s * 0.426, 0, -0.014, 0.114, 0.179, 0.153)
+        span(human.head, color, [s * 0.462, 0, -0.014], [s * 0.37, 0.46, -0.063], 0.046)
+      }
+      box(human.head, color, 0, 0.526, -0.055, 0.791, 0.108, 0.138, true)
+    }
+    if (i === 3) for (const s of [-1, 1]) ball(human.head, '#3b2135', s * 0.42, 0.49, -0.17, 0.29)
+    if (i === 7) {
+      ball(human.head, '#245a74', 0, 0.36, -0.027, 0.56, 0.311, 0.531, true)
+      box(human.head, '#318394', 0, 0.25, 0.36, 0.849, 0.092, 0.56, true)
+    }
     const mark = ball(inside, '!#ffc733', x, 3, z, 0.144, 0.237, 0.144)
     const shadow = shade(inside, x, z, 1.66, 1.66, 0.127)
-    guests.push({ human, mark, x, z, i, shadow })
+    guests.push({ human, mark, x, z, i, shadow, offset: 0 })
     action(
       x,
       z,
@@ -340,12 +360,20 @@ export function office() {
         'Shoot'
     if (here && !state.parts.has(5) && near(p, 61, -13) < 3.15)
       state.hint = 'GPU  ·  Send the robots to work'
-    for (const { human, mark, x, z, i, shadow } of guests) {
+    for (const guest of guests) {
+      const { human, mark, x, z, i, shadow } = guest
+      // Step sideways in the isometric view so the two faces remain visible.
       const d = near(p, x, z),
-        dodge = clamp(1.48 - d)
-      human.root.position.set(x + (x > p.x ? 1 : -1) * dodge, 0.112, z)
-      human.root.rotation.y = d < 3 ? Math.atan2(p.x - x, p.z - z) : 0.48 + Math.sin(t * 0.96 + i) * 0.44
-      shadow.position.x = mark.position.x = human.root.position.x
+        side = (x - p.x - z + p.z) * Math.SQRT1_2
+      const dir = Math.abs(side) < 0.48 && guest.offset ? Math.sign(guest.offset) : side < 0 ? -1 : 1
+      const dodge = dir * clamp(3.24 - d) * clamp(1.72 - Math.abs(side), 0, 1.72) * Math.SQRT1_2
+      guest.offset += (dodge - guest.offset) * (1 - Math.exp(-dt * 13))
+      const q = human.root.position
+      q.set(x + guest.offset, 0.112, z - guest.offset)
+      human.root.rotation.y =
+        d < 3 ? Math.atan2(p.x - q.x, p.z - q.z) : 0.48 + Math.sin(t * 0.96 + i) * 0.44
+      shadow.position.x = mark.position.x = q.x
+      shadow.position.z = mark.position.z = q.z
       mark.position.y = 3 + 0.107 * Math.sin(t * 3 + i)
       human.pose(t + i, 0, 0, i === 7 ? Math.max(0, Math.sin(t * 2)) * 0.707 : 0, i % 3 === 0 ? 0.73 : 0.1)
     }

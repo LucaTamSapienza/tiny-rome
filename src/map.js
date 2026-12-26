@@ -1,5 +1,5 @@
 import { state, places, say, hooks } from './set.js'
-import { player as p, warp } from './ride.js'
+import { player as p, bike, warp } from './ride.js'
 import { note } from './sound.js'
 import { $ } from './input.js'
 export function navigation() {
@@ -40,6 +40,9 @@ export function navigation() {
     if (!d) return
     if (d.name === 'Lulù') warp(state.feline.x + (state.feline.x > 0 ? -10 : 10), state.feline.z + 23)
     else warp(d.x, d.z)
+    if (!p.ride && d.part === 3) Object.assign(bike, { x: 94.66, z: 10.46, a: 2.28 })
+    if (!p.ride && d.part === 2) Object.assign(bike, { x: -59.55, z: -17.11, a: 2.17 })
+    if (!p.ride && d.part === 5) Object.assign(bike, { x: 58, z: -1, a: 1.71 })
     state.map = false
     state.destination = d.name
     paint()

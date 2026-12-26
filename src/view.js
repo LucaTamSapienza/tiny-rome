@@ -68,6 +68,7 @@ export function view() {
     offset = new T.Vector3(),
     direction = new T.Vector3(-39, 43, 12)
   let width = 18,
+    lift = 0,
     leadX = 0,
     leadZ = 0
   return function draw(dt) {
@@ -86,7 +87,8 @@ export function view() {
         p.launch ? 74 : 0,
         state.office ? 24 : 0,
         state.arena ? 27 : 0,
-        state.campus ? 34 : 0,
+        state.campus ? 36 : 0,
+        state.shop ? 23 : 0,
       ) * horizontal
     width = mix(width, goal, 1 - Math.exp(-dt * 5.2))
     const k = 1 - Math.exp(-dt * 8)
@@ -96,14 +98,21 @@ export function view() {
     width = Math.max(width, needed)
     const w = mix(
       Math.max(needed, width * Math.min(1, Math.max(0.68, aspect))),
-      Math.max(334, 212 * aspect),
+      Math.max(aspect < 0.8 ? 298 : 334, 212 * aspect),
       wide,
     )
     const elevation = mix(0.746, state.map ? 1.14 : 0.637, wide)
     const distance = w / (2 * Math.tan((13 * pi) / 180) * aspect)
     const rider = state.follow || p
     focus.set(rider.x + leadX, rider.y * 0.78 + 0.83, rider.z + leadZ).multiplyScalar(1 - wide)
-    focus.y += wide * (state.ending ? 1 : 14) + (state.campus ? 2.36 * (1 - wide) : 0)
+    // At rest by the paws, leave room for the face above the street.
+    const watch = state.feline.z < -32 ? ease((state.catView - 25) / 19) * ease(1 - p.y / 12) : 0
+    const targetLift = Math.max(
+      state.campus ? 3.76 : state.shop ? 1.73 : 0,
+      watch * (aspect < 0.8 ? 4.7 : 11.2),
+    )
+    lift = mix(lift, targetLift, 1 - Math.exp(-dt * 7))
+    focus.y += wide * (state.ending ? 1 : 14) + lift * (1 - wide) * ease(1 - speed / 9)
     const yaw = mix(pi / 4, state.map ? 0.14 : 0.24, wide)
     offset.set(
       Math.sin(yaw) * Math.cos(elevation),

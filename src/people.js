@@ -125,7 +125,7 @@ export function person(parent, look = {}) {
       const ankle = V(s * 0.16, 0.112 + 0.29 * jump, 0.025 + jump * s * 0.29)
       if (stride > 0.02 && u === 0 && !jump) {
         if (phase < 0.5) {
-          if (l.phase >= 0.5 || !l.active) {
+          if (l.phase >= 0.5 || !l.active || l.plant.distanceToSquared(root.position) > 2.25) {
             l.plant.copy(ankle)
             l.plant.z += 0.455 - 0.91 * phase * 2
             l.plant.applyQuaternion(root.quaternion).add(root.position)

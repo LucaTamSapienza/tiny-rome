@@ -100,11 +100,15 @@ function tiber() {
     }
     terrain.push((x, u) => (Math.abs(x + 34) < 7 && Math.abs(z - u) < w * 0.5 ? 0.237 : 0))
   }
-  box(spill, '#f9c348', 0, 0.136, 1, 26, 0.31, 8.6, true)
+  box(spill, '#ae5726', 0, 0.158, 1, 26, 0.32, 8.6, true)
+  box(spill, '#f9c348', 0, 0.285, 1, 25.95, 0.19, 8.57, true)
+  box(spill, '#ffdb69', 0, 0.383, 1, 25.76, 0.027, 1.44)
+  for (let i = 0; i < 5; i++)
+    sign(spill, String(i * 5), -12.5 + i * 5, 0.412, -1.02, 1.17, 0.75, '#f9c348', iron, 0, true)
   for (let i = -25; i <= 25; i++)
-    box(spill, iron, i * 0.5, 0.307, -2.62, 0.054, 0.03, i % 5 === 0 ? 1.31 : 0.737)
-  sign(spill, '1 : 160', 0, 0.315, 2, 5.4, 1.4, '#f9c348', iron, 0, true)
-  terrain.push((x, z) => (Math.abs(x + 34) <= 13 && Math.abs(z - 1) < 4.3 ? 0.303 : 0))
+    box(spill, iron, i * 0.5, 0.401, -2.62, 0.096, 0.03, i % 5 === 0 ? 1.31 : 0.737)
+  sign(spill, '1 : 160', 0, 0.408, 2.71, 5.4, 1.4, '#f9c348', iron, 0, true)
+  terrain.push((x, z) => (Math.abs(x + 34) <= 13 && Math.abs(z - 1) < 4.3 ? 0.4 : 0))
 }
 function circus() {
   place('Circo Massimo', 36, 46)
@@ -171,7 +175,7 @@ function desktop() {
   hideBehind(lamp, 80, -66, 46, 22, 57)
   // A window past the back edge and a painted silhouette of the skyline.
   const wall = group(scene, 0, -8, -103)
-  box(wall, '#803547', 0, 25, -13, 560, 250, 10)
+  box(wall, '#803547', 0, 25, -13, 810, 950, 10)
   for (let i = 0; i < 17; i++) box(wall, '!#ff995f', -128, 3 + i * 5, -4, 120, 5.28, 0.97)
   ball(wall, '!#fff193', -128, 27, -2, 14, 14, 2, true)
   glow(wall, -128, 27, 0.74, 71)
@@ -221,12 +225,25 @@ function aqueduct() {
   pine(62, -54, 0.95)
   pine(46, -52, 0.68)
 }
+function catWalk() {
+  // Dusty paw prints point across the square to the first step of the giant cat.
+  for (let i = 0; i < 6; i++) {
+    const print = group(town, -91 + i * 3.4, 0.031, -23 + (i % 2) * 2.1)
+    print.rotation.y = 1.44 + Math.sin(i) * 0.18
+    tube(print, '#b46658', 0, 0, 0, 0.51, 0.023, 1, 10)
+    for (let j = 0; j < 4; j++)
+      tube(print, '#b46658', (j - 1.5) * 0.381, 0, 0.81 - 0.12 * (j - 1.5) ** 2, 0.177, 0.024, 1, 9)
+  }
+  garden(-77.5, -25.1, 6.6, 2.1)
+  lamp(-74.23, -25.6)
+}
 export function desk() {
   tiber()
   circus()
   book()
   desktop()
   aqueduct()
+  catWalk()
   rotunda(34, -27, 6.1)
   rotunda(-20, 44, 5.3)
   house(-12, -32, 14, 9, 7, '#eb6950', 'PIZZA')

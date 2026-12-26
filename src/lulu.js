@@ -21,7 +21,10 @@ export function lulu() {
     eyes = [],
     ears = [],
     paws = [],
+    arms = [],
     feet = []
+  const up = new T.Vector3(0, 1, 0),
+    wrist = new T.Vector3()
   let wake = 0,
     hit = -9,
     trip = -40,
@@ -98,6 +101,11 @@ export function lulu() {
     const foot = paw(cat)
     foot.position.set(11 + s * 3.46, 0, 14.55)
     paws.push(foot)
+    const arm = group(body)
+    const shoulder = new T.Vector3(9 + s * 3.4, 4.4, 6.17)
+    tube(arm, fur, 0, 0.5, 0, 2.77, 1, 0.77, 18)
+    for (const y of [0.44, 0.61, 0.78]) tube(arm, seal, 0, y, 0, 2.86 - y * 0.62, 0.061, 0.987, 18)
+    arms.push({ arm, shoulder })
     for (const j of [-1, 1]) {
       const leg = group(cat, s * 14, 0, j * 6)
       paw(leg)
@@ -165,15 +173,28 @@ export function lulu() {
     }
     shadow.position.set(track.x, 0.068, track.z)
     body.scale.y = 1 + 0.025 * pulse
-    face.rotation.x = 0.137 + pulse * 0.018
-    face.rotation.y = state.intro < 0.4 ? 0.64 * Math.cos(state.intro * 15) : -0.12
+    const alert = Math.max(state.swat || 0, wake && age < 5 ? 2 * clamp(5 - age) : 0)
+    const looking =
+      state.intro < 0.44 ? 1 : Math.max(ease((state.ending - 1.42) / 1.2), clamp(alert * 0.41))
+    face.position.set(9.78, 9.91 + 0.24 * alert + 0.14 * pulse + looking * 1.95, 11.93)
+    face.rotation.x = 0.087 + pulse * 0.018 - looking * 0.64
+    face.rotation.y = state.intro < 0.44 ? 0.42 + 0.33 * Math.cos(state.intro * 23) : -0.12 + looking * 0.53
     ears[0].rotation.z = 0.51 + Math.sin(age * 19) * 0.36 * clamp(1 - age)
     for (let i = 0; i < 2; i++) {
-      eyes[i].scale.y = 0.038 + (state.intro < 0.36 || (age < 6 && wake >= 2 && i === 0) ? 1 : 0)
+      eyes[i].scale.y =
+        0.038 + (state.intro < 0.36 || ((state.ending > 2.91 || (age < 6 && wake >= 2)) && i === 0) ? 1 : 0)
       paws[i].position.z =
         14.55 + (i ? 1 : 0) * (age < 1.4 && wake >= 3 ? Math.sin((age * pi) / 1.4) * 9 : 0)
       paws[i].position.y = i ? state.swat || 0 : 0
       if (i) paws[i].position.x = 14.46 + (state.reach || 0)
+      const { arm, shoulder } = arms[i]
+      wrist.copy(paws[i].position)
+      wrist.y += 1.78
+      wrist.z -= 1.11
+      wrist.sub(shoulder)
+      arm.position.copy(shoulder)
+      arm.scale.y = wrist.length()
+      arm.quaternion.setFromUnitVectors(up, wrist.normalize())
     }
     const passing = w > 0 && w < 1 && near(p, track.x, track.z) < 74 && !state.map
     body.visible = face.visible = !passing

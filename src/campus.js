@@ -7,7 +7,7 @@ import { note } from './sound.js'
 
 export function campus() {
   place('Sapienza', -57, -5, 1)
-  place('Minerva', -57, -20, 2)
+  place('Minerva', -57, -18.46, 2)
   const marble = '#ffe1b3',
     bronze = '#326258',
     gold = '#e59434',
@@ -16,10 +16,27 @@ export function campus() {
   hideBehind(facade, -57, -33, 30, 7, 9)
   solid(-57, -33, 30, 7)
   box(facade, '#ea9257', 0, 3.54, 0, 30, 7, 7)
+  box(facade, '#af5c41', 0, 7.16, 0, 30.41, 0.3, 7.43, true)
+  for (const s of [-1, 1]) {
+    const wing = group(facade, s * 11.3, 0, 0)
+    box(wing, marble, 0, 7.44, 0, 7.6, 0.28, 7.59)
+    box(wing, '#cc794a', 0, 7.63, 0, 6.97, 0.17, 6.96)
+    for (let j = 0; j < 3; j++) {
+      box(wing, marble, 0, 0.24 + j * 2.16, 3.55, 7.4, 0.19, 0.42)
+      box(wing, '#f3a268', 3.68 * s, 3.53, -2.4 + j * 2.42, 0.26, 6.83, 0.33)
+      box(wing, '#923c39', -2.8 + j * 2.42, 7.91, -0.79, 1.66, 0.46, 2.77, true)
+      box(wing, '#93b7ad', -2.8 + j * 2.42, 8.15, -0.79, 1.38, 0.06, 2.44)
+    }
+    box(wing, red, -3.12 * s, 4.27, 3.83, 0.91, 5.74, 0.12)
+    for (const y of [2.05, 2.32, 6.65]) box(wing, marble, -3.12 * s, y, 3.91, 0.94, 0.12, 0.04)
+    tube(wing, marble, -3.12 * s, 5.5, 3.914, 0.32, 0.07, 1, 16).rotation.x = pi / 2
+  }
   for (let j = 0; j < 3; j++)
     for (let i = -6; i <= 6; i++) {
       box(facade, '#6a3336', i * 2.267, 1.35 + j * 2.16, 3.59, 1.07, 1.64, 0.19)
       box(facade, '!#ffc552', i * 2.267, 1.35 + j * 2.16, 3.696, 0.89, 1.41, 0.039)
+      box(facade, '#743333', i * 2.267, 1.57 + j * 2.16, 3.74, 1.04, 0.081, 0.084)
+      box(facade, marble, i * 2.267, 0.52 + j * 2.16, 3.63, 1.3, 0.13, 0.54)
     }
   for (let i = 0; i < 5; i++) box(facade, marble, 0, 0.138 * i, 4.14, 15, 0.294, 5 - i * 0.45)
   for (let i = -3; i <= 3; i++) box(facade, marble, i * 2.16, 4.39, 5.334, 0.87, 8.36, 0.94)
@@ -39,6 +56,7 @@ export function campus() {
   }
   const goddess = group(scene, -57, 0, -23),
     head = group(goddess, 0, 6.846, 0)
+  hideBehind(goddess, -57, -23, 3.6, 3.6, 9.5)
   tube(goddess, marble, 0, 0.34, 0, 3.19, 0.67, 1, 24)
   tube(goddess, '#45babc', 0, 0.706, 0, 2.924, 0.174, 1, 24)
   box(goddess, marble, 0, 1.12, 0, 2.72, 1.06, 2.62)
@@ -57,7 +75,15 @@ export function campus() {
   }
   tube(goddess, bronze, 1.76, 3.24, 0.52, 1.61, 0.23, 1, 18).rotation.x = pi / 2
   ball(goddess, gold, 1.76, 3.24, 0.69, 0.32)
-  solid(-57, -23, 4, 4)
+  // Keep the entire reflecting pool clear, including the travertine lip.
+  solid(-57, -23, 6.36, 6.36)
+  for (let i = 0; i < 24; i++) {
+    const a = (pi * i) / 12
+    const curb = group(goddess)
+    curb.rotation.y = a
+    box(curb, marble, 0, 0.802, 3.08, 0.785, 0.3, 0.38, true)
+    box(curb, '!#8cfff3', 0, 0.811, 2.61, 0.14 + 0.24 * (i % 3), 0.02, 0.08)
+  }
   let attempt = 0,
     run = false,
     clock = 0,
@@ -150,7 +176,7 @@ export function campus() {
         clock = 0
         say('She saw you. Go on green.', 1.55)
       }
-      if (p.z <= -19 && Math.abs(p.x + 57) < 4) {
+      if (p.z <= -18.65 && Math.abs(p.x + 57) < 4) {
         run = false
         earn(1)
       }

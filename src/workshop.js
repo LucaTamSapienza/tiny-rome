@@ -38,6 +38,7 @@ export function workshop() {
   bake(shop)
   solid(92, 0, 17, 8)
   const machine = group(town, 92, 0, 6)
+  solid(92, 6, 6.21, 2.12)
   box(machine, steel, 0, 0.32, 0, 6.21, 0.69, 2, true)
   box(machine, orange, 0, 1.5, 0, 5.93, 1.867, 1.66, true)
   for (const x of [-2.276, 2.276]) {
@@ -84,6 +85,7 @@ export function workshop() {
   )
   ticks.push((t, dt) => {
     const done = state.parts.has(3)
+    state.shop = near(p, 92, 7) < 10
     broken.visible = !done
     fixed.visible = light.visible = done
     piece.visible = !done
