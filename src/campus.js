@@ -115,7 +115,7 @@ export function campus() {
   action(
     -57,
     -20,
-    2.67,
+    3.62,
     () => (held ? 'Give source' : 'Ask Minerva'),
     () => {
       if (held) {
@@ -126,7 +126,7 @@ export function campus() {
       search = true
       say('“No source, no answer.” Find the page about Luca’s internship.', 3)
     },
-    () => !state.parts.has(2),
+    () => !state.parts.has(2) && (!search || held),
   )
   const pages = ['GSoC', 'Babelscape', 'BESTech'].map((name, i) => {
     const x = -62 + i * 5,
@@ -140,7 +140,7 @@ export function campus() {
     action(
       x,
       z,
-      2.28,
+      2.57,
       'Take ' + name,
       () => {
         if (i === 1) {
@@ -170,11 +170,11 @@ export function campus() {
       clock += dt
       const red = clock % 3.61 > 2.1
       state.hint = red ? 'STOP  ·  She’s looking' : 'Go  ·  Follow the arrows'
-      if (red && clock % 3.61 > 2.55 && p.speed > 0.76) {
+      if (red && clock % 3.61 > 2.55 && p.speed > 0.76 && !p.brake) {
         warp(-57, -5)
         attempt = p.trip
         clock = 0
-        say('She saw you. Go on green.', 1.55)
+        say('She caught you moving on red. Try again on green.', 2.8)
       }
       if (p.z <= -18.65 && Math.abs(p.x + 57) < 4) {
         run = false
@@ -190,6 +190,11 @@ export function campus() {
       page.position.y = 1.176 + 0.225 * Math.sin(t * 2 + i)
       page.rotation.z = 0.127 * Math.sin(t * 3 + i)
     }
-    if (search) state.hint = held ? 'Return to the statue' : 'My internship  ·  Find Babelscape'
+    if (search)
+      state.hint = held
+        ? 'Return to the statue'
+        : p.ride
+          ? 'Brake by the Babelscape page'
+          : 'My internship  ·  Find Babelscape'
   })
 }

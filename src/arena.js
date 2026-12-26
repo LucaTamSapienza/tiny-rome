@@ -181,8 +181,8 @@ export function arena() {
     state.arena = r < 14
     if (r < 14 && !state.parts.has(6))
       state.hint = p.ride
-        ? 'Break the lime stripes  ·  ' + found.size + '/4'
-        : 'Ride to reveal hidden lines'
+        ? 'Break the lime stripes in your beam  ·  ' + found.size + '/4'
+        : 'Use the scooter’s headlight to find hidden lines'
     if (!start) return
     const a = Math.atan2(p.x, p.z)
     if (r > 25 || r < 16 || p.trip !== trip) {

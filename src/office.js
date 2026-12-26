@@ -320,8 +320,8 @@ export function office() {
   action(
     61.27,
     -12.56,
-    2.31,
-    () => (heat === 4 ? 'Cool GPU' : 'Press ok  ' + heat + '/4'),
+    1.91,
+    () => (heat === 4 ? 'Cool GPU' : 'GPU · Press ok  ' + heat + '/4'),
     () => {
       if (heat === 4) {
         heat = 0
@@ -349,16 +349,15 @@ export function office() {
     roof.visible = state.map || !(here || (p.x > 40 && p.x < 68 && p.z < -20 && p.z > -27))
     inside.visible = here || near(p, 55, -12) < 35
     if (!inside.visible) return
-    if (here && !state.parts.has(4))
-      state.hint =
-        'CPU  ·  Say hi ' +
-        met.size +
-        '/8  ·  ' +
-        (drawn ? '✓ ' : '') +
-        'Draw  ·  ' +
-        (scored ? '✓ ' : '') +
-        'Shoot'
-    if (here && !state.parts.has(5) && near(p, 61, -13) < 3.15)
+    if (here && !state.parts.has(4)) {
+      const tasks = [
+        met.size === profiles.length ? '✓ Team' : 'Say hi ' + met.size + '/8',
+        drawn ? '✓ Draw' : 'Draw',
+        scored ? '✓ Shoot' : 'Shoot',
+      ]
+      state.hint = 'CPU  ·  ' + tasks.join('  +  ')
+    }
+    if (here && !state.parts.has(5) && near(p, 61.27, -12.56) < 1.91)
       state.hint = 'GPU  ·  Send the robots to work'
     for (const guest of guests) {
       const { human, mark, x, z, i, shadow } = guest

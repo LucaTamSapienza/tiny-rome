@@ -494,14 +494,47 @@ a:focus-visible {
 @media (min-width: 1070px) {
   #toast {
     top: 29px;
-    max-width: min(38vw, 460px);
-    left: 44%;
+    max-width: min(calc(100vw - 676px), 472px);
+    left: calc(50% - 130px);
   }
 }
 @media (max-height: 500px) {
   #toast {
     top: 70px;
     max-width: 53vw;
+  }
+}
+@media (max-width: 355px) {
+  header {
+    left: 8px;
+  }
+  header a {
+    font-size: 11px;
+    padding: 7px 10px;
+  }
+  header span {
+    font-size: 11px;
+  }
+  .scoreboard img {
+    display: none;
+  }
+  .scoreboard {
+    padding-left: 9px;
+  }
+  #parts {
+    white-space: nowrap;
+  }
+}
+@media (pointer: coarse) and (max-height: 500px) {
+  footer {
+    width: max-content;
+    right: 0;
+  }
+  #hint {
+    left: 31%;
+    bottom: 24px;
+    font-size: 12px;
+    max-width: 49vw;
   }
 }
 .finished #finale {
