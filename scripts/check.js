@@ -110,3 +110,26 @@ test('ride, lean, brake, dismount and sprint through a street prop', () => {
   tick(40, 1, 0, true)
   assert.equal(hits, 1)
 })
+
+test('fifty left and right turns under power and on the brakes', () => {
+  const step = (x, z, fast, space) =>
+    drive(
+      1 / 120,
+      { x, z, fast, space },
+      () => 0,
+      () => assert.fail('fell off desk'),
+    )
+  for (let i = 0; i < 50; i++) {
+    const sign = i % 2 ? 1 : -1
+    player.ride = true
+    player.a = 0
+    warp(0, 0)
+    for (let j = 0; j < 90; j++) step(0, 1, i % 3 !== 0, false)
+    const incoming = player.speed
+    for (let j = 0; j < 18; j++) step(sign, 0, true, true)
+    assert.ok(player.lean * sign > 0)
+    assert.ok(player.speed < incoming && player.vz > 0)
+    for (let j = 0; j < 110; j++) step(sign, 0, i % 5 === 0, false)
+    assert.ok(player.vx * sign > 9 && Math.abs(player.vz) < 1)
+  }
+})

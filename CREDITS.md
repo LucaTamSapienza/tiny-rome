@@ -1,8 +1,9 @@
 # Credits
 
-One line for everything here that somebody else made, added in the same commit that adds the file: what it is, author, link, licence, what was changed.
+| Contribution | Author | Licence and changes |
+|---|---|---|
+| [three.js r188](https://github.com/mrdoob/three.js/tree/r188), core, WebGL renderer and RoundedBoxGeometry | three.js authors | [MIT](https://github.com/mrdoob/three.js/blob/r188/LICENSE), unmodified. The build includes the original licence in `vendor/LICENSE`. |
+| Visual direction, camera and toy handling reference, [folio-2025](https://github.com/brunosimon/folio-2025) | Bruno Simon | [MIT](https://github.com/brunosimon/folio-2025/blob/main/license.md). Inspiration only. No source, models, sounds or fonts imported. |
+| Portfolio facts and links | Luca Tam | Adapted from the author’s earlier portfolio. |
 
-| What | Author | Licence | Changes |
-|---|---|---|---|
-| Look, camera and vehicle handling, studied in [folio-2025](https://github.com/brunosimon/folio-2025) | Bruno Simon | MIT | Nothing copied so far. Any file that reuses his code keeps his copyright notice. |
-| [three.js](https://github.com/mrdoob/three.js), including RoundedBoxGeometry, 0.188.0 | three.js authors | [MIT](https://github.com/mrdoob/three.js/blob/r188/LICENSE) | Unmodified, served locally with its licence. |
+Tiny Rome’s meshes, animation, lighting, interface, tabby icon, effects and piano are original to this project. The browser draws signs and scenery locally and synthesizes sound with Web Audio. Type is set in locally installed system fonts. No font files, personal photographs, external recordings or generated reference images ship with the game. Office characters are fictional.

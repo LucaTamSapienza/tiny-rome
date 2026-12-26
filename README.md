@@ -1,13 +1,40 @@
 # Tiny Rome
 
-Luca Tam's portfolio on a miniature Roman street. Ride the scooter or walk. Break something.
+A city on Luca Tam’s desk, a silver scooter, and a cat who took a PC apart. Find eight components in any order, or just see how much damage you can get away with.
 
-## Play locally
+## Play
 
-Use Node.js 22 or newer and npm. Run `npm ci && npm start` from this folder. On macOS this opens Safari. Elsewhere, open the printed loopback address. Stop the server with Ctrl+C. Use `npm run build` for static files in `dist`.
+Use Node.js 22 or newer and npm. From this directory run
 
-Move with WASD or the arrow keys. Press E beside the scooter. Hold Shift to run or boost and Space to jump or brake. R brings you home.
+```sh
+npm ci && npm start
+```
+
+On macOS this opens Safari. Elsewhere open the loopback address printed in the terminal. Stop with Ctrl+C. For a server without a browser launch, use `npm run dev`. The default port is 5179.
+
+**See my work** opens the text edition with project links and contact details. It also works without JavaScript or WebGL 2.
+
+## Controls
+
+| Action | Keyboard | Touch | Standard gamepad |
+|---|---|---|---|
+| Move relative to the screen | WASD or arrows | Hold anywhere and slide | Left stick |
+| Run or boost | Shift | Full deflection | Right trigger |
+| Jump or drift | Space | Jump or Brake | A |
+| Ride, dismount or interact | E | Action button | X |
+| Use the vehicle even near an activity | F | Move clear of the activity | Left bumper |
+| Horn | H | Tap the scooter | B |
+| Visit a place | M, then arrows and Enter | Map, then a place | Y, then D-pad and X |
+| Return home | R | Reset if stuck | Left trigger |
+
+On the office whiteboard, draw with a mouse, touch or the left stick. Choose **Hang it up** or press X on a controller. The best lap stays in this browser. Reload to start a new game.
+
+## Build and check
+
+`npm run build` writes a self-contained static site into `dist`. Serve that directory over HTTP. The game uses local ES modules, with no asset service, account or API key. The server serves only the game files, the credits and the three.js distribution.
+
+`npm test` builds and runs the camera, foot contact, handlebar alignment and movement checks. The world uses seed 160 and a 120 Hz physics step. The tests project the ground ahead at five speeds, five viewport shapes and every integer bearing. They cover flat ground. Check scenery occlusion, the intro, all eight tasks, the ending and touch input in a real browser as well.
 
 ## Thanks
 
-Thanks to Bruno Simon for the diagonal view and the playful approach to a portfolio. See [credits](CREDITS.md).
+Bruno Simon’s portfolio inspired the camera and the idea of exploring someone’s work by driving. See [credits](CREDITS.md).
