@@ -1,0 +1,229 @@
+.map #city {
+  cursor: grab;
+}
+.map #city.dragging {
+  cursor: grabbing;
+}
+.map header,
+.map nav {
+  z-index: 5;
+}
+.map #toast,
+.map #reset {
+  display: none !important;
+}
+#atlas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 3;
+  color: #182f39;
+  font:
+    700 14px/1.26 'Avenir Next',
+    system-ui,
+    sans-serif;
+}
+#atlas.ready {
+  opacity: 1;
+}
+#atlas button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+  font: inherit;
+  color: #18323b;
+  white-space: nowrap;
+  border: 0;
+  background: #fff2cf;
+  border-radius: 12px;
+  padding: 0 12px;
+  box-shadow:
+    0 3px 0 #764033,
+    0 6px 12px #48162730;
+}
+#atlas.ready button {
+  pointer-events: auto;
+}
+#atlas svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#atlas #trips button {
+  position: absolute;
+  left: var(--shift);
+  top: var(--lift);
+  height: 34px;
+  translate: -50% -50%;
+  padding: 0 11px 0 4px;
+  gap: 6px;
+  border-radius: 18px;
+  touch-action: none;
+  letter-spacing: -0.03em;
+  box-shadow:
+    0 2px 0 #7f4334,
+    0 5px 11px #421f448a;
+}
+#trips button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: var(--thread);
+  width: 2px;
+  background: #fff2cf;
+  box-shadow: 0 1px 2px #5b3139;
+  transform-origin: top;
+  transform: rotate(var(--bearing)) translateY(15px);
+  pointer-events: none;
+}
+#atlas i {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  color: #fffbdf;
+  background: #d4412a;
+  border-radius: 50%;
+  font: 800 13px/1 system-ui;
+}
+#atlas .found i {
+  background: #187b65;
+}
+#atlas .extra i {
+  background: #355d65;
+}
+#atlas #trips :is(.selected, :focus-visible),
+#atlas button:hover,
+#atlas #go {
+  background: #ffc945;
+}
+#trips .selected {
+  z-index: 1;
+}
+#here {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+  width: 17px;
+  height: 17px;
+  background: #0a81e4;
+  border: 3px solid white;
+  box-shadow:
+    0 0 0 7px #1984f565,
+    0 2px 8px #18323b;
+  border-radius: 50%;
+  z-index: 1;
+}
+#lens {
+  z-index: 2;
+  position: absolute;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(28px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 6px;
+}
+#atlas #lens button {
+  width: 43px;
+  height: 43px;
+  font: 600 24px/1 system-ui;
+}
+#destination {
+  z-index: 3;
+  position: absolute;
+  bottom: max(46px, calc(30px + env(safe-area-inset-bottom)));
+  display: flex;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 7px;
+}
+#destination button {
+  height: 44px;
+}
+#atlas #go {
+  min-width: 136px;
+  justify-content: space-between;
+}
+#pan {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #19323be8;
+  color: #fff4d8;
+  border-radius: 6px;
+  padding: 4px 11px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#directory {
+  position: absolute;
+  bottom: calc(100% + 15px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw, 424px);
+  max-height: 58vh;
+  overflow: auto;
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  padding: 10px;
+  background: #fff2cf;
+  border-radius: 16px;
+  box-shadow: 0 7px 28px #41172d80;
+  gap: 3px;
+}
+#atlas #directory button {
+  justify-content: flex-start;
+  box-shadow: none;
+  padding: 0 6px;
+}
+@media (max-width: 949px), (max-height: 579px) {
+  #atlas #trips button {
+    height: 31px;
+    font-size: 11.5px;
+    padding: 0 7px 0 3px;
+    gap: 4px;
+  }
+  #atlas #trips i {
+    font-size: 11px;
+    min-width: 23px;
+    height: 23px;
+  }
+  #pan {
+    display: none;
+  }
+  #lens {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(86px, calc(80px + env(safe-area-inset-bottom)));
+  }
+  #destination {
+    bottom: max(20px, calc(10px + env(safe-area-inset-bottom)));
+  }
+  #atlas #directory button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 550px) {
+  .map .scoreboard {
+    display: none;
+  }
+}
+@media (max-width: 359px), (max-height: 375px) {
+  #atlas #trips .extra span {
+    display: none;
+  }
+  #atlas #trips .extra {
+    padding: 0 4px;
+  }
+}

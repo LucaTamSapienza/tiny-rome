@@ -30,6 +30,8 @@ For a phone preview, connect both devices to the same trusted Wi-Fi network. Run
 | Visit a place | M, then arrows and Enter | Map, then a place | Y, then D-pad and X |
 | Return home | R | Reset if stuck | Left trigger |
 
+On the map drag to pan, scroll or pinch to zoom, and use the corners button to see the whole desk again. The keyboard equivalents for zoom and overview are +, − and 0. Select a pin or open **Places** to travel. Press M again to return to the same spot.
+
 On the office whiteboard, draw with a mouse, touch or the left stick. Choose **Hang it up** or press X on a controller. The best lap stays in this browser. Reload to start a new game.
 
 ## Build and check

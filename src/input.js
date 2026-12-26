@@ -40,7 +40,7 @@ export function controls(action) {
     button.onlostpointercapture = () => keys.delete(code)
   }
   canvas.onpointerdown = (e) => {
-    if (finger != null || document.body.classList.contains('opening')) return
+    if (finger != null || document.body.matches('.opening,.map,.finished')) return
     action('touch', e)
     finger = e.pointerId
     canvas.setPointerCapture(finger)
@@ -68,7 +68,7 @@ export function controls(action) {
     }
   }
   const key = (a, b) => keys.has(a) || keys.has(b)
-  return () => {
+  function read() {
     const pad = navigator.getGamepads?.()[0]
     let u = x + key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft')
     let v = y + key('KeyS', 'ArrowDown') - key('KeyW', 'ArrowUp')
@@ -111,4 +111,5 @@ export function controls(action) {
       wheelie: keys.has('KeyQ') || last[5],
     }
   }
+  return { read, reset }
 }

@@ -10,6 +10,7 @@
     />
     <link rel="icon" href="./src/tabby.svg" />
     <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./src/atlas.css" />
     <link rel="stylesheet" href="./src/paper.css" />
     <script type="importmap">
       { "imports": { "three": "./vendor/three.module.js" } }
@@ -63,7 +64,29 @@
       ><button id="jump" class="touch">Jump</button>
     </footer>
     <div id="stick" hidden><i></i></div>
-    <section id="trips" aria-label="Travel" hidden></section>
+    <section id="atlas" hidden aria-label="City map">
+      <div id="here" aria-label="You are here"></div>
+      <div id="trips" aria-label="Destinations"></div>
+      <div id="lens">
+        <button id="closer" aria-label="Zoom in">+</button>
+        <button id="further" aria-label="Zoom out">−</button>
+        <button id="overview" aria-label="Show entire desk">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
+            <circle cx="12" cy="12" r="2" />
+          </svg>
+        </button>
+      </div>
+      <div id="destination">
+        <button id="places" aria-controls="directory" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1" /></svg>
+          Places
+        </button>
+        <button id="go"><span id="selected"></span> <span aria-hidden="true">→</span></button>
+        <div id="directory" hidden></div>
+      </div>
+      <small id="pan">Drag to explore · Scroll or pinch to zoom</small>
+    </section>
     <main id="work" tabindex="-1">
       <div class="paper">
         <div class="paperhead">

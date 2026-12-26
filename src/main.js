@@ -76,12 +76,13 @@ function action(code, e) {
 
   if (code === 'KeyR') warp(...home)
 }
-navigation()
+const drawMap = navigation()
 // A touch gesture can unlock sound on release, after the joystick has already moved.
 addEventListener('pointerup', (e) => {
   if (e.pointerType === 'touch' && location.hash !== '#work') audio()
 })
-const read = controls(action)
+const { read, reset } = controls(action)
+state.clearInput = reset
 $('map').onclick = () => action('KeyM')
 $('sound').onclick = () => {
   $('sound').setAttribute('aria-pressed', String(!mute()))
@@ -104,6 +105,7 @@ function frame(now) {
     state.brush(dt)
     return
   }
+  state.atlas.step(dt)
   if (!state.map) {
     state.time += dt
     if (state.intro < 1) {
@@ -157,5 +159,6 @@ function frame(now) {
   setText('hint', state.hint || '')
   hud()
   draw(dt, pose)
+  drawMap()
 }
 requestAnimationFrame(frame)

@@ -1,5 +1,5 @@
 import { box, ball, tube, group, span, pi } from './toys.js'
-import { scene, bake, glow, shade, ticks, state } from './set.js'
+import { scene, bake, glow, shade, state } from './set.js'
 
 const pine = '#533041',
   maple = '#a8513c',
@@ -236,7 +236,5 @@ export function bedroom() {
   }
   bake(r, 180)
   shade(r, 0, 20, 423, 273, -106)
-  ticks.push(() => {
-    r.visible = state.intro < 1 || !!state.ending || state.map
-  })
+  state.room = r
 }

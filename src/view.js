@@ -75,11 +75,11 @@ export function view() {
   return function draw(dt, p) {
     const speed = p.speed,
       aspect = camera.aspect
-    const wide = state.map
-      ? 1
-      : state.ending
-        ? ease(state.ending / 1.2)
-        : 1 - ease((state.intro - 0.534) / 0.466)
+    const atlas = state.atlas,
+      map = atlas.blend
+    const cinema = state.ending ? ease(state.ending / 1.2) : 1 - ease((state.intro - 0.534) / 0.466)
+    const wide = Math.max(cinema, map)
+    state.room.visible = wide > 0
     const horizontal = Math.max(1, aspect / 1.76)
     const goal =
       Math.max(
@@ -118,14 +118,18 @@ export function view() {
       aspect,
       focalY - (p.floor || 0),
     )
-    focus.set(rider.x + leadX, focalY, rider.z + leadZ).multiplyScalar(1 - wide ** 1.65)
+    focus.set(rider.x + leadX, focalY, rider.z + leadZ).multiplyScalar(1 - cinema ** 1.65)
     // Come in from the foot of the bed, find the paw, then follow the parts down.
     const arrival = ease((state.intro - 0.038) / 0.226)
     const close = arrival * (1 - ease((state.intro - 0.309) / 0.228))
     const portrait = aspect < 0.8
-    focus.y += wide * (state.ending ? 1 : 14 + close * 11)
-    focus.x -= wide * (close * 71 + (1 - arrival) * (portrait ? 60 : 20))
-    focus.z -= wide * close * 28
+    focus.y += cinema * (state.ending ? 1 : 14 + close * 11)
+    focus.x -= cinema * (close * 71 + (1 - arrival) * (portrait ? 60 : 20))
+    focus.z -= cinema * close * 28
+    if (map) {
+      const pan = map ** 1.95
+      focus.set(mix(focus.x, atlas.x, pan), focus.y * (1 - map), mix(focus.z, atlas.z, pan))
+    }
     // Round the transition to the safety limit on a tight bend.
     const delta = Math.max(0, 3 - Math.abs(width - needed))
     const framed = Math.max(width, needed) + (delta * delta) / 12
@@ -134,10 +138,14 @@ export function view() {
     const desk = Math.max(portrait ? 298 : 334, 212 * aspect)
     const room = Math.max(portrait ? 407 : 526, 294 * aspect)
     const stage = mix(mix(room, desk, arrival), Math.max(portrait ? 105 : 164, 103 * aspect), close)
-    const w = street * Math.pow(stage / street, wide)
-    const elevation = mix(0.746, state.map ? 1.14 : 0.637 - 0.216 * (1 - arrival) - 0.165 * close, wide)
+    const w = street * Math.pow((map ? atlas.span : stage) / street, wide)
+    const elevation = mix(
+      0.746,
+      map ? pi / 2 - 0.0001 : 0.637 - 0.216 * (1 - arrival) - 0.165 * close,
+      wide,
+    )
     const distance = w / (2 * Math.tan((13 * pi) / 180) * aspect)
-    const yaw = mix(pi / 4, state.map ? 0.14 : 0.24 - 0.33 * (1 - arrival) - 0.15 * close, wide)
+    const yaw = mix(pi / 4, map ? atlas.yaw : 0.24 - 0.33 * (1 - arrival) - 0.15 * close, wide)
     offset.set(
       Math.sin(yaw) * Math.cos(elevation),
       Math.sin(elevation),
@@ -169,7 +177,7 @@ export function view() {
     sun.intensity = 3.55 - 1.04 * n
     scene.fog.color.set('#ffa77f').lerp(new T.Color('#612570'), n)
     scene.background.copy(scene.fog.color)
-    if (!state.map) scene.background.lerp(new T.Color('#a74848'), wide)
+    scene.background.lerp(new T.Color('#a74848'), cinema)
     renderer.setRenderTarget(target)
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)
