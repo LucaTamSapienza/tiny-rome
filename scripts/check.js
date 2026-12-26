@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { T } from '../dist/src/toys.js'
 import { person, heroes } from '../dist/src/people.js'
 import { bike, player, drive, mount, home, warp, solid } from '../dist/src/ride.js'
+import { crossing, stride } from '../dist/src/stride.js'
 import { spanRequired } from '../dist/src/framing.js'
 import { previewHost } from './preview.js'
 
@@ -132,6 +133,28 @@ test('ride, lean, brake, dismount and sprint through a street prop', () => {
   assert.equal(hits, 0)
   tick(40, 1, 0, true)
   assert.equal(hits, 1)
+})
+
+test('the tabby turns continuously and keeps planted paws on the desk in both directions', () => {
+  for (const side of [-1, 1]) {
+    assert.deepEqual(crossing(0, side), crossing(13, -side))
+    for (const foot of [-1, 1]) {
+      for (const pair of [-1, 1]) {
+        let last,
+          contacts = 0
+        for (let frame = 180; frame <= 1380; frame++) {
+          const point = stride(frame / 120, side, foot, pair)
+          assert.ok(point.y >= 0)
+          if (last && last.y < 1e-8 && point.y < 1e-8) {
+            assert.ok(last.distanceTo(point) < 1e-6)
+            contacts++
+          }
+          last = point
+        }
+        assert.ok(contacts > 500)
+      }
+    }
+  }
 })
 
 test('fifty left and right turns under power and on the brakes', () => {

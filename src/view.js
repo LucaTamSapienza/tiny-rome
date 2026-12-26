@@ -95,7 +95,10 @@ export function view() {
     leadX = mix(leadX, p.vx * 0.675, k)
     leadZ = mix(leadZ, p.vz * 0.675, k)
     // At rest by the paws, leave room for the face above the street.
-    const watch = state.feline.z < -32 ? ease((state.catView - 25) / 19) * ease(1 - p.y / 12) : 0
+    const watch =
+      state.feline.z < -32
+        ? ease((state.catView - 25) / 19) * ease(1 - p.y / 12) * (1 - state.feline.rise)
+        : 0
     const targetLift = Math.max(
       state.campus ? 3.76 : state.shop ? 1.73 : 0,
       watch * (aspect < 0.8 ? 4.7 : 11.2),

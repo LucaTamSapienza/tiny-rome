@@ -1,5 +1,6 @@
 import { T, box, ball, tube, group, span, clamp, ease, mix, pi, shape } from './toys.js'
 import { scene, terrain, state, say, shade, canvasMap } from './set.js'
+import { crossing, stride } from './stride.js'
 import { player as p, near } from './ride.js'
 const fur = '#907767',
   seal = '#42343b',
@@ -83,6 +84,7 @@ function curledTail(cat) {
     sides = 32
   const mesh = new T.PlaneGeometry(1, 1, segments, sides)
   const { position, uv } = mesh.attributes
+  const standing = position.clone()
   for (let i = 0; i < position.count; i++) {
     const u = uv.getX(i),
       b = 2 * pi * uv.getY(i)
@@ -91,8 +93,16 @@ function curledTail(cat) {
     const radius = 3.63 - 0.48 * ease(t)
     const tip = clamp((t - clamp(t)) * 11, -1, 1)
     const ring = radius * Math.sqrt(1 - tip * tip)
-    const radial = Math.cos(b) * ring
     const axial = radius * tip
+    const radial = Math.cos(b) * ring
+    // Uncurl behind the haunches, with a small upward hook at the tip.
+    const arc = clamp(t) * 2.4
+    standing.setXYZ(
+      i,
+      Math.sin(b) * ring,
+      7 + 11 * (1 - Math.cos(arc)) + radial * Math.cos(arc) + axial * Math.sin(arc),
+      -13 - 11 * Math.sin(arc) - radial * Math.sin(arc) - axial * Math.cos(arc),
+    )
     position.setXYZ(
       i,
       -10 + (15 + radial) * Math.cos(a) + axial * Math.sin(a),
@@ -116,7 +126,16 @@ function curledTail(cat) {
     for (let i = 0; i < 7; i++) c.fillRect((0.062 + i * 0.113) * w, 0, w * (0.051 - 0.001 * i), h)
     c.fillRect(0.846 * w, 0, w, h)
   })
-  shape(cat, mesh, new T.MeshLambertMaterial({ map }), 0, 0, 0)
+  const raised = mesh.clone()
+  raised.setAttribute('position', standing)
+  raised.computeVertexNormals()
+  mesh.morphAttributes.position = [standing]
+  mesh.morphAttributes.normal = [raised.attributes.normal]
+  const tail = shape(cat, mesh, new T.MeshLambertMaterial({ map }), 0, 0, 0)
+  return (rise, sign) => {
+    tail.morphTargetInfluences[0] = rise
+    tail.scale.x = sign
+  }
 }
 
 function legCoat() {
@@ -131,15 +150,48 @@ function legCoat() {
   })
   return new T.MeshLambertMaterial({ map })
 }
+// From the street the top ring continues past the edge of the frame.
+// Keep the real leg length for shadows, and leave the rider a window of
+// visibility as a paw crosses the line of sight.
+function streetView(material, focus) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.street = focus
+    shader.vertexShader =
+      'uniform vec4 street; varying vec2 offsetFromRider;\n' +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `
+        #include <project_vertex>
+        vec3 rider = (viewMatrix * vec4(street.xyz, 1.)).xyz;
+        offsetFromRider = mvPosition.xy - rider.xy * (mvPosition.z / min(-0.1, rider.z));
+        if (uv.y < .001 && street.w > 0. && position.y > 4.) {
+          gl_Position.y = mix(gl_Position.y, max(gl_Position.y, gl_Position.w * 1.15), street.w);
+        }
+      `,
+      )
+    shader.fragmentShader =
+      'uniform vec4 street; varying vec2 offsetFromRider;\n' +
+      shader.fragmentShader.replace(
+        '#include <clipping_planes_fragment>',
+        `
+        #include <clipping_planes_fragment>
+        float view = smoothstep(1.48, 3.8, length(offsetFromRider));
+        float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711, .005838))));
+        if (grain < (1. - view) * street.w) discard;
+      `,
+      )
+  }
+  return material
+}
 // One continuous surface. Only the reach changes in length, the paw keeps its volume.
-function foreleg(body, side, material) {
+function limb(body, side, front, material) {
   const n = 24,
     rings = 32
   const g = new T.PlaneGeometry(1, 1, n, rings)
   const arm = shape(body, g, material, 0, 0, 0)
   arm.frustumCulled = false
   const { position, normal } = g.attributes
-  const startX = 9 + side * 3.4
+
   const vertices = Array.from({ length: position.count }, (_, i) => {
     const t = g.attributes.uv.getY(i)
     const angle = (g.attributes.uv.getX(i) - 0.25) * 2 * pi
@@ -148,21 +200,30 @@ function foreleg(body, side, material) {
       x: Math.cos(angle) * (2.68 - 0.49 * ease(t / 0.51) + 0.51 * ease((t - 0.52) / 0.28)) * cap,
       y: Math.sin(angle) * (2.55 - 0.82 * ease(t / 0.71)) * cap,
       drift: ease(t / 0.79),
+      shin: 1 - ease((t - 0.48) / 0.29),
+      toe: ease((t - 0.48) / 0.3),
       reach: clamp(t / 0.55),
       tip: Math.max(0, (t - 0.55) / 0.45) * 5.94,
     }
   })
   const last = new T.Vector3(Infinity, 0, 0)
-  return (target) => {
-    if (last.equals(target)) return
+  let previous
+  return (target, rise, curl) => {
+    if (last.equals(target) && previous === rise) return
+    previous = rise
     last.copy(target)
+    const rootX = 9 * curl + side * mix(3.4, 6.7, rise)
+    const elbow = mix(6.17, 10.1 * front, rise)
     for (let i = 0; i < vertices.length; i++) {
       const v = vertices[i]
+      const angle = (rise * v.shin * pi) / 2
+      const reach = mix(v.reach, v.drift, rise)
+      const pad = mix(target.z - 3.27, target.z - 1.85 * v.toe, rise)
       position.setXYZ(
         i,
-        mix(startX, target.x, v.drift) + v.x,
-        mix(4.4, target.y + 1.57, v.drift) + v.y,
-        mix(6.17, target.z - 3.27, v.reach) + v.tip,
+        mix(rootX, target.x, v.drift) + v.x,
+        mix(4.4 + rise * 3.6, target.y + 1.57, v.drift) + v.y * Math.cos(angle),
+        mix(elbow, pad, reach) + v.tip * (1 - 0.25 * rise) + v.y * Math.sin(angle),
       )
     }
     position.needsUpdate = true
@@ -258,8 +319,6 @@ export function lulu() {
   const track = { x: -96, z: -49 },
     eyes = [],
     ears = [],
-    paws = [],
-    arms = [],
     feet = []
   let wake = 0,
     hit = -9,
@@ -280,7 +339,7 @@ export function lulu() {
     11.4,
     15.3,
   )
-  shape(
+  const belly = shape(
     body,
     new T.SphereGeometry(1, 32, 20),
     new T.MeshLambertMaterial({ map: coatPattern(true) }),
@@ -291,12 +350,14 @@ export function lulu() {
     5.5,
     9,
   )
-  curledTail(cat)
+  const tail = curledTail(body)
   shape(face, new T.SphereGeometry(1, 56, 32), fur, 0, 0, 0, 9.33, 7.33, 7.71)
   for (let j = -2; j <= 2; j++) {
     mark(face, j * 1.42, 2.38 + Math.abs(j) * 0.213, j * 0.473, 4.64 - Math.abs(j) * 0.695, 0.409)
   }
-  const legMaterial = legCoat()
+  const focus = { value: new T.Vector4() }
+  const legMaterial = streetView(legCoat(), focus)
+  const nails = streetView(new T.MeshLambertMaterial({ color: ivory }), focus)
   for (const s of [-1, 1]) {
     ears.push(makeEar(face, s))
     eyes.push(makeEye(face, s))
@@ -311,16 +372,14 @@ export function lulu() {
       ).castShadow = false
     }
     ball(face, ivory, s * 1.45, -1.94, 7.142, 2.17, 1.6, 1.31, true)
-    const foot = paw(cat, true)
-    foot.position.set(11 + s * 3.46, 0, 14.55)
-    paws.push(foot)
-    arms.push(foreleg(body, s, legMaterial))
-    for (const j of [-1, 1]) {
-      const leg = group(cat, s * 14, 0, j * 6)
-      paw(leg)
-      tube(leg, fur, 0, 14, 0, 2.34, 24, 1.45)
-      for (let i = 0; i < 4; i++) tube(leg, seal, 0, 4 + i * 3, 0, 2.63 + i * 0.177, 1.07)
-      feet.push(leg)
+    for (const front of [1, -1]) {
+      const leg = group(cat)
+      const toe = paw(leg, true)
+      toe.traverse((node) => {
+        if (node.isMesh) node.material = nails
+      })
+      const reach = limb(leg, s, front, legMaterial)
+      feet.push({ s, front, leg, toe, reach })
     }
   }
   tube(face, '#a94e45', 0, -1.12, 8.35, 0.27, 1.26, 4.5, 3)
@@ -331,12 +390,18 @@ export function lulu() {
   )
   const shadow = shade(scene, -96, -49, 67, 48, 0.087)
   const spare = paw(scene)
+  // Keep the shade of the belly on the road while the camera is below it.
+  const shadeOnly = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })
+  const overhead = ball(cat, shadeOnly, 0, 7, -1.6, 15.6, 10.1, 21, true)
+  overhead.castShadow = true
   terrain.push((x, z) => {
     if (state.time - trip < 13) return 0
     const a = (x - cat.position.x) / 28,
       b = (z - cat.position.z) / 20
     const back =
-      1 - ((x - cat.position.x + 2 * cat.scale.x) / 24) ** 2 - ((z - cat.position.z + 2) / 15.3) ** 2
+      1 -
+      ((x - cat.position.x + 2 * (track.x < 0 ? 1 : -1)) / 24) ** 2 -
+      ((z - cat.position.z + 2) / 15.3) ** 2
     const base = 1 - a * a - b * b
     return Math.max(0, 20 * base, back > 0 ? 9.27 + 11.48 * Math.sqrt(back) : 0, Math.min(9.27, base * 38))
   })
@@ -362,17 +427,25 @@ export function lulu() {
       side *= -1
       next = t + 84
     }
-    const w = clamp((t - trip) / 13),
-      lift = ease(w * 7) * ease((1 - w) * 7)
+    const step = t - trip
+    const pose = crossing(step, side)
+    const { rise, curl } = pose
+    const sign = curl < 0 || (rise === 1 && side < 0) ? -1 : 1
     const pulse = Math.sin(t * 2.18),
       age = t - hit
-    cat.position.set(mix(-side * 96, side * 96, ease(w)), 28 * lift, -49 + lift * 49)
-    cat.scale.x = -side
-    cat.rotation.y = -side * 0.13
+    cat.position.set(pose.x, 28 * rise, pose.z)
+    cat.rotation.y = pose.yaw
+    cat.updateMatrix()
     track.x = cat.position.x
     track.z = cat.position.z
+    track.rise = rise
+    tail(rise, sign)
+    coat.position.x = -2 * curl
+    coat.scale.set(1 - 0.346 * rise, 1, 1 + 0.37 * rise)
+    belly.position.set(-4 * curl, 5.1, 8 - 7 * rise)
+    belly.scale.set(17 - 4.7 * rise, 5.5, 9 + 7 * rise)
     for (const [i, brick] of loose.entries()) {
-      brick.visible = lift === 0
+      brick.visible = rise === 0
       brick.position.set(
         track.x + (i - 5) * 1.32,
         0.19 + 0.175 * Math.abs(Math.sin(t * 9 + i)),
@@ -383,33 +456,52 @@ export function lulu() {
     shadow.position.set(track.x, 0.068, track.z)
     body.scale.y = 1 + 0.025 * pulse
     const alert = Math.max(state.swat || 0, wake && age < 5 ? 2 * clamp(5 - age) : 0)
-    const looking =
-      state.intro < 0.44 ? 1 : Math.max(ease((state.ending - 1.42) / 1.2), clamp(alert * 0.41))
-    face.position.set(9.78, 9.91 + 0.24 * alert + 0.14 * pulse + looking * 1.95, 11.93)
+    const looking = state.intro < 0.44 ? 1 : Math.max(ease((state.ending - 1.42) / 1.2), clamp(alert * 0.41))
+    face.position.set(
+      9.78 * curl,
+      9.91 + 0.24 * alert + 0.14 * pulse + looking * 1.95 + rise * 3.6,
+      11.93 + 4.61 * rise,
+    )
     face.rotation.x = 0.087 + pulse * 0.018 - looking * 0.64
-    face.rotation.y = state.intro < 0.44 ? 0.42 + 0.33 * Math.cos(state.intro * 23) : -0.12 + looking * 0.53
+    face.rotation.y =
+      state.intro < 0.44
+        ? 0.42 + 0.33 * Math.cos(state.intro * 23)
+        : (-0.12 * curl + looking * 0.53) * (1 - rise)
     ears[0].rotation.z = 0.51 + Math.sin(age * 19) * 0.36 * clamp(1 - age)
     for (let i = 0; i < 2; i++) {
-      const open = state.intro < 0.36 || (i === 0 && (state.ending > 2.91 || (age < 6 && wake >= 2)))
+      const open =
+        rise > 0.31 || state.intro < 0.36 || (i === 0 && (state.ending > 2.91 || (age < 6 && wake >= 2)))
       eyes[i](open, dt)
-      paws[i].position.z =
-        14.55 + (i ? 1 : 0) * (age < 1.4 && wake >= 3 ? Math.sin((age * pi) / 1.4) * 9 : 0)
-      paws[i].position.y = i ? state.swat || 0 : 0
-      if (i) paws[i].position.x = 14.46 + (state.reach || 0)
-      arms[i](paws[i].position)
     }
-    const passing = w > 0 && w < 1 && near(p, track.x, track.z) < 74 && !state.map
-    body.visible = face.visible = !passing
-    for (let i = 0; i < feet.length; i++) {
-      const leg = feet[i],
-        a = 10 * t + (i === 0 || i === 3 ? 0 : pi)
-      leg.position.y = -28 * lift + Math.max(0, Math.sin(a)) * 5.2
-      leg.position.x = (i < 2 ? -14 : 14) + Math.cos(a) * 5
-      const v = leg.getWorldPosition(new T.Vector3())
-      const lateral = Math.abs(v.x - p.x - (v.z - p.z))
-      leg.visible = lift > 0.11 && (!passing || (!state.office && lateral > 9 && near(p, v.x, v.z) > 8))
+    const passing = !state.map && !state.ending && near(p, track.x, track.z) < 70
+    const below = passing ? ease((rise - 0.61) / 0.38) : 0
+    focus.value.set(p.x, p.y + 0.94, p.z, below)
+    body.visible = face.visible = !passing || rise < 1
+    overhead.visible = !body.visible
+    for (const { s, front, leg, toe, reach } of feet) {
+      const hind = front === -1
+      leg.visible = !hind || rise > 0
+      if (!leg.visible) continue
+      const active = s === sign && !hind
+      const swat = active && age < 1.4 && wake >= 3 ? Math.sin((age * pi) / 1.4) * 9 : 0
+      const target = toe.position
+      target.set(
+        11 * sign + s * 3.46 + (active ? sign * (state.reach || 0) : 0),
+        active ? state.swat || 0 : 0,
+        14.55 + swat,
+      )
+      if (rise > 0) {
+        const stepPoint = cat.worldToLocal(stride(step, side, s, front))
+        if (hind) target.copy(stepPoint)
+        else {
+          target.y -= cat.position.y
+          target.lerp(stepPoint, ease(rise * 1.8))
+        }
+        if (passing && rise === 1 && state.office) leg.visible = false
+      }
+      if (hind) leg.scale.setScalar(ease(rise * 3))
+      reach(target, hind ? 1 : rise, curl)
     }
-    for (const node of cat.children) if (node.isMesh || paws.includes(node)) node.visible = !passing
     const r = t - rescue
     spare.visible = r < 1.17
     spare.position.set(p.x, 1 + Math.abs(r - 0.54) * 20, p.z)
