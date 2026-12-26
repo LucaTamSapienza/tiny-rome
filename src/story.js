@@ -58,8 +58,6 @@ export function story(cat) {
     state.ending = 0
     state.swat = 0
     state.reach = 0
-    pc.position.x = e && cat.track.x > 0 ? 60 : -59
-    origin.x = pc.position.x
     pc.visible = false
     document.body.classList.remove('finished')
   }
