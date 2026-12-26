@@ -5,7 +5,8 @@
   "scripts": {
     "start": "node scripts/local.js --open",
     "dev": "node scripts/local.js",
-    "build": "node scripts/local.js --build"
+    "build": "node scripts/local.js --build",
+    "test": "npm run build && node --test scripts/check.js"
   },
   "dependencies": {
     "three": "0.188.0"

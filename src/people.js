@@ -105,6 +105,7 @@ export function person(parent, look = {}) {
       phase: 0,
     })
   }
+  for (const limb of limbs) limb.hand.name = 'palm' + limb.s
   function pose(t, u = 0, stride = 0, jump = 0, work = 0, travel = 0) {
     const step = travel / 1.82
     const bob = Math.cos(step * 4 * pi) * stride * 0.05
@@ -192,7 +193,7 @@ export function scooter(parent, color = '#bec5cf', full = true) {
     tube(wheel, steel, 0, 0, 0, 0.137, 0.156, 1, 16).rotation.z = pi / 2
     for (let i = 0; i < 5; i++) box(wheel, rubber, 0, 0, 0, 0.097, 0.545, 0.044).rotation.x = (i * pi) / 5
     span(g, steel, [s * 0.121, 0.39, 0.914], [s * 0.121, 0.98, 0.726], 0.051)
-    box(g, rubber, s * 0.46, 1.56, 0.64, 0.257, 0.081, 0.089, true)
+    box(g, rubber, s * 0.461, 1.56, 0.64, 0.257, 0.081, 0.089, true).name = 'grip' + s
     span(g, rubber, [0, 1.56, 0.789], [s * 0.457, 1.56, 0.64], 0.043)
     span(g, steel, [s * 0.31, 1.56, 0.76], [s * 0.523, 1.849, 0.788], 0.021)
     ball(g, rubber, s * 0.537, 1.852, 0.79, 0.116, 0.102, 0.056)
