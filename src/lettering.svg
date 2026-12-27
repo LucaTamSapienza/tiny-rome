@@ -1,0 +1,24 @@
+<svg viewBox="0 0 442 122" xmlns="http://www.w3.org/2000/svg" aria-label="Tiny Rome">
+  <defs>
+    <g id="pen" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M17 29Q44 16 77 19M50 24Q43 48 41 76" />
+      <path d="M77 42Q68 72 77 74Q83 76 94 63 M82 24L83 23"/>
+      <path d="M100 42L97 73Q111 31 126 41C135 48 114 87 142 68"/>
+      <path d="M151 41Q141 77 154 74Q167 73 175 43C172 82 166 105 145 104C124 102 146 84 164 83"/>
+      <path d="M204 76L214 24M199 29C230 6 260 19 248 38Q241 52 213 52Q227 50 238 67C243 76 250 76 256 70"/>
+      <path d="M278 40C258 37 248 78 271 74C287 72 293 39 278 40M284 46Q292 51 300 45"/>
+      <path d="M305 41L302 73Q319 27 329 43L327 72Q340 31 351 42C359 48 341 86 367 68"/>
+      <path d="M371 62C399 60 399 35 384 40C365 44 359 79 384 75Q399 74 409 57"/>
+    </g>
+    <g id="ink" transform="translate(22 0) skewX(-11)">
+      <use href="#pen" stroke="#81272a" stroke-width="21" />
+      <use href="#pen" stroke="#f25534" stroke-width="18" />
+      <use href="#pen" stroke="#fff4cc" stroke-width="12.5"/>
+      <path d="M193 91Q271 70 403 91Q363 86 299 90T195 104Q186 101 193 91" fill="#ec492a"/>
+      <path d="M198 94Q280 78 393 90Q280 86 198 100Z" fill="#ffca4c"/>
+    </g>
+  </defs>
+  <use href="#ink" y="5"/>
+  <use href="#ink"/>
+  <path fill="#ffda59" d="M395 7Q396 18 406 19Q396 20 395 32Q392 21 383 19Q392 16 395 7M419 29L422 35L429 38L422 40L419 48L416 40L409 38L416 35Z"/>
+</svg>

@@ -1,0 +1,16 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="32" cy="32" r="32" fill="#ffc451"/>
+  <path fill="#263859" d="M10 55Q13 46 32 46Q52 46 55 54Q46 64 32 64T10 55"/>
+  <path fill="#416088" d="M22 48L27 56L31 51L36 56L42 47Z"/>
+  <path fill="#dd7141" d="M27 42V51L32 54L38 51V43"/>
+  <g transform="rotate(-6 32 32)">
+    <path fill="#de7741" d="M17 30C8 27 11 42 17 40L48 39C55 40 56 26 48 30"/>
+    <rect x="16" y="16" width="32" height="33" rx="12" fill="#ffab69"/>
+    <path fill="#382536" d="M16 35Q9 20 15 16Q12 10 23 10Q27 3 35 8Q46 5 47 13Q56 16 48 35L45 23Q35 28 27 23Q19 27 18 24Z"/>
+    <path fill="#593044" d="M17 17Q21 9 28 12Q33 7 39 14L30 19L25 16Z"/>
+    <g fill="#28273a">
+      <ellipse cx="25" cy="33" rx="2" ry="3"/><ellipse cx="40" cy="33" rx="2" ry="3"/>
+    </g>
+    <path stroke="#532633" fill="none" stroke-width="2" stroke-linecap="round" d="M29 41Q33 44 37 40M22 27L27 27M38 27L43 27"/>
+  </g>
+</svg>

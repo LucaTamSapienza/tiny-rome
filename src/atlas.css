@@ -22,14 +22,14 @@
   z-index: 3;
   color: #182f39;
   font:
-    700 14px/1.26 'Avenir Next',
-    system-ui,
+    700 14px/1.26 var(--body),
     sans-serif;
 }
 #atlas.ready {
   opacity: 1;
 }
 #atlas button {
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;

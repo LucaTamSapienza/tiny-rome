@@ -27,9 +27,11 @@ export function controls(action) {
   })
   addEventListener('keyup', (e) => keys.delete(e.code))
   $('use').onclick = () => action('KeyE')
+  $('hornKey').onclick = () => action('KeyH')
   for (const [id, code] of [
     ['jump', 'Space'],
     ['wheelie', 'KeyQ'],
+    ['liftKey', 'KeyQ'],
   ]) {
     const button = $(id)
     button.onpointerdown = (e) => {
@@ -103,13 +105,19 @@ export function controls(action) {
       })
     }
     const scale = Math.SQRT1_2 / Math.max(1, Math.hypot(u, v))
-    return {
+    const input = {
       x: (u + v) * scale,
       z: (v - u) * scale,
       fast: key('ShiftLeft', 'ShiftRight') || Math.hypot(x, y) > 0.93 || pad?.buttons[7]?.pressed,
       space: keys.has('Space') || last[0],
       wheelie: keys.has('KeyQ') || last[5],
     }
+    $('moveKey').classList.toggle('pressed', !!(u || v))
+    $('fastKey').classList.toggle('pressed', !!input.fast)
+    $('spaceKey').classList.toggle('pressed', !!input.space)
+    $('hornKey').classList.toggle('pressed', keys.has('KeyH') || !!last[1])
+    $('liftKey').classList.toggle('pressed', !!input.wheelie)
+    return input
   }
   return { read, reset }
 }

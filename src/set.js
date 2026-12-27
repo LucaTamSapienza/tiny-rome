@@ -42,7 +42,9 @@ export function closest() {
   }
   return winner
 }
-let until = 0
+let until = 0,
+  bill = -1,
+  parts = -1
 export function say(text, seconds = 3) {
   if ($('toast').textContent === text && until > state.time) return
   $('toast').textContent = text
@@ -54,8 +56,20 @@ export function setText(id, value) {
 }
 export function hud() {
   $('toast').hidden = state.time > until || state.map
-  setText('bill', 'Lulù’s bill  €' + state.bill.toLocaleString('en-IE'))
-  setText('parts', 'PC  ' + state.parts.size + ' / 8')
+  if (state.bill !== bill) {
+    bill = state.bill
+    setText('bill', '€' + bill.toLocaleString('en-IE'))
+    if (bill && !matchMedia('(prefers-reduced-motion:reduce)').matches)
+      $('bill').animate([{ transform: 'scale(1.14)', color: '#ffca4b' }, { transform: 'scale(1)' }], {
+        duration: 224,
+      })
+  }
+  if (state.parts.size !== parts) {
+    parts = state.parts.size
+    setText('parts', parts + ' / 8')
+    for (const [i, lamp] of [...$('meter').children].entries())
+      lamp.classList.toggle('collected', i < parts)
+  }
 }
 // Flatten immutable scenery into spatially bounded draws. Keep signs and lights independent.
 export function bake(root, cell = 28) {

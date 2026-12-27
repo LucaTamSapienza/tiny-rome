@@ -96,7 +96,7 @@ let previous = performance.now(),
   stuck = 0
 state.intro = 0
 let shown = 0
-const touch = matchMedia('(pointer:coarse)')
+let vehicle
 function frame(now) {
   requestAnimationFrame(frame)
   const dt = Math.max(0, Math.min(0.08, (now - previous) / 1000))
@@ -131,23 +131,25 @@ function frame(now) {
   const target = closest()
   $('use').hidden = !target && !p.ride && near(p, bike.x, bike.z) > 3.3
   setText(
-    'use',
-    (touch.matches ? '' : 'E · ') +
-      (target
-        ? typeof target.label === 'function'
-          ? target.label()
-          : target.label
-        : p.ride
-          ? 'Get off'
-          : 'Ride'),
+    'verb',
+    target
+      ? typeof target.label === 'function'
+        ? target.label()
+        : target.label
+      : p.ride
+        ? 'Get off'
+        : 'Ride',
   )
-  setText(
-    'guide',
-    'WASD / arrows · Move　Shift · ' +
-      (p.ride ? 'Boost　Space · Brake　Q · Wheelie　H · Horn' : 'Sprint　Space · Jump'),
-  )
-  $('wheelie').hidden = !p.ride || p.vehicle === 'Panda'
-  setText('jump', p.ride ? 'Brake' : 'Jump')
+  const mode = p.ride ? p.vehicle || 'Symphony' : 'Walk'
+  if (mode !== vehicle) {
+    vehicle = mode
+    document.body.classList.toggle('riding', p.ride)
+    $('liftKey').hidden = $('wheelie').hidden = !p.ride || mode === 'Panda'
+    $('hornKey').hidden = !p.ride
+    setText('pace', p.ride ? 'Boost' : 'Sprint')
+    setText('motion', p.ride ? 'Brake' : 'Jump')
+    setText('jumpLabel', p.ride ? 'Brake' : 'Jump')
+  }
   stuck = Math.hypot(input.x, input.z) > 0.4 && p.speed < 0.5 ? stuck + dt : 0
   $('reset').hidden = stuck < 1.6
   if (!p.ride) bike.y = ground(bike.x, bike.z)

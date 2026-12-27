@@ -18,7 +18,7 @@
   </head>
   <body class="opening">
     <section id="intro">
-      <h1>Tiny Rome</h1>
+      <h1><img src="./src/lettering.svg" alt="Tiny Rome" width="442" height="122" /></h1>
       <p id="caption">I built my first PC at twelve.</p>
     </section>
     <section id="finale">
@@ -30,7 +30,11 @@
     </section>
     <canvas id="city" aria-label="Tiny Rome, a 3D game"></canvas>
     <header>
-      <strong>Luca Tam</strong><span>AI Engineer · Rome</span><a href="#work">See my work ↗</a>
+      <img src="./src/luca.svg" alt="" width="50" height="50" />
+      <div><strong>Luca Tam</strong><span>AI Engineer · Rome</span></div>
+      <a href="#work"
+        >See my work <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8" /></svg
+      ></a>
     </header>
     <div id="hint"></div>
     <dialog id="board">
@@ -42,8 +46,14 @@
     <div id="toast" role="status">Tiny Rome</div>
     <nav aria-label="Game controls">
       <div class="scoreboard">
-        <img alt="" src="./src/tabby.svg" width="38" height="38" /><span id="bill">Lulù’s bill €0</span
-        ><span id="parts">PC 0 / 8</span>
+        <div class="damage">
+          <img alt="" src="./src/tabby.svg" width="34" height="34" />
+          <div><small>Lulù’s bill</small><span id="bill">€0</span></div>
+        </div>
+        <div class="progress">
+          <div><small>PC</small><span id="parts">0 / 8</span></div>
+          <div id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
       </div>
       <button id="sound" aria-label="Sound" aria-pressed="true" title="Sound">
         <svg viewBox="0 0 24 24">
@@ -53,15 +63,41 @@
         </svg>
       </button>
       <button id="map" aria-label="Map" aria-expanded="false" title="Map (M)">
-        <svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15" /></svg
-        ><span>Map</span>
+        <svg viewBox="0 0 24 24">
+          <path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3z" fill="#fed57b" />
+          <path d="M9 3v15m6-12v15" />
+        </svg>
+        <span>Map</span><kbd>M</kbd>
       </button>
       <button id="reset" hidden>Reset</button>
     </nav>
     <footer>
-      <span id="guide">WASD / arrows &nbsp; Move　 Shift &nbsp; Sprint　 Space &nbsp; Jump</span>
-      <button id="use" hidden>Ride</button><button id="wheelie" hidden class="touch">Wheelie</button
-      ><button id="jump" class="touch">Jump</button>
+      <div id="guide">
+        <span id="moveKey"><kbd>WASD</kbd><b> / </b><kbd>↑←↓→</kbd>Move</span>
+        <span id="fastKey"><kbd>Shift</kbd><span id="pace">Sprint</span></span>
+        <span id="spaceKey"><kbd>Space</kbd><span id="motion">Jump</span></span>
+        <button id="liftKey" hidden><kbd>Q</kbd>Wheelie</button>
+        <button id="hornKey" hidden><kbd>H</kbd>Horn</button>
+      </div>
+      <button id="use" hidden><kbd>E</kbd><span id="verb">Ride</span></button>
+      <button id="wheelie" hidden class="touch">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <g transform="rotate(-35 16 16)">
+            <circle cx="7" cy="21" r="4" />
+            <circle cx="25" cy="21" r="4" />
+            <path d="M4 13h8l2 8h5l4-13h-4m4 0 2 13M6 17h7" />
+          </g>
+          <path d="M5 12q3-6 10-7m-5-3 5 3-3 5" /></svg
+        >Wheelie
+      </button>
+      <button id="jump" class="touch">
+        <svg class="up" viewBox="0 0 24 24"><path d="M12 17V4M5 11l7-7 7 7M6 21h12" /></svg>
+        <svg class="brake" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="7" />
+          <path d="M10 10v4m4-4v4M4 6q-5 6 0 12m16-12q5 6 0 12" />
+        </svg>
+        <span id="jumpLabel">Jump</span>
+      </button>
     </footer>
     <div id="stick" hidden><i></i></div>
     <section id="atlas" hidden aria-label="City map">
