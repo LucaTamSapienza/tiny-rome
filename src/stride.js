@@ -41,20 +41,21 @@ export function stride(t, side, s, front) {
 // A step has two endpoints in world space. While a sole carries weight,
 // the hips and the heading can change without sliding the shoe around.
 export function footfall(root, leg, ankle, phase, stride, run, speed) {
+  stride = ease(stride / 0.98)
   const support = mix(0.515, 0.317, run)
   const reach = (1.1 + 1.38 * ease(speed / 4) + 0.92 * run) * support
   const transform = root.quaternion
   const recovery = clamp((phase - support) / (1 - support))
   const arc = Math.sin(pi * recovery)
   const contact = phase < support
-  if (!leg.active || phase < leg.phase || leg.plant.distanceToSquared(root.position) > 3.24) {
+  if (!leg.active || phase < leg.phase || leg.plant.distanceToSquared(root.position) > 16) {
     leg.plant.copy(ankle)
     leg.plant.z += reach * (0.5 - Math.min(1, phase / support))
     leg.plant.applyQuaternion(transform).add(root.position)
     leg.heading = root.rotation.y
   }
   leg.active = true
-  leg.contact = contact && stride > 0.98
+  leg.contact = contact && stride === 1
   const point = leg.plant.clone()
   if (!contact) {
     const target = ankle.clone()
@@ -66,5 +67,5 @@ export function footfall(root, leg, ankle, phase, stride, run, speed) {
   point.sub(root.position).applyQuaternion(transform.clone().invert())
   ankle.lerp(point, stride)
   leg.foot.rotation.y = (leg.heading - root.rotation.y) * (1 - ease(recovery)) * stride
-  leg.foot.rotation.x = (0.24 + 0.5 * run) * arc * Math.sin(pi * (recovery + 0.35)) * stride
+  leg.foot.rotation.x = (0.24 + 0.5 * run) * arc ** 2 * Math.sin(pi * (recovery + 0.35)) * stride
 }

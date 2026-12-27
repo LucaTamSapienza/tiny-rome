@@ -95,7 +95,8 @@ let previous = performance.now(),
   lag = 0,
   stuck = 0
 state.intro = 0
-let shown = 0
+let shown = 0,
+  duration = 5.34
 let vehicle
 function frame(now) {
   requestAnimationFrame(frame)
@@ -113,7 +114,7 @@ function frame(now) {
     state.time += dt
     if (state.intro < 1) {
       shown += dt
-      state.intro = clamp(shown / 5.34)
+      state.intro = clamp(shown / duration)
     }
     for (lag += dt; lag >= 1 / 120; lag -= 1 / 120) {
       if (state.intro === 1 && !state.ending)
@@ -163,7 +164,14 @@ function frame(now) {
   tires.rotation.set(-Math.PI / 2, bike.a, 0, 'YXZ')
   setText('hint', state.hint || '')
   hud()
+  const firstFrame = !state.painted
   draw(dt, pose)
+  if (firstFrame) {
+    // Budget the full sequence after compiling the scene. Hidden tabs and
+    // blocked frames never spend the time reserved for the next shot.
+    duration = clamp(5.74 - performance.now() / 1000, 4.48, 5.34)
+    state.painted = true
+  }
   drawMap()
 }
 requestAnimationFrame(frame)

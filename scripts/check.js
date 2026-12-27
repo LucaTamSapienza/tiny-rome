@@ -244,3 +244,24 @@ test('running has an aerial phase, planted soles through turns and an even caden
   assert.ok(steps >= 20 && steps <= 22)
   assert.ok(flight > 150 && flight < 250)
 })
+
+test('the heel and toe clear the road without a mid-swing jump', () => {
+  const runner = person(new T.Scene())
+  for (const speed of [4, 7]) {
+    const length = speed === 4 ? 2.48 : 3.4
+    const past = [null, null]
+    for (let i = 0; i < 600; i++) {
+      const d = (i / 120) * speed
+      runner.root.position.z = d
+      runner.pose(i / 120, 0, 1, 0, 0, d / length, false, speed)
+      for (const [j, l] of runner.limbs.entries()) {
+        const sole = l.foot.getWorldPosition(new T.Vector3())
+        if (past[j]) assert.ok(sole.distanceTo(past[j]) < 0.17)
+        past[j] = sole
+        for (const z of [-0.18, 0.28]) {
+          assert.ok(l.foot.localToWorld(new T.Vector3(0, -0.112, z)).y >= -1e-6)
+        }
+      }
+    }
+  }
+})
