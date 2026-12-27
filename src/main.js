@@ -33,8 +33,9 @@ import { view } from './view.js'
 import { district } from './rome.js'
 import { mess, debris } from './break.js'
 import { lulu } from './lulu.js'
-import { honk, audio, mute, sound } from './sound.js'
+import { honk, audio, mute, sound, prepareAudio } from './sound.js'
 
+prepareAudio()
 const draw = view(),
   animate = heroes(scene),
   cat = lulu()
@@ -109,7 +110,8 @@ function frame(now) {
     state.brush(dt)
     return
   }
-  state.atlas.step(dt)
+  // An idle map needs no further WebGL work. DOM controls remain live.
+  if (!state.atlas.step(dt)) return
   if (!state.map) {
     state.time += dt
     if (state.intro < 1) {
@@ -154,10 +156,10 @@ function frame(now) {
   stuck = Math.hypot(input.x, input.z) > 0.4 && p.speed < 0.5 ? stuck + dt : 0
   $('reset').hidden = stuck < 1.6
   if (!p.ride) bike.y = ground(bike.x, bike.z)
-  const catDist = cat.update(state.time, dt)
+  const catDist = cat.update(state.time, state.map ? 0 : dt)
   state.catView = clamp(1 - (catDist - 23) / 22) * 49
   const pose = presentation(lag * 120)
-  state.follow = animate(state.time, dt, pose)
+  state.follow = animate(state.time, state.map ? 0 : dt, pose)
   sound(state.time, catDist)
   shoes.position.set(p.x, 0.056 + ground(p.x, p.z), p.z)
   tires.position.set(bike.x, 0.049 + ground(bike.x, bike.z), bike.z)

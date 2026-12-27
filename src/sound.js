@@ -1,12 +1,26 @@
 import { state } from './set.js'
 import { player as p } from './ride.js'
-let ctx, bus, engine, throttle, rumble, fur, grit
+let ctx, bus, engine, throttle, rumble, fur, grit, prepared
+
+// Opening an audio device can stall the first steering input. Prepare it
+// before the first shot and keep the mixer off until a user gesture.
+export function prepareAudio() {
+  try {
+    prepared = new AudioContext()
+    if (prepared.state === 'running') prepared.suspend()
+  } catch {
+    prepared = undefined
+  }
+}
 export function audio() {
   if (ctx) {
     if (ctx.state === 'suspended') ctx.resume()
     return
   }
-  ctx = new AudioContext()
+  if (!prepared) prepareAudio()
+  if (!prepared) return
+  ctx = prepared
+  if (ctx.state === 'suspended') ctx.resume()
   bus = ctx.createGain()
   bus.gain.value = 0.35
   bus.connect(ctx.destination)
@@ -31,6 +45,7 @@ export function audio() {
 }
 export function mute() {
   if (!ctx) audio()
+  if (!bus) return true
   bus.gain.value = bus.gain.value ? 0 : 0.35
   return bus.gain.value === 0
 }
@@ -76,6 +91,11 @@ export function smash(kind, level = 1) {
 export function sound(t, cat) {
   if (ctx?.state !== 'running') return
   const now = ctx.currentTime
+  if (state.map) {
+    throttle.setTargetAtTime(0, now, 0.12)
+    fur.setTargetAtTime(0, now, 0.12)
+    return
+  }
   ambience(t)
   engine.frequency.setTargetAtTime(44 + p.speed * 3.4 + Math.sin(39 * t) * 2, now, 0.046)
   throttle.setTargetAtTime(p.ride ? 0.071 + 0.005 * p.speed : 0, now, 0.09)

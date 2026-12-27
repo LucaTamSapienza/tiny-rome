@@ -68,6 +68,10 @@
   gap: 6px;
   border-radius: 18px;
   touch-action: none;
+  transition:
+    left 0.14s,
+    top 0.14s,
+    background 0.13s;
   letter-spacing: -0.03em;
   box-shadow:
     0 2px 0 #7f4334,

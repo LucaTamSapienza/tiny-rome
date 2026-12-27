@@ -17,7 +17,9 @@ export function atlas() {
   const fingers = new Map(),
     canvas = $('city')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  let phase = 0,
+  let resized = true,
+    phase = 0,
+    idle = 0,
     pinch = 1,
     dragged = false,
     anchor,
@@ -49,8 +51,11 @@ export function atlas() {
     Object.assign(aim, frame())
   }
   function step(dt) {
-    phase = clamp(phase + ((state.map ? 1 : -1) * dt) / (reduced.matches ? 0.21 : 0.91))
-    if (!phase) return
+    const previousPhase = phase
+    // A long frame while the GPU wakes must not skip the start of the dive.
+    const elapsed = Math.min(dt, 1 / 30)
+    phase = clamp(phase + ((state.map ? 1 : -1) * elapsed) / (reduced.matches ? 0.21 : 0.91))
+    if (!phase) return true
     if (!fingers.size) {
       vx *= Math.exp(-dt * 9)
       vz *= Math.exp(-dt * 9)
@@ -59,7 +64,16 @@ export function atlas() {
       limit()
     }
     const follow = 1 - Math.exp(-dt * (fingers.size ? 49 : 17))
-    for (const key of ['zoom', 'x', 'z']) current[key] = mix(current[key], aim[key], follow)
+    let dirty = phase !== 1 || previousPhase !== 1 || resized
+    resized = false
+    for (const key of ['zoom', 'x', 'z']) {
+      const delta = Math.abs(aim[key] - current[key])
+      dirty ||= delta > 0.00001
+      current[key] = delta < 0.00001 ? aim[key] : mix(current[key], aim[key], follow)
+    }
+    // Keep rendering through quick taps and short pauses between gestures.
+    idle = dirty || fingers.size ? 0 : idle + dt
+    return idle < 1
   }
   function pair() {
     const [a, b] = fingers.values()
@@ -105,6 +119,7 @@ export function atlas() {
   addEventListener('pointercancel', end)
   addEventListener('blur', stop)
   addEventListener('resize', () => {
+    resized = true
     if (state.map) move(1)
   })
   $('trips').addEventListener(

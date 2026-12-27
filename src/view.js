@@ -158,18 +158,24 @@ export function view() {
     camera.updateProjectionMatrix()
     scene.fog.near = distance + 5
     scene.fog.far = distance + mix(55, 550, wide)
-    const extent = Math.max(18, Math.min(292, w * 0.79))
+    // The light and the model are stationary while inspecting the desk.
+    // Keep its shadow map until the descent has brought us back to street scale.
+    const overhead = map > 0.61 && w > 100
+    renderer.shadowMap.needsUpdate = !overhead || renderer.shadowMap.autoUpdate
+    renderer.shadowMap.autoUpdate = !overhead
+    const extent = overhead ? 158 : Math.max(18, Math.min(292, w * 0.79))
     Object.assign(sun.shadow.camera, {
       left: -extent,
       right: extent,
       top: extent,
       bottom: -extent,
       near: 1,
-      far: 152 + 635 * wide,
+      far: overhead ? 622 : 152 + 635 * wide,
     })
     sun.shadow.camera.updateProjectionMatrix()
-    sun.position.copy(focus).addScaledVector(direction, 1 + wide * 5)
-    sun.target.position.copy(focus)
+    if (overhead) sun.target.position.setScalar(0)
+    else sun.target.position.copy(focus)
+    sun.position.copy(sun.target.position).addScaledVector(direction, overhead ? 5 : 1 + wide * 5)
     const n = state.night
     sun.color.set('#ffd2a3').lerp(new T.Color('#b897ff'), n)
     sky.color.set('#b3a5ff').lerp(new T.Color('#8c71d8'), n)

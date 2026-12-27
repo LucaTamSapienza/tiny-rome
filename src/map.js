@@ -20,6 +20,24 @@ export function navigation() {
     $('places').setAttribute('aria-expanded', String(open))
   }
   $('places').onclick = () => directory(drawer.hidden)
+  // The pin labels stay mounted between trips. Reuse their layout during the flight.
+  for (const [i, d] of places.entries()) {
+    const button = document.createElement('button')
+    button.className = d.part == null ? 'extra' : ''
+    const mark = document.createElement('i'),
+      label = document.createElement('span')
+    mark.textContent = d.part == null ? d.name.slice(0, 1) : d.part + 1
+    label.textContent = d.name
+    button.append(mark, label)
+    const entry = button.cloneNode(true)
+    entry.onclick = button.onclick = () => travel(i)
+    button.onpointerenter = (e) => {
+      if (e.pointerType === 'mouse') highlight(i)
+    }
+    button.onfocus = () => highlight(i)
+    grid.append(button)
+    drawer.append(entry)
+  }
   function show(open) {
     state.map = open
     layout = ''
@@ -27,7 +45,7 @@ export function navigation() {
     chart.stop()
     $('atlas').classList.remove('ready')
     directory(false)
-    $('atlas').hidden = !open
+    $('atlas').inert = !open
     document.body.classList.toggle('map', open)
     $('map').setAttribute('aria-expanded', String(open))
     $('map').setAttribute('aria-label', open ? 'Close map' : 'Map')
@@ -44,25 +62,13 @@ export function navigation() {
           : closest,
       0,
     )
-    grid.replaceChildren()
-    drawer.replaceChildren()
     for (const [i, d] of places.entries()) {
-      const button = document.createElement('button')
-      const done = state.parts.has(d.part)
-      button.className = done ? 'found' : d.part == null ? 'extra' : ''
-      const mark = document.createElement('i'),
-        label = document.createElement('span')
-      mark.textContent = done ? '✓' : d.part == null ? d.name.slice(0, 1) : d.part + 1
-      label.textContent = d.name
-      button.append(mark, label)
-      const entry = button.cloneNode(true)
-      entry.onclick = button.onclick = () => travel(i)
-      button.onpointerenter = (e) => {
-        if (e.pointerType === 'mouse') highlight(i)
+      if (!state.parts.has(d.part)) continue
+      for (const row of [grid, drawer]) {
+        const b = row.children[i]
+        b.classList.add('found')
+        b.firstChild.textContent = '✓'
       }
-      button.onfocus = () => highlight(i)
-      grid.append(button)
-      drawer.append(entry)
     }
     highlight(selected)
   }
@@ -126,7 +132,8 @@ export function navigation() {
       travel(trip)
       return
     }
-    $('atlas').classList.toggle('ready', chart.blend > 0.94)
+    if (chart.blend < 0.92) return
+    $('atlas').classList.add('ready')
     const key = [chart.blend, chart.x, chart.z, chart.span, innerWidth, innerHeight]
       .map((n) => n.toFixed(5))
       .join()
