@@ -1,7 +1,7 @@
 import { box, ball, tube, group, span, random, pi, clamp } from './toys.js'
 import { scene, town, sign, place, action, bake, state, ticks, say, shade } from './set.js'
 import { player as p, bike, mount, warp, near } from './ride.js'
-import { scooter, person, silhouette } from './people.js'
+import { scooter, person, silhouette, heading } from './people.js'
 import { note } from './sound.js'
 import { shatter } from './break.js'
 const ink = '#24243a',
@@ -40,6 +40,9 @@ function garage() {
   const moving = car(scene)
   bake(moving)
   silhouette(moving)
+  const bearing = heading(moving)
+  bearing.position.y = 1.15
+  bearing.scale.setScalar(1.86)
   bake(classic.root)
   bake(panda)
   for (const [x, kind] of [

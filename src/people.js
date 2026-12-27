@@ -285,8 +285,35 @@ const amber = new T.MeshBasicMaterial({
   stencilWrite: true,
   stencilFunc: T.EqualStencilFunc,
   stencilRef: 0,
-  stencilZPass: T.IncrementStencilOp,
+  stencilZPass: T.InvertStencilOp,
 })
+// Inverting a fresh pixel leaves 255 for the hidden surface. A heading
+// printed on that ink never touches visible clothing or the scenery.
+const pointer = new T.MeshBasicMaterial({
+  color: '#143341',
+  fog: false,
+  transparent: true,
+  depthTest: false,
+  depthWrite: false,
+  stencilWrite: true,
+  stencilFunc: T.EqualStencilFunc,
+  stencilRef: 255,
+})
+const dart = new T.Shape()
+dart.moveTo(0, -0.44)
+dart.lineTo(0.309, 0.304)
+dart.lineTo(0, 0.139)
+dart.lineTo(-0.309, 0.304)
+dart.closePath()
+const compass = new T.ShapeGeometry(dart)
+export function heading(parent) {
+  const g = group(parent)
+  g.renderOrder = 5
+  const arrow = new T.Mesh(compass, pointer)
+  arrow.rotation.x = -pi / 2
+  g.add(arrow)
+  return g
+}
 export function silhouette(root) {
   const paints = new Map(),
     opaque = []
@@ -307,6 +334,7 @@ export function silhouette(root) {
   for (const node of opaque) {
     const trace = node.clone(false)
     trace.material = amber
+    if (trace.isInstancedMesh) trace.instanceColor = null
     trace.name = ''
     trace.position.setScalar(0)
     trace.quaternion.identity()
@@ -322,6 +350,7 @@ export function heroes(scene) {
     sym = scooter(scene),
     fifty = scooter(scene, '#252231', false)
   for (const model of [luca, sym, fifty]) silhouette(model.root)
+  const bearing = heading(scene)
   let prev = false
   return (t, dt, p = player) => {
     const u = ease(p.seat),
@@ -361,6 +390,9 @@ export function heroes(scene) {
       p.lean,
       wheelie,
     )
+    bearing.visible = a.visible
+    luca.head.getWorldPosition(bearing.position)
+    bearing.rotation.y = a.rotation.y
     prev = p.ride
     return a.position
   }
