@@ -1,5 +1,5 @@
 import { T, box, clamp, random } from './toys.js'
-import { scene, ticks, ground } from './set.js'
+import { scene, ticks, state, ground } from './set.js'
 import { player as p } from './ride.js'
 
 export function trails() {
@@ -59,5 +59,47 @@ export function trails() {
         m.material.opacity = 0.56 * clamp(1 - (t - m.start) / 1.43)
         if (!m.material.opacity) m.visible = false
       }
+  })
+}
+
+// Tiny glints of dust in the low sun. Keep them fixed in the world while
+// the camera tracks, then fade out when the lamp takes over.
+export function dust() {
+  const grains = new T.BufferGeometry(),
+    positions = []
+  for (let i = 0; i < 680; i++)
+    positions.push(random() * 256 - 128, 0.65 + random() * 11, random() * 144 - 72)
+  grains.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  const motes = new T.Points(
+    grains,
+    new T.ShaderMaterial({
+      uniforms: { time: { value: 0 }, sunlight: { value: 1 } },
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      vertexShader: `
+      uniform float time;
+      varying float glint;
+      void main(){
+        float phase = time * 0.79 + position.z;
+        vec3 drift = vec3(sin(phase + position.x),cos(phase)*0.43,cos(phase*0.52));
+        vec4 v = modelViewMatrix * vec4(position + drift,1.);
+        gl_Position = projectionMatrix*v;
+        glint = pow(.5+.5*sin(phase*2.7),2.) * (1.-smoothstep(44.,125.,-v.z));
+        gl_PointSize = clamp(174./-v.z,1.,9.);
+      }`,
+      fragmentShader: `
+      varying float glint;
+      uniform float sunlight;
+      void main(){
+        vec2 d=abs(gl_PointCoord-.5);
+        gl_FragColor=vec4(1.,.51,.112,glint*sunlight*(1.-smoothstep(0.,.61,d.x+d.y)));
+      }`,
+    }),
+  )
+  scene.add(motes)
+  ticks.push((t) => {
+    motes.material.uniforms.time.value = t
+    motes.material.uniforms.sunlight.value = 1.16 - 0.8 * state.night
   })
 }

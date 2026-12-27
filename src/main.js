@@ -1,4 +1,5 @@
-import { trails } from './trails.js'
+import { streets } from './streets.js'
+import { trails, dust } from './trails.js'
 import { story } from './story.js'
 import { trips } from './trips.js'
 import { desk } from './desk.js'
@@ -47,6 +48,8 @@ keyboard()
 desk()
 trips()
 trails()
+streets()
+dust()
 state.meow = cat.horn
 state.feline = cat.track
 bake(town)
