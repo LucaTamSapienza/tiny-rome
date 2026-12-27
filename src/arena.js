@@ -1,4 +1,4 @@
-import { T, box, ball, tube, group, pi, turn } from './toys.js'
+import { T, box, ball, tube, group, pi, turn, ease } from './toys.js'
 import { scene, town, place, sign, say, bake, action, ticks, state, glow, canvasMap } from './set.js'
 import { player as p, bike, near, solid } from './ride.js'
 import { lamp } from './rome.js'
@@ -116,10 +116,7 @@ export function arena() {
       z = Math.cos(a) * r
     const secret = [0, 3, 5, 7].includes(j)
     const b = prop(x, z, 'crate', () => {
-      if (!p.ride || !secret || !mark.visible || found.has(j)) {
-        if (!secret) say('Clean copy. Leave it.', 0.92)
-        return false
-      }
+      if (!p.ride || !secret || !mark.visible || found.has(j)) return false
       found.add(j)
       b.permanent = true
       if (found.size === 4) earn(6)
@@ -128,12 +125,17 @@ export function arena() {
     const mark = group(b.group)
     box(mark, '!#baff36', 0, 1.156, 0, 1.06, 0.062, 0.28)
     for (const s of [-1, 1]) box(mark, '!#c6ff29', s * 0.586, 0.719, 0, 0.05, 0.22, 1.11)
-    const alert = sign(mark, '!', 0, 1.791, 0, 0.81, 0.916, '#cdff43', '#30203a', pi / 4)
-    alert.rotation.x = -0.684
+    // Keep a small inspection stamp after the beam moves away. The
+    // hidden line itself is still visible only in the headlight.
+    const stamp = secret
+      ? sign(b.group, '!', 0, 1.791, 0, 0.81, 0.916, '#fece49', '#30203a', pi / 4)
+      : sign(b.group, '✓', 0, 1.134, 0, 0.95, 0.95, '#1e6559', '#ffedca', pi / 4, true)
+    if (secret) stamp.rotation.x = -0.684
+    stamp.visible = false
     glow(mark, 0, 1.57, 0, 2, '#b7ff3e', 0.86)
     mark.visible = false
     b.group.position.y = 0.095
-    crates.push({ b, secret, mark })
+    crates.push({ b, secret, mark, stamp })
   }
   let trip,
     start = 0,
@@ -166,18 +168,27 @@ export function arena() {
     pivot.position.set(bike.x, bike.y || 0, bike.z)
     pivot.rotation.y = bike.a
     pivot.visible = p.ride && (r < 23 || state.night > 0.24)
-    for (const { b, secret, mark } of crates) {
-      if (!secret || !b.live) continue
+    let spotted = false
+    for (const { b, secret, mark, stamp } of crates) {
+      if (!b.live) continue
       const x = b.x - p.x,
         z = b.z - p.z,
         d = Math.hypot(x, z)
-      mark.visible = !!(p.ride && d < 11 && (d < 2.1 || x * Math.sin(p.a) + z * Math.cos(p.a) > 0.81 * d))
+      const lit = p.ride && d < 11 && (d < 2.1 || x * Math.sin(p.a) + z * Math.cos(p.a) > 0.81 * d)
+      mark.visible = secret && lit
+      if (lit) stamp.visible = true
+      if (secret && stamp.visible) spotted = true
     }
     state.arena = r < 14
+    p.precision = state.parts.has(6) ? 0 : ease((16 - r) / 4)
     if (r < 14 && !state.parts.has(6))
       state.hint = p.ride
-        ? 'Break the lime stripes in your beam  ·  ' + found.size + '/4'
-        : 'Use the scooter’s headlight to find hidden lines'
+        ? 'Fan  ·  ' +
+          (spotted ? 'Hit the crates marked !' : 'Scan crates with your light') +
+          '  ·  ' +
+          found.size +
+          '/4'
+        : 'Fan  ·  Find hidden lines with the scooter’s light'
     if (!start) return
     const a = Math.atan2(p.x, p.z)
     if (r > 25 || r < 16 || p.trip !== trip) {

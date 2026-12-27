@@ -13,6 +13,7 @@ export const player = {
   yawRate: 0,
   pitch: 0,
   pitchRate: 0,
+  precision: 0,
   cycle: 0,
   gait: 0,
   floor: 0,
@@ -35,6 +36,7 @@ export function solid(x, z, w, d, hit) {
 }
 export function warp(x, z) {
   player.launch = 0
+  player.precision = 0
   player.seat = Number(player.ride)
   player.cool = 0
   player.boost = player.brake = false
@@ -154,10 +156,17 @@ export function drive(dt, input, ground, fall) {
   p.lean += (bank - p.lean) * (1 - Math.exp(-dt * 10))
 
   const model = p.vehicle === 'Peugeot 50' ? 0.61 : p.vehicle === 'Panda' ? 0.78 : 1
-  const throttle = p.ride ? model * (p.boost ? (p.coffee > 0 ? 40 : 20) : 11) : p.boost ? 7 : 4
+  // In the search area, use a lower gear and a shorter coast. Boost still
+  // has its normal range, including on the timed circuit.
+  const crawl = p.ride && !p.boost ? p.precision : 0
+  const throttle = p.ride
+    ? model * (p.boost ? (p.coffee > 0 ? 40 : 20) : 11 - 4.65 * crawl)
+    : p.boost
+      ? 7
+      : 4
   const speed = p.brake ? 0 : mag * throttle * (1 - 0.86 * ease((Math.abs(steer) - 0.52) / 2.26))
   const grip = p.ride ? (p.brake ? 3.85 : mag ? 5.65 : 3.4) : mag ? 14.5 : 17
-  const traction = 1 - Math.exp(-dt * grip)
+  const traction = 1 - Math.exp(-dt * (grip + crawl * 2.5))
   // On foot the hips can pivot independently of the direction of travel.
   const heading = p.a + (p.ride ? 0 : steer * 0.74)
   p.vx += (Math.sin(heading) * speed - p.vx) * traction

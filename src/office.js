@@ -172,6 +172,26 @@ export function office() {
     sync()
   }
   clear()
+  // A dry-erase invitation on the actual board. The first stroke replaces it.
+  const pen = map.image.getContext('2d')
+  pen.strokeStyle = '#206b64'
+  pen.lineWidth = 12
+  pen.lineJoin = pen.lineCap = 'round'
+  pen.beginPath()
+  pen.moveTo(103, 207)
+  pen.lineTo(114, 167)
+  pen.lineTo(202, 79)
+  pen.lineTo(232, 109)
+  pen.lineTo(144, 197)
+  pen.closePath()
+  pen.moveTo(114, 167)
+  pen.lineTo(144, 197)
+  pen.moveTo(103, 234)
+  pen.bezierCurveTo(141, 190, 186, 272, 245, 227)
+  pen.stroke()
+  pen.font = 'bold 98px system-ui'
+  pen.fillStyle = '#253347'
+  pen.fillText('Draw', 276, 195)
   let drawn = false,
     scored = false,
     inked = false
@@ -325,7 +345,7 @@ export function office() {
     action(
       x,
       z,
-      2.38,
+      2.84,
       () => (met.has(i) ? 'Chat' : 'Say hi'),
       () => {
         met.add(i)
@@ -367,8 +387,19 @@ export function office() {
     61.27,
     -12.56,
     1.91,
-    () => (heat === 4 ? 'Cool GPU' : 'GPU · Press ok  ' + heat + '/4'),
     () => {
+      if (state.parts.has(5)) return 'Run the bots again'
+      return heat === 4 ? 'Cool GPU' : 'GPU · Press ok  ' + heat + '/4'
+    },
+    () => {
+      if (state.parts.has(5)) {
+        last = state.time
+        bots.forEach((bot, i) => {
+          bot.start = last + i * 0.3
+        })
+        note(578, 0.36, 0.19, 'triangle', 1530)
+        return
+      }
       if (heat === 4) {
         heat = 0
         earn(5)
@@ -396,12 +427,12 @@ export function office() {
     inside.visible = here || near(p, 55, -12) < 35
     if (!inside.visible) return
     if (here && !state.parts.has(4)) {
-      const tasks = [
-        met.size === profiles.length ? '✓ Team' : 'Say hi ' + met.size + '/8',
-        drawn ? '✓ Draw' : 'Draw',
-        scored ? '✓ Shoot' : 'Shoot',
-      ]
-      state.hint = 'CPU  ·  ' + tasks.join('  +  ')
+      let next = 'Score a basket'
+      if (!drawn) next = 'Draw on the whiteboard by the back door'
+      if (met.size < profiles.length) next = 'Say hi to the team  ·  ' + met.size + '/8'
+      if (!drawn && near(p, 55, -19.36) < 4.1) next = 'Draw on the whiteboard'
+      if (!scored && near(p, 47, -7) < 3.44) next = 'Score a basket'
+      state.hint = 'CPU  ·  ' + next
     }
     if (here && !state.parts.has(5) && near(p, 61.27, -12.56) < 1.91)
       state.hint = 'GPU  ·  Send the robots to work'
@@ -459,7 +490,7 @@ export function office() {
     for (const [i, { q, block, start }] of bots.entries()) {
       if (start == null) continue
       const u = clamp((t - start) / 1.1)
-      q.visible = true
+      q.visible = t >= start
       // Take the side aisle, then drive around the workpiece to a free bay.
       const lane = clamp(u / 0.55)
       const arc = -pi / 2 + clamp((u - 0.55) / 0.45) * (pi / 2 + (i - 1.5) * 0.87)
