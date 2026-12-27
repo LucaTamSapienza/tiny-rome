@@ -85,8 +85,12 @@ export function navigation() {
       return
     }
     const d = places[i]
-    if (d.name === 'Lulù') warp(state.feline.x + (state.feline.x > 0 ? -10 : 10), state.feline.z + 23)
-    else warp(d.x, d.z)
+    if (d.name === 'Lulù') {
+      // Stand beside the paw, just clear of the large graphics card.
+      const { x, z } = state.feline
+      if (x < -90) warp(x + 18, z + 19)
+      else warp(x + (x > 0 ? -10 : 10), z + 23)
+    } else warp(d.x, d.z)
     if (!p.ride && d.part === 3) Object.assign(bike, { x: 94.66, z: 10.46, a: 2.28 })
     if (!p.ride && d.part === 2) Object.assign(bike, { x: -59.55, z: -17.11, a: 2.17 })
     if (!p.ride && d.part === 5) Object.assign(bike, { x: 58, z: -1, a: 1.71 })

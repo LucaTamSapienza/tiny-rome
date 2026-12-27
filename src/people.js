@@ -273,13 +273,18 @@ export function scooter(parent, color = '#bec5cf', full = true) {
   }
   return { root, hull, g, wheels }
 }
-// Visible pixels write 1 to the stencil. Where scenery wins the depth test,
-// print the hidden part once in amber. The whole town still casts shadows.
+// The target has an opaque background. Reserve its alpha channel for
+// hidden fragments so the final pass can outline their combined shape.
 const amber = new T.MeshBasicMaterial({
   color: '#ffeb76',
   fog: false,
   transparent: true,
-  opacity: 0.86,
+  opacity: 0.22,
+  blending: T.CustomBlending,
+  blendSrc: T.SrcAlphaFactor,
+  blendDst: T.OneMinusSrcAlphaFactor,
+  blendSrcAlpha: T.ZeroFactor,
+  blendDstAlpha: T.ZeroFactor,
   depthFunc: T.GreaterDepth,
   depthWrite: false,
   stencilWrite: true,

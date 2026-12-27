@@ -33,7 +33,19 @@ export function view() {
  uniform sampler2D tex;uniform vec2 size;varying vec2 v;
  void main(){
   float blur=smoothstep(.285,.55,abs(v.y-.51));
-  vec3 c=texture2D(tex,v).rgb;
+  vec4 sampleColor=texture2D(tex,v);
+  vec3 c=sampleColor.rgb;
+  if(sampleColor.a<.99){
+    // Print a hairline and translucent diagonal hatching only where the
+    // rider is behind something. The roof tiles stay visible through it.
+    vec2 h=size*vec2(1.45,0.);
+    float edge=max(max(texture2D(tex,v+h).a,texture2D(tex,v-h).a),
+                   max(texture2D(tex,v+h.yx).a,texture2D(tex,v-h.yx).a));
+    float stripe=sin((gl_FragCoord.x+gl_FragCoord.y)*.86);
+    vec3 gold=vec3(1.,.79,.16);
+    float ink=max(edge*.96,.08+.26*smoothstep(-.05,.72,stripe));
+    c=mix(c,gold,ink*(1.-sampleColor.a));
+  }
   if(blur>.01){
     vec2 d=blur*size;
     for(int i=1;i<13;i++){

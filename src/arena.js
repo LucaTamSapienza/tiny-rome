@@ -84,9 +84,11 @@ export function arena() {
         r = (1 - k) * 62 + 2
       const g = c.createLinearGradient(64 - r, 0, 64 + r, 0)
       g.addColorStop(0, '#ffd26500')
+      g.addColorStop(0.13, '#ffdf6e09')
       g.addColorStop(0.5, '#fff6b8')
+      g.addColorStop(0.87, '#ffdf6e09')
       g.addColorStop(1, '#ffd26500')
-      c.globalAlpha = k * 0.88
+      c.globalAlpha = ease(k) * 0.88 * ease((1 - k) * 14)
       c.fillStyle = g
       c.fillRect(0, y, w, 1)
     }
