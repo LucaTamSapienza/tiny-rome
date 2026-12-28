@@ -113,6 +113,12 @@ export function hoops(floor, inside, coach, score) {
   }
   const playing = () => state.office && !p.ride
   function move(next) {
+    // At rest the player has already turned to shoot. Keep that planted stance
+    // when the hands let go instead of spinning back to the last walking direction.
+    if (mode === 'held' && next !== 'coach' && p.speed < 0.32 && state.time - changed > 0.263) {
+      p.a += turn(p.a, Math.atan2(hoop.x - p.x, hoop.z - p.z))
+      p.yawRate = 0
+    }
     from.copy(model.position)
     mode = next
     changed = state.time
@@ -218,6 +224,7 @@ export function hoops(floor, inside, coach, score) {
     if (holding) actor.reach(1, 0.46, 1.048 + 0.055 * Math.cos(t * 2.7), 0.416)
     else actor.reach(1, 0.584, 1.379 + cheer * 0.566, 0.29)
     actor.head.rotation.z += cheer * Math.sin(10 * t) * 0.121
+    if (mode === 'flight') actor.head.rotation.x -= clamp((model.position.y - 2) * 0.1, 0, 0.34)
     coachPalm.copy(hand.position)
     coachPalm.y += 0.236
     coachPalm.x += 0.115
@@ -301,6 +308,10 @@ export function hoops(floor, inside, coach, score) {
         }
       } else pose = 0
       const q = model.position
+      if (mode === 'flight' && !shot.grounded) {
+        const gaze = clamp((q.y - 2) / Math.max(distance(), 3), 0, 0.38)
+        actor.head.rotation.x -= gaze * (1 - follow) * ease(1 - p.speed / 3)
+      }
       shadow.position.set(q.x, 0.136, q.z)
       shadow.scale.setScalar(1.02 + 0.19 * q.y)
     },
