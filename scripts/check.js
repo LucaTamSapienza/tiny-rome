@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { T } from '../dist/src/toys.js'
 import { person, heroes } from '../dist/src/people.js'
@@ -14,6 +15,16 @@ test('phone preview only selects a private LAN address', () => {
   for (const ip of ['10.0.0.1', '172.16.0.1', '172.31.0.1', '192.168.1.12']) {
     assert.equal(previewHost({ ...other, en0: [addr(ip)] }), ip)
   }
+})
+
+test('a shared link carries the public address and a picture that ships', () => {
+  const { homepage } = JSON.parse(readFileSync('package.json', 'utf8'))
+  const html = readFileSync('dist/index.html', 'utf8')
+  assert.match(homepage, /^https:\/\/[^/]+$/)
+  assert.ok(!html.includes('%SITE%'))
+  const image = html.match(/property="og:image" content="([^"]+)"/)[1]
+  assert.ok(image.startsWith(homepage + '/'))
+  assert.ok(existsSync('dist' + image.slice(homepage.length)))
 })
 
 test('the ground 1.5 seconds ahead stays in frame in every compass direction', () => {

@@ -38,6 +38,8 @@ On the office whiteboard, draw with a mouse, touch or the left stick. Choose **H
 
 `npm run build` writes a self-contained static site into `dist`. Serve that directory over HTTP. The game uses local ES modules, with no asset service, account or API key. The server serves only the game files, the credits and the three.js distribution.
 
+The public address is `homepage` in `package.json`. The build writes it into the canonical link and the social preview, so a new domain is a one-line change.
+
 `npm test` builds and runs the camera, foot contact, handlebar alignment and movement checks. The world uses seed 160 and a 120 Hz physics step. The tests project the ground ahead at five speeds, five viewport shapes, seven camera offsets and every integer bearing. They use a local ground plane. Check scenery occlusion, the intro, all eight tasks, the ending and touch input in a real browser as well.
 
 ## Thanks

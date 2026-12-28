@@ -1,5 +1,5 @@
 import { createServer } from 'node:http'
-import { cpSync, readFileSync, readdirSync } from 'node:fs'
+import { cpSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { execFile } from 'node:child_process'
 import { extname } from 'node:path'
 import { networkInterfaces } from 'node:os'
@@ -16,9 +16,13 @@ const files = new Map([
   ]),
 ])
 for (const name of readdirSync('src'))
-  if (/^[\w-]+\.(js|css|svg)$/.test(name)) files.set('src/' + name, 'src/' + name)
+  if (/^[\w-]+\.(js|css|svg|jpg)$/.test(name)) files.set('src/' + name, 'src/' + name)
+// Link previews need absolute addresses. The site's own lives in package.json.
+const { homepage } = JSON.parse(readFileSync('package.json', 'utf8'))
+const page = () => readFileSync('index.html', 'utf8').replaceAll('%SITE%', homepage)
 if (process.argv.includes('--build')) {
   for (const [url, path] of files) cpSync(path, 'dist/' + url)
+  writeFileSync('dist/index.html', page())
 } else {
   const phone = process.argv.includes('--phone')
   const host = phone ? previewHost(networkInterfaces()) : '127.0.0.1'
@@ -33,13 +37,14 @@ if (process.argv.includes('--build')) {
     '.css': 'text/css',
     '.html': 'text/html',
     '.svg': 'image/svg+xml',
+    '.jpg': 'image/jpeg',
   }
   createServer((req, res) => {
     const key = req.url.split('?')[0].slice(1) || 'index.html'
     const path = files.get(key)
     try {
       if (!path) throw new Error()
-      const bytes = readFileSync(path)
+      const bytes = path === 'index.html' ? page() : readFileSync(path)
       res.writeHead(200, {
         'Content-Type': (types[extname(path)] || 'text/plain') + '; charset=utf-8',
         'Cache-Control': 'no-store',
