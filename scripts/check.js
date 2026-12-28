@@ -289,3 +289,55 @@ test('each guest has a distinct silhouette and a removable profile', async () =>
   const standIn = profile('unassigned')
   assert.ok(!standIn.name && !standIn.linkedin && !standIn.cut)
 })
+
+test('shots from different distances must drop through the rim before touching the floor', async () => {
+  const { hoop, launch, advance, timing } = await import('../dist/src/shot.js')
+  const toss = (x, z, error, dt) => {
+    const shot = launch(new T.Vector3(x, 2.4, z), error)
+    for (let i = 0; i < 4 / dt; i++) {
+      advance(shot, dt)
+      if (shot.grounded) break
+    }
+    assert.ok(shot.grounded)
+    return shot
+  }
+  for (const dt of [1 / 120, 1 / 60, 1 / 30, 0.08]) {
+    for (const [x, z] of [
+      [46.8, -7.34],
+      [49, -5.24],
+      [52, -9],
+      [56, -7.34],
+      [60, -6.717],
+    ]) {
+      const d = Math.hypot(hoop.x - x, hoop.z - z)
+      assert.ok(toss(x, z, 0, dt).scored)
+      assert.ok(!toss(x, z, timing(0, d).error, dt).scored)
+    }
+    const contact = Array.from({ length: 36 }, (_, i) => toss(50, -7.34, i * 0.1, dt))
+    assert.ok(contact.some((s) => s.rim && !s.scored))
+    assert.ok(contact.some((s) => s.bank))
+    assert.ok(contact.some((s) => (s.rim || s.bank) && s.scored))
+  }
+  const up = launch(new T.Vector3(hoop.x, 2.48, hoop.z), 0)
+  advance(up, 0.2)
+  assert.ok(up.pos.y > hoop.y && !up.scored)
+  assert.ok(timing(0.4, 8).half < timing(0.4, 3).half)
+})
+
+test('both edges of the green band are playable at short and long range', async () => {
+  const { hoop, launch, advance, timing } = await import('../dist/src/shot.js')
+  for (const d of [2.28, 3.8, 5.6, 7.44, 12, 16]) {
+    const { sweet, half } = timing(0, d)
+    for (const a of [-0.71, 0, Math.min(0.492, Math.asin(Math.min(1, 3.2 / d)))])
+      for (const offset of [-1, 0, 1]) {
+        const origin = new T.Vector3(
+          hoop.x + Math.cos(a) * (d - 0.56),
+          2.394,
+          hoop.z + Math.sin(a) * (d - 0.56),
+        )
+        const shot = launch(origin, timing(1.14 * (sweet + offset * half), d).error)
+        for (let i = 0; i < 180 && !shot.scored; i++) advance(shot, 1 / 60)
+        assert.ok(shot.scored, [d, a, offset].join(' / '))
+      }
+  }
+})
