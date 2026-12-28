@@ -1,4 +1,4 @@
-import { T, ball, box, group, span, mix, clamp, ease, pi } from './toys.js'
+import { T, ball, box, group, span, mix, clamp, ease, pi, mat } from './toys.js'
 import { state, glow, say, sign, bake } from './set.js'
 import { player as p, solid, near } from './ride.js'
 import { note } from './sound.js'
@@ -51,11 +51,11 @@ function extension(parent, actor) {
     start = new T.Vector3()
   const turns = 28,
     steps = turns * 9
-  const coil = new T.InstancedMesh(
-    new T.CylinderGeometry(0.038, 0.038, 1, 6),
-    new T.MeshLambertMaterial({ color: '#e32019' }),
-    steps,
-  )
+  // Match the town's instanced shader so the first visit doesn't compile a new one.
+  const coil = new T.InstancedMesh(new T.CylinderGeometry(0.038, 0.038, 1, 6), mat('#ffffff'), steps)
+  const red = new T.Color('#e32019')
+  for (let i = 0; i < steps; i++) coil.setColorAt(i, red)
+  coil.instanceMatrix.setUsage(T.DynamicDrawUsage)
   lead.add(coil)
   coil.frustumCulled = false
   const up = new T.Vector3(0, 1, 0),
