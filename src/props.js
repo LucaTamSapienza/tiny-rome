@@ -78,7 +78,7 @@ function camera(g) {
   box(g, ink, -0.078, 0.27, 0.022, 0.335, 0.135, 0.19, true)
   box(g, ink, 0, -0.303, 0, 0.273, 0.206, 0.157)
   ball(g, '!#ff1818', 0.23, 0.12, 0.254, 0.063)
-  glow(g, 0.23, 0.12, 0.3, 0.47, '#ff2716', 0.87)
+  glow(g, 0.23, 0.12, 0.3, 0.238, '#ff2716', 0.69)
 }
 
 function deck(g) {
@@ -99,9 +99,9 @@ function deck(g) {
 function fold(g) {
   for (let i = 0; i < 7; i++) {
     const s = i % 2 ? 1 : -1
-    const f = box(g, i % 2 ? '#f5d2af' : paper, 0, -i * 0.199, 0, 0.409, 0.291, 0.017)
-    f.rotation.x = s * 0.8
-    for (const k of [-1, 1]) ball(g, '#caab95', k * 0.165, -i * 0.199, 0.011, 0.018)
+    const f = box(g, i % 2 ? '#f5d2af' : paper, 0, -i * 0.19, 0, 0.478, 0.237, 0.02)
+    f.rotation.x = s * 0.59
+    for (const k of [-1, 1]) ball(g, '#caab95', k * 0.2, -i * 0.19, 0.011, 0.018)
   }
 }
 
@@ -126,13 +126,14 @@ export function equip(job, model) {
     }
   } else if (job === 'brain') {
     brain(g, 0, 0.083, 0)
-    span(g, ink, [0.39, 0.072, 0.28], [0.489, -0.288, 0.331], 0.032)
-    box(g, ink, 0.489, -0.361, 0.331, 0.139, 0.166, 0.106, true)
+    span(g, ink, [0.39, 0.072, 0.28], [0.68, -0.114, 0.331], 0.039)
+    span(g, ink, [0.68, -0.114, 0.331], [0.68, -0.32, 0.331], 0.039)
+    box(g, ink, 0.68, -0.368, 0.331, 0.177, 0.19, 0.146, true)
     for (const s of [-1, 1])
-      span(g, gold, [0.489 + s * 0.036, -0.43, 0.331], [0.489 + s * 0.036, -0.51, 0.331], 0.015)
+      span(g, gold, [0.68 + s * 0.049, -0.43, 0.331], [0.68 + s * 0.049, -0.58, 0.331], 0.023)
     glow(g, 0, 0.378, 0.157, 1.328, '#fe1b54', 0.31)
     animate = (t, k) => {
-      g.position.set(0, 1.19 + 0.055 * Math.cos(t * 3) + k * 0.112, 0.516)
+      g.position.set(0, 1.09 + 0.044 * Math.cos(t * 3) + k * 0.078, 0.516)
       for (const s of [-1, 1]) reach(s, s * 0.361, g.position.y, 0.514)
       head.rotation.x += 0.19 * (1 - k)
     }
@@ -140,6 +141,20 @@ export function equip(job, model) {
     box(g, red, 0, 0, 0, 0.151, 0.612, 0.154, true)
     for (const s of [-1, 1]) tube(g, red, 0.054, s * 0.286, 0, 0.139, 0.22, 1.12).rotation.z = pi / 2
     rotary(h, 0, 0.097, 0)
+    // The short receiver cord hangs free. The long office lead starts at the base.
+    const cord = group(root)
+    let tail = [-0.511, 1.56, 0.286]
+    for (let i = 1; i <= 28; i++) {
+      const u = i / 28
+      const next = [
+        -0.511 + u * 0.824 + 0.047 * Math.sin(i * 1.56),
+        1.56 - 0.186 * u - 0.819 * Math.sin(pi * u),
+        0.286 + u * 0.192 + 0.047 * Math.cos(i * 1.56),
+      ]
+      span(cord, red, tail, next, 0.03)
+      tail = next
+    }
+    bake(cord)
     animate = (t, k) => {
       g.position.set(-0.511, 1.814, 0.143)
       g.rotation.set(-0.47, 0, 0.134)
@@ -168,10 +183,10 @@ export function equip(job, model) {
       )
     }
     animate = (t, k) => {
-      g.position.set(0, 1.004 + 0.068 * k, 0.555)
+      g.position.set(0, 0.962 - 0.044 * k, 0.555)
       g.rotation.x = 0.114 + 0.15 * k
       for (const s of [-1, 1])
-        reach(s, 0.323 * s, 1.01 + 0.064 * k + Math.sin(t * 21) * s * 0.027, 0.672)
+        reach(s, 0.323 * s, g.position.y + Math.sin(t * 21) * s * 0.027, 0.672)
       head.rotation.y -= 0.437 * k
     }
   } else if (job === 'enter') {
@@ -251,6 +266,7 @@ export function equip(job, model) {
   bake(h)
   return {
     prop: g,
+    base: h,
     pose(t, k) {
       if (!animate) return
       animate(t, k)

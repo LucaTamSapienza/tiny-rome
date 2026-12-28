@@ -69,8 +69,8 @@ function extension(parent, actor) {
     recoil = 0,
     catchAt = 0.5
   return (t, dt) => {
-    start.set(0, -0.309, 0)
-    actor.gear.prop.localToWorld(start)
+    start.set(0.332, 0.081, 0)
+    actor.gear.base.localToWorld(start)
     const dx = wall.x - start.x,
       dz = wall.z - start.z,
       length = Math.hypot(dx, dz)

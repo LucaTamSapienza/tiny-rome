@@ -87,7 +87,10 @@ export function office() {
   // Glass meeting room, with a second opening to the aisle.
   for (let i = 0; i < 5; i++) {
     const x = 43 + i * 2
-    if (i === 0 || i >= 3) box(floor, ink, x, 2, -14, 0.096, 3.98, 0.1)
+    if (i === 0 || i === 4) box(floor, ink, x, 2, -14, 0.096, 3.98, 0.1)
+    // Clip the free end of the glass to the rails. Leave the caller in view.
+    if (i === 3)
+      for (const y of [0.26, 3.82]) box(floor, ink, x - 0.112, y, -14, 0.27, 0.26, 0.14)
     if (i === 0) box(floor, glass, 46, 1.98, -14, 6, 3.89, 0.09)
     if (i < 3)
       for (let k = 0; k < 8; k++)

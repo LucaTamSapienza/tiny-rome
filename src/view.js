@@ -103,7 +103,7 @@ export function view() {
         (shot
           ? Math.max(13.7, (range * 1.52) / Math.min(1, Math.max(0.68, aspect)))
           : meeting
-            ? 11.6 + 9 * ease(speed / 5)
+            ? 10.64 + 10 * ease(speed / 5)
             : indoors
               ? 21
               : 18) +
@@ -119,8 +119,11 @@ export function view() {
     spread = mix(spread || goal, goal, damping)
     width = mix(width, spread, damping)
     const k = 1 - Math.exp(-dt * 8)
-    leadX = mix(leadX, shot ? (shot.x - p.x) * 0.48 + p.vx * 0.22 : p.vx * 0.675, k)
-    leadZ = mix(leadZ, shot ? (shot.z - p.z) * 0.48 + p.vz * 0.22 : p.vz * 0.675, k)
+    const subject = shot || meeting || p
+    const share = shot ? 0.48 : 0.4 * ease(1 - speed / 4)
+    const lookAhead = shot ? 0.22 : 0.675
+    leadX = mix(leadX, (subject.x - p.x) * share + p.vx * lookAhead, k)
+    leadZ = mix(leadZ, (subject.z - p.z) * share + p.vz * lookAhead, k)
     // At rest by the paws, leave room for the face above the street.
     const watch =
       state.feline.z < -32

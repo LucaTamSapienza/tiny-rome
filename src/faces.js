@@ -1,4 +1,4 @@
-import { ball, box, group, span, pi } from './toys.js'
+import { ball, group, span, pi } from './toys.js'
 import { bake } from './set.js'
 import { person } from './people.js'
 
@@ -90,9 +90,13 @@ export function colleague(parent, look) {
     ball(details, c, 0, -0.312, 0.168, 0.201, dark ? 0.109 : 0.079, 0.14)
   }
   if (look.smile) {
-    ball(mouth, '#69242b', 0, -0.003, 0.01, 0.14, 0.064, 0.03, true)
-    box(mouth, '!#fff6dc', 0, 0.023, 0.038, 0.218, 0.037, 0.017, true)
-    ball(mouth, '#ff7462', 0, -0.042, 0.031, 0.073, 0.026, 0.013)
+    mouth.clear()
+    for (const s of [-1, 1]) {
+      span(mouth, '#581b29', [0, -0.018, 0.02], [s * 0.076, -0.005, 0.017], 0.032)
+      span(mouth, '#581b29', [s * 0.066, -0.008, 0.017], [s * 0.132, 0.054, 0], 0.023)
+      ball(details, '#ff8b6a', s * 0.224, -0.093, 0.301, 0.067, 0.03, 0.011)
+    }
+    ball(mouth, '#ff7160', 0, -0.035, 0.046, 0.055, 0.014, 0.008)
     bake(mouth)
   } else mouth.scale.x = 1.38
   if (look.glasses)

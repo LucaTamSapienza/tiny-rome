@@ -142,7 +142,7 @@ export function colleagues(parent, stage, active, onGreet = () => {}) {
         model.mouth.scale.y = 1 + 0.36 * Math.sin(19 * beat) * ease(2.4 - beat)
       }
       shadeSpot.position.set(pos.x, 0.13, pos.z)
-      marker.visible = !greeted.has(job)
+      marker.visible = !greeted.has(job) && (here || !state.conversation)
       marker.position.set(pos.x, (chair ? 3.12 : 3.32) + 0.085 * Math.sin(3 * t + i), pos.z)
       marker.rotation.y = t * 1.82
       marker.scale.setScalar(here ? 1.17 + Math.sin(7 * t) * 0.073 : 0.83)

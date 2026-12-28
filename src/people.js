@@ -79,7 +79,8 @@ export function person(parent, look = {}) {
     ball(head, skin, s * 0.358, -0.042, 0, 0.081, 0.11, 0.075)
     ball(eyes, ink, x, 0, 0.318, 0.041, 0.069, 0.032, true)
     ball(eyes, '!#fff5d5', x - 0.013, 0.025, 0.345, 0.013)
-    box(head, hair, x, 0.103, 0.313, 0.141, 0.032, 0.031, true).rotation.z = s * 0.12
+    box(head, hair, x, 0.103, 0.313, 0.141, 0.032, 0.031, true).rotation.z =
+      s * (look.smile ? -0.21 : 0.12)
     box(body, shirt, s * 0.105, 0.652, 0.201, 0.19, 0.16, 0.086, true).rotation.z = s * 0.65
     if (!look.cut) {
       ball(locks, hair, s * 0.349, 0.11, -0.035, 0.095, 0.245, 0.27)
