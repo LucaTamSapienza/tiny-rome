@@ -28,7 +28,6 @@ export function introductions() {
     state.conversation = guest?.model.root.position
     if (showing !== guest) {
       showing = guest
-      panel.hidden = !guest
       link.hidden = true
       link.removeAttribute('href')
       if (guest) {
@@ -43,6 +42,7 @@ export function introductions() {
         }
       }
     }
+    panel.hidden = !guest || state.time < state.cutUntil
     if (!guest) return
     setText('guestLine', guest.spoken > state.time ? guest.person.line : '')
     if (!link.hidden) setText('networkKey', navigator.getGamepads?.()[0] ? 'RS' : 'L')
@@ -66,6 +66,7 @@ export function colleagues(parent, stage, active, onGreet = () => {}) {
       job === 'call' ? 3.22 : 2.6,
       () => (greeted.has(job) ? 'Chat' : job === 'call' ? 'Knock' : 'Say hi'),
       () => {
+        state.cutUntil = 0
         guest.spoken = state.time + 4.4
         if (job === 'call') {
           for (const d of [0, 0.142]) note(128, 0.13, 0.31, 'triangle', 64, d)
@@ -89,7 +90,7 @@ export function colleagues(parent, stage, active, onGreet = () => {}) {
       const damping = 1 - Math.exp(-dt * 10)
       greet += ((here ? 1 : close * 0.49) - greet) * damping
       let speed = 0,
-        heading = job === 'film' ? -1.27 : 0.54 + 0.29 * Math.sin(t * 0.88 + i)
+        heading = job === 'film' ? -2.206 : 0.54 + 0.29 * Math.sin(t * 0.88 + i)
       if (job === 'call') {
         clock += dt * (1 - close)
         at.x = x + 1.67 * Math.sin(clock * 1.04)

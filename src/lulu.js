@@ -394,7 +394,12 @@ export function lulu() {
       ((x - cat.position.x + 2 * (track.x < 0 ? 1 : -1)) / 24) ** 2 -
       ((z - cat.position.z + 2) / 15.3) ** 2
     const base = 1 - a * a - b * b
-    return Math.max(0, 20 * base, back > 0 ? 9.27 + 11.48 * Math.sqrt(back) : 0, Math.min(9.27, base * 38))
+    return Math.max(
+      0,
+      20 * base,
+      back > 0 ? 9.27 + 11.48 * Math.sqrt(back) : 0,
+      Math.min(9.27, base * 38),
+    )
   })
   function horn() {
     if (state.time - hit > 6) wake = 0
@@ -447,7 +452,8 @@ export function lulu() {
     shadow.position.set(track.x, 0.068, track.z)
     body.scale.y = 1 + 0.025 * pulse
     const alert = Math.max(state.swat || 0, wake && age < 5 ? 2 * clamp(5 - age) : 0)
-    const looking = state.intro < 0.44 ? 1 : Math.max(ease((state.ending - 1.42) / 1.2), clamp(alert * 0.41))
+    const looking =
+      state.intro < 0.44 ? 1 : Math.max(ease((state.ending - 1.42) / 1.2), clamp(alert * 0.41))
     face.position.set(
       9.78 * curl,
       9.91 + 0.24 * alert + 0.14 * pulse + looking * 1.95 + rise * 3.6,
@@ -487,7 +493,7 @@ export function lulu() {
           target.y -= cat.position.y
           target.lerp(stepPoint, ease(rise * 1.8))
         }
-        if (passing && rise === 1 && state.office) leg.visible = false
+        if (passing && rise === 1 && (state.office || state.classroom)) leg.visible = false
       }
       if (hind) leg.scale.setScalar(ease(rise * 3))
       reach(target, hind ? 1 : rise, curl)

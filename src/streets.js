@@ -3,6 +3,7 @@ import { town, scene, glow, shade, sign, ticks, bake } from './set.js'
 import { solid } from './ride.js'
 import { lamp, garden, pot, leaves, pine, house, tables, awning } from './rome.js'
 import { prop } from './break.js'
+import { classroom } from './fax.js'
 import { tram } from './tram.js'
 
 const ivory = '#ffe1a1',
@@ -252,16 +253,16 @@ export function streets() {
   house(78, -43, 10, 9, 7.88, '#e56b40', 'CAFFÈ')
   house(91, -43, 10, 9, 6.2, '#e89351')
   house(105, -43, 12, 9, 8.61, '#ffa744')
-  house(53, -32, 11, 8, 7.88, '#f59643', 'ROMA')
+  classroom()
   house(-55, -49, 12, 9, 7.13, '#ec904a')
   house(-69, -50, 10, 8, 7.8, '#da5e47')
-  tower(65, -31)
+  tower(66, -43)
   tower(-76, -10)
   fruit(78, -32, red)
   fruit(88, -31, green)
   fruit(102, -32, '#dd7e2a')
   tables(108, -32)
-  garden(51, -26, 13, 2.4)
+  garden(49.5, -26, 10, 2.4)
   garden(98, -25, 11, 2.1)
   garden(-88, -5, 2.3, 8.1)
   garden(111, 51, 8, 2.2)

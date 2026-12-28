@@ -24,8 +24,8 @@ export function ground(x, z) {
   for (const f of terrain) y = Math.max(y, f(x, z))
   return y
 }
-export function place(name, x, z, part) {
-  places.push({ name, x, z, part })
+export function place(name, x, z, part, parking) {
+  places.push({ name, x, z, part, parking })
 }
 export function action(x, z, r, label, run, test = () => true) {
   const entry = { x, z, r, label, run, test }

@@ -70,7 +70,6 @@ export function office() {
       }
       p.seat = 0
       Object.assign(p, { x: 55, z: -6, vx: 0, vz: 0 })
-      say('I build AI agents here at Martes AI. Two parts landed inside.')
     },
     () => p.z >= -3.5,
   )
@@ -82,6 +81,8 @@ export function office() {
     () => warp(55, -1),
     () => p.z < -3.49,
   )
+  sign(floor, 'Fax & Figli ↑', 61, 0.128, -19.542, 4.182, 0.92, ink, cream, 0, true)
+  sign(floor, 'Training →', 59.26, 2.68, -20.71, 2.402, 0.57, ink, cream)
   // Glass meeting room, with a second opening to the aisle.
   for (let i = 0; i < 5; i++) {
     const x = 43 + i * 2
@@ -357,6 +358,8 @@ export function office() {
   bake(roof)
   ticks.push((t, dt) => {
     const here = p.x > 42 && p.x < 68 && p.z >= -22 && p.z < -3.08
+    if (here && !state.office)
+      say('Six teammates here. Three at Fax & Figli. Find them on the map or take the back door.', 5)
     state.office = here
     roof.visible = state.map || !here
     inside.visible = here
