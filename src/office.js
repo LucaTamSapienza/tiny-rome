@@ -2,6 +2,7 @@ import { T, box, ball, tube, group, span, random, pi, clamp } from './toys.js'
 import { scene, sign, place, action, terrain, say, bake, ticks, state, canvasMap } from './set.js'
 import { player as p, near, warp, solid, mount } from './ride.js'
 import { garden, pot, leaves, lamp } from './rome.js'
+import { hoops } from './hoops.js'
 import { workday } from './workday.js'
 import { earn } from './parts.js'
 import { note } from './sound.js'
@@ -11,7 +12,7 @@ const ink = '#242437',
   orange = '#f24f21',
   green = '#53c69b'
 export function office() {
-  terrain.push((x, z) => (x >= 43 && x <= 67 && z <= -3 && z >= -21 ? 0.111 : 0))
+  terrain.push((x, z) => (x >= 43 && x <= 67 && z <= -3 && z >= -21 ? 0.135 : 0))
   place('Martes AI', 55, -1, 4)
   place('Bot lab', 60, -12, 5)
   const floor = group(scene),
@@ -146,7 +147,8 @@ export function office() {
   const bonsai = pot(floor, 56, 1.28, -12, 0.55)
   span(bonsai, '#673528', [0, 0.83, 0], [0.4, 1.95, 0], 0.088)
   leaves(bonsai, 0.37, 2.02, 0.04, 9, 0.712)
-  for (const x of [44, 50, 59, 65]) pot(floor, x, 0, -20, 1.41)
+  for (const x of [44, 50]) pot(floor, x, 0, -20, 1.41)
+  for (const x of [44, 66]) pot(floor, x, 0, -4.13, 1.41)
   // Draw directly onto the texture in the room.
   const map = canvasMap(640, 320, (c, w, h) => {
     c.fillStyle = '#fffbeb'
@@ -253,45 +255,13 @@ export function office() {
     progress()
   }
   action(55, -19.36, 3.22, 'Draw', () => $('board').showModal())
-  // A parabolic shot, through the rim, then a short bounce.
-  box(floor, ink, 45, 0.23, -8, 1.41, 0.26, 1.41, true)
-  box(floor, '#a85c38', 45, 2, -8, 1, 4, 1, true)
-  box(floor, '#db8e50', 45, 0.42, -8, 1.12, 0.18, 1.12, true)
-  box(floor, cream, 45, 3.09, -7.41, 1.986, 1.364, 0.135, true)
-  box(floor, orange, 45, 3.09, -7.326, 1.01, 0.67, 0.041)
-  box(floor, cream, 45, 3.09, -7.284, 0.907, 0.56, 0.035)
-  const rim = group(floor, 45, 2.81, -6.78)
-  // A taped free throw line around the column.
-  for (let i = 0; i < 27; i++) {
-    const a = pi * (i / 26 - 0.5)
-    box(
-      floor,
-      '#dc6533',
-      45 + Math.sin(a) * 2.09,
-      0.12,
-      -6.8 + Math.cos(a) * 2.09,
-      0.202,
-      0.016,
-      0.084,
-    ).rotation.y = a
-  }
-  for (let j = 0; j < 13; j++) {
-    const a = (pi * 2 * j) / 13,
-      b = (pi * 2 * (j + 1)) / 13
-    const pt = (a, r, y) => [Math.cos(a) * r, y, Math.sin(a) * r]
-    span(rim, orange, pt(a, 0.48, 0), pt(b, 0.48, 0), 0.043)
-    span(rim, cream, pt(a, 0.48, 0), pt(b, 0.303, -0.577), 0.013)
-  }
-  const orangeBall = ball(inside, '#ef441f', 47, 0.424, -7, 0.329, 0.329, 0.329, true)
-  let shot = -10,
-    sx,
-    sz
-  action(47, -7, 3.44, 'Shoot', () => {
-    shot = state.time
-    sx = p.x
-    sz = p.z
-    note(133, 0.15)
+  const ballGame = hoops(floor, inside, team.guests.coach, () => {
+    if (!scored) {
+      scored = true
+      progress()
+    }
   })
+  state.ball = ballGame
   const key = box(inside, orange, 61.27, 1.479, -13.61, 1.23, 0.43, 0.936, true)
   sign(inside, 'ok', 61.27, 1.71, -13.61, 0.987, 0.788, '#ff401e', cream, 0, true)
   const bots = []
@@ -363,33 +333,23 @@ export function office() {
     state.office = here
     roof.visible = state.map || !here
     inside.visible = here
-    if (!inside.visible) return
-    if (here && !state.parts.has(4)) {
-      let next = 'Score a basket'
+    if (!inside.visible) {
+      ballGame.step(t, dt)
+      return
+    }
+    team.play(t, dt)
+    if (!state.parts.has(4)) {
+      let next = ballGame.hint
       if (!drawn) next = 'Draw on the whiteboard by the back door'
       if (team.greeted.size < team.total)
         next = 'Say hi to the team  ·  ' + team.greeted.size + '/' + team.total
       if (!drawn && near(p, 55, -19.36) < 4.1) next = 'Draw on the whiteboard'
-      if (!scored && near(p, 47, -7) < 3.44) next = 'Score a basket'
+      if (!scored && near(p, 46.29, -10.51) < 2.6) next = ballGame.hint
       state.hint = 'CPU  ·  ' + next
     }
-    if (here && !state.parts.has(5) && near(p, 61.27, -12.56) < 1.91)
+    if (!state.parts.has(5) && near(p, 61.27, -12.56) < 1.91)
       state.hint = 'GPU  ·  Send the robots to work'
-    team.play(t, dt)
-    const f = (t - shot) / 0.89
-    if (f < 1.37) {
-      orangeBall.position.set(
-        sx + (45 - sx) * f,
-        1.45 + 1.345 * f + 8 * f * (1 - f),
-        sz + (-6.78 - sz) * f,
-      )
-      if (f >= 1 && !scored) {
-        scored = true
-        say('Three points. Zero witnesses.')
-        note(622, 0.27)
-        progress()
-      }
-    } else orangeBall.position.set(47, 0.43, -7)
+    ballGame.step(t, dt)
     key.scale.y = t - last < 0.14 ? 0.22 : 0.43
     for (const [i, { q, block, start }] of bots.entries()) {
       if (start == null) continue

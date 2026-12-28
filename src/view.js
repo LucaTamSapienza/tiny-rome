@@ -94,11 +94,19 @@ export function view() {
     const wide = Math.max(cinema, map)
     state.room.visible = wide > 0
     const horizontal = Math.max(1, aspect / 1.76)
-    const meeting = state.conversation
+    const shot = state.ball.watching ? state.ball.target : null
+    const range = shot ? Math.hypot(p.x - shot.x, p.z - shot.z) : 0
+    const meeting = !shot && state.conversation
     const indoors = state.office || state.classroom
     const goal =
       Math.max(
-        (meeting ? 11.6 + 9 * ease(speed / 5) : indoors ? 21 : 18) +
+        (shot
+          ? Math.max(13.7, (range * 1.52) / Math.min(1, Math.max(0.68, aspect)))
+          : meeting
+            ? 11.6 + 9 * ease(speed / 5)
+            : indoors
+              ? 21
+              : 18) +
           12 * p.seat +
           Math.max(0, speed - 10) * 1.5,
         state.catView || 0,
@@ -111,15 +119,15 @@ export function view() {
     spread = mix(spread || goal, goal, damping)
     width = mix(width, spread, damping)
     const k = 1 - Math.exp(-dt * 8)
-    leadX = mix(leadX, p.vx * 0.675, k)
-    leadZ = mix(leadZ, p.vz * 0.675, k)
+    leadX = mix(leadX, shot ? (shot.x - p.x) * 0.48 + p.vx * 0.22 : p.vx * 0.675, k)
+    leadZ = mix(leadZ, shot ? (shot.z - p.z) * 0.48 + p.vz * 0.22 : p.vz * 0.675, k)
     // At rest by the paws, leave room for the face above the street.
     const watch =
       state.feline.z < -32
         ? ease((state.catView - 25) / 19) * ease(1 - p.y / 12) * (1 - state.feline.rise)
         : 0
     const targetLift = Math.max(
-      meeting ? 0.32 : 0,
+      shot ? 0.724 + range * 0.099 : meeting ? 0.32 : 0,
       state.campus ? 3.76 : state.shop ? 1.73 : 0,
       watch * (aspect < 0.8 ? 4.7 : 11.2),
     )

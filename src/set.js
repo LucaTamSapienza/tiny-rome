@@ -33,6 +33,8 @@ export function action(x, z, r, label, run, test = () => true) {
   return entry
 }
 export function closest() {
+  if (state.ball?.held) return state.ball.action
+  if (state.ball?.watching) return
   let d = Infinity,
     winner
   for (const a of actions) {

@@ -64,6 +64,11 @@ function action(code, e) {
   if (navigator.userActivation?.hasBeenActive !== false) audio()
   if (state.intro < 1) return
   for (const hook of hooks) if (hook(code, e)) return
+  if (code === 'PressAim') {
+    if (!state.ball.held) return false
+    state.ball.action.run()
+    return true
+  }
   const target = closest()
   if (code === 'KeyE') target ? target.run() : mount()
   if (code === 'KeyF') mount()
@@ -136,7 +141,7 @@ function frame(now) {
   const target = closest()
   state.interaction = target
   showGuest(target)
-  $('use').hidden = !target && !p.ride && near(p, bike.x, bike.z) > 3.3
+  $('use').hidden = !target && (state.ball.watching || (!p.ride && near(p, bike.x, bike.z) > 3.3))
   setText(
     'verb',
     target
@@ -163,7 +168,7 @@ function frame(now) {
   const catDist = cat.update(state.time, state.map ? 0 : dt)
   state.catView = clamp(1 - (catDist - 23) / 22) * 49
   const pose = presentation(lag * 120)
-  state.follow = animate(state.time, state.map ? 0 : dt, pose, state.conversation)
+  state.follow = animate(state.time, state.map ? 0 : dt, pose, state.conversation, state.ball)
   sound(state.time, catDist)
   shoes.position.set(p.x, 0.056 + ground(p.x, p.z), p.z)
   tires.position.set(bike.x, 0.049 + ground(bike.x, bike.z), bike.z)

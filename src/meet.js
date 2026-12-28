@@ -1,4 +1,4 @@
-import { T, pi, group, shape, clamp, ease, turn } from './toys.js'
+import { T, pi, mat, group, shape, clamp, ease, turn } from './toys.js'
 import { state, action, shade, hooks, closest, setText } from './set.js'
 import { player as p, near } from './ride.js'
 import { note } from './sound.js'
@@ -8,7 +8,9 @@ import { colleague } from './faces.js'
 import { equip } from './props.js'
 
 const gem = new T.OctahedronGeometry(0.188)
-const gold = '!#ffca4b'
+const gold = '!#ffca4b',
+  idleGem = mat(gold),
+  activeGem = mat('!#5cffc5')
 
 // One card follows the active interaction, even when two seats are in range.
 export function introductions() {
@@ -78,6 +80,7 @@ export function colleagues(parent, stage, active, onGreet = () => {}) {
       active,
     )
     at.guest = guest
+    guest.action = at
     let shift = 0,
       phase = i,
       greet = 0,
@@ -142,7 +145,8 @@ export function colleagues(parent, stage, active, onGreet = () => {}) {
       marker.visible = !greeted.has(job)
       marker.position.set(pos.x, (chair ? 3.12 : 3.32) + 0.085 * Math.sin(3 * t + i), pos.z)
       marker.rotation.y = t * 1.82
-      marker.scale.setScalar(here ? 1.13 : 0.83)
+      marker.scale.setScalar(here ? 1.17 + Math.sin(7 * t) * 0.073 : 0.83)
+      marker.children[0].material = here ? activeGem : idleGem
     }
   }
   const actors = Object.values(guests)

@@ -10,8 +10,8 @@ const teal = '#176460',
   ink = '#262637'
 
 function cabinet(floor, parent) {
-  const g = group(floor, 62.2, 0, -19.35)
-  solid(62.2, -19.35, 3.8, 1.9)
+  const g = group(floor, 64.79, 0, -19.35)
+  solid(64.79, -19.35, 3.8, 1.9)
   box(g, teal, 0, 0.8, 0, 3.8, 1.42, 1.9, true)
   for (const s of [-1, 1]) {
     for (let j = 0; j < 3; j++) {
@@ -30,12 +30,12 @@ function cabinet(floor, parent) {
       Math.sin(i * 1.1) * 0.229
   brain(g, 0, 1.714, 0, 2.426)
   sign(g, 'Company Brain', 0, 0.832, 1.119, 2.77, 0.518, ink)
-  const lights = group(parent, 62.2, 0, -19.35)
+  const lights = group(parent, 64.79, 0, -19.35)
   const aura = glow(lights, 0, 2.35, 0.782, 3, '#ff2471')
   for (let j = 0; j < 6; j++) ball(lights, '!#fff69c', -1.6 + j * 0.64, 1.491, 0.945, 0.071)
   bake(lights)
   return (t) => {
-    const pulse = ease((6 - near(p, 62.2, -19.35)) / 3.2)
+    const pulse = ease((6 - near(p, 64.79, -19.35)) / 3.2)
     lights.visible = pulse > 0
     aura.scale.setScalar((4.6 + Math.sin(7 * t) * 0.503) * pulse)
   }

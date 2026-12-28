@@ -25,8 +25,22 @@ export function controls(action) {
     keys.add(e.code)
     if (!e.repeat) action(e.code)
   })
-  addEventListener('keyup', (e) => keys.delete(e.code))
-  $('use').onclick = () => action('KeyE')
+  addEventListener('keyup', (e) => {
+    if (keys.delete(e.code) && e.code === 'KeyE') action('ReleaseE')
+  })
+  const use = $('use')
+  let aiming = false
+  use.onpointerdown = (e) => {
+    aiming = !!action('PressAim')
+    if (aiming) use.setPointerCapture(e.pointerId)
+  }
+  use.onpointerup = () => {
+    if (aiming) action('ReleaseE')
+  }
+  use.onclick = (e) => {
+    if (!aiming || e.detail === 0) action('KeyE')
+    aiming = false
+  }
   $('hornKey').onclick = () => action('KeyH')
   for (const [id, code] of [
     ['jump', 'Space'],
@@ -101,6 +115,7 @@ export function controls(action) {
       names.forEach((name, i) => {
         const held = !!pad.buttons[i]?.pressed
         if (held && !last[i] && name) action(name)
+        if (i === 2 && !held && last[i]) action('ReleaseE')
         last[i] = held
       })
     }

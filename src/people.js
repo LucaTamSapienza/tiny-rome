@@ -377,7 +377,7 @@ export function heroes(scene) {
   const bearing = heading(scene)
   let prev = false,
     attention = 0
-  return (t, dt, p = player, guest) => {
+  return (t, dt, p = player, guest, game) => {
     const u = ease(p.seat),
       a = luca.root
     const wheelie = p.pitch
@@ -422,6 +422,7 @@ export function heroes(scene) {
       (clamp(gaze, -1.34, 1.34) * ease(1 - p.speed / 2) - attention) * (1 - Math.exp(-dt * 11))
     luca.body.rotation.y += attention * 0.25
     luca.head.rotation.y += attention * 0.61
+    game?.present(luca, t, dt)
     bearing.visible = a.visible
     luca.head.getWorldPosition(bearing.position)
     bearing.rotation.y = a.rotation.y

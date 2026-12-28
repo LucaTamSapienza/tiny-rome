@@ -28,9 +28,15 @@ For a phone preview, connect both devices to the same trusted Wi-Fi network. Run
 | Hold a wheelie on either scooter | Q | Hold Wheelie | Right bumper |
 | Horn | H | Tap the scooter | B |
 | Visit a place | M, then arrows and Enter | Map, then a place | Y, then D-pad and X |
+| Open a visible LinkedIn profile | L | LinkedIn ↗ | Press the right stick |
+| Pass the ball back | Q | Pass back | B |
 | Return home | R | Reset if stuck | Left trigger |
 
 On the map drag to pan, scroll or pinch to zoom, and use the corners button to see the whole desk again. The keyboard equivalents for zoom and overview are +, − and 0. Select a pin or open **Places** to travel. Press M again to return to the same spot.
+
+At Martes, greet the six people with diamonds, draw something and make a basket. A green diamond means you are close enough to say hello. The visiting trainers and camera operator at Fax & Figli are optional. A profile opens in a new tab only when you choose it.
+
+Greet the coach, choose **Take ball** and walk to a spot in front of the hoop. Hold E, X on a controller or **Aim** on screen. Release in the green zone. You can also tap once to aim and again to shoot. The window narrows as you step back. The ball comes back to you on a miss.
 
 On the office whiteboard, draw with a mouse, touch or the left stick. Choose **Hang it up** or press X on a controller. The best lap stays in this browser. Reload to start a new game.
 
@@ -40,7 +46,7 @@ On the office whiteboard, draw with a mouse, touch or the left stick. Choose **H
 
 The public address is `homepage` in `package.json`. The build writes it into the canonical link and the social preview, so a new domain is a one-line change.
 
-`npm test` builds and runs the camera, foot contact, handlebar alignment and movement checks. The world uses seed 160 and a 120 Hz physics step. The tests project the ground ahead at five speeds, five viewport shapes, seven camera offsets and every integer bearing. They use a local ground plane. Check scenery occlusion, the intro, all eight tasks, the ending and touch input in a real browser as well.
+`npm test` builds and runs the camera, foot contact, handlebar alignment, movement, character and shot checks. The world uses seed 160 and a 120 Hz physics step. The tests project the ground ahead at five speeds, five viewport shapes, seven camera offsets and every integer bearing. They use a local ground plane. Check scenery occlusion, the intro, all eight tasks, the ending and touch input in a real browser as well.
 
 ## Thanks
 
