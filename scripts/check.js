@@ -276,3 +276,16 @@ test('the heel and toe clear the road without a mid-swing jump', () => {
     }
   }
 })
+
+test('each guest has a distinct silhouette and a removable profile', async () => {
+  const { cast, profile } = await import('../dist/src/team.js')
+  const rows = Object.values(cast)
+  assert.equal(new Set(rows.map((v) => v.cut)).size, rows.length)
+  for (const guest of rows) {
+    assert.ok(guest.name && guest.role && guest.line)
+    if (guest.linkedin) assert.match(guest.linkedin, /^[a-z0-9-]+$/i)
+    assert.ok(guest.height >= 0.9 && guest.height <= 1.08)
+  }
+  const standIn = profile('unassigned')
+  assert.ok(!standIn.name && !standIn.linkedin && !standIn.cut)
+})

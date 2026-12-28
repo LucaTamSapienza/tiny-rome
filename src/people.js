@@ -28,49 +28,51 @@ export function person(parent, look = {}) {
   ball(head, skin, 0, -0.13, 0.06, 0.36, 0.25, 0.29, true)
   ball(head, skin, 0, -0.08, 0.354, 0.047, 0.045, 0.04)
   const mouth = group(head, 0, -0.19, 0.339)
-  for (const s of [-1, 1]) box(mouth, ink, s * 0.035, 0, 0, 0.08, 0.019, 0.018, true).rotation.z = s * 0.32
+  for (const s of [-1, 1])
+    box(mouth, ink, s * 0.035, 0, 0, 0.08, 0.019, 0.018, true).rotation.z = s * 0.32
   const locks = group(head),
     helmet = group(head),
     eyes = group(head)
-  ball(locks, hair, 0, 0.278, -0.055, 0.474, 0.292, 0.437)
-  box(locks, hair, 0, 0.06, -0.255, 0.764, 0.59, 0.26, true)
-  for (let i = 0; i < 6; i++) {
-    const m = ball(
-      locks,
-      i === 2
-        ? '#ffffff' === hair
-          ? hair
-          : new T.MeshLambertMaterial({ color: new T.Color(hair).multiplyScalar(1.38) })
-        : hair,
-      -0.33 + i * 0.126,
-      0.263 + 0.085 * Math.sin(2 + i * 0.97),
-      0.265,
-      0.17,
-      0.148,
-      0.154,
-    )
-    m.rotation.z = -0.49
+  if (!look.cut) {
+    ball(locks, hair, 0, 0.278, -0.055, 0.474, 0.292, 0.437)
+    box(locks, hair, 0, 0.06, -0.255, 0.764, 0.59, 0.26, true)
+    for (let i = 0; i < 6; i++) {
+      const m = ball(
+        locks,
+        i === 2
+          ? '#ffffff' === hair
+            ? hair
+            : new T.MeshLambertMaterial({ color: new T.Color(hair).multiplyScalar(1.38) })
+          : hair,
+        -0.33 + i * 0.126,
+        0.263 + 0.085 * Math.sin(2 + i * 0.97),
+        0.265,
+        0.17,
+        0.148,
+        0.154,
+      )
+      m.rotation.z = -0.49
+    }
+    if (style === 1 || style === 5) ball(locks, hair, 0, 0.44, -0.34, 0.31)
+    if (style === 2 || style === 6) box(locks, hair, 0, -0.11, -0.26, 0.86, 1.08, 0.52, true)
+    if (style === 3 || style === 7) box(head, hair, 0, -0.248, 0.07, 0.718, 0.27, 0.54, true)
+    if (style === 4 || style === 6)
+      for (let i = 0; i < 10; i++)
+        ball(locks, hair, 0.36 * Math.sin(i * 2), 0.36, 0.3 * Math.cos(i * 2), 0.22)
+    ball(helmet, '#1b1b2b', 0, 0.154, -0.053, 0.52, 0.464, 0.504, true)
+    box(helmet, '#232235', 0, 0.092, 0.402, 0.96, 0.095, 0.19, true)
+    for (let i = -6; i < 7; i++)
+      box(
+        helmet,
+        '#e0ff35',
+        -0.163,
+        0.154 + 0.45 * Math.cos(i * 0.216),
+        -0.053 + 0.483 * Math.sin(i * 0.216),
+        0.079,
+        0.024,
+        0.111,
+      ).rotation.x = i * 0.216
   }
-  if (style === 1 || style === 5) ball(locks, hair, 0, 0.44, -0.34, 0.31)
-  if (style === 2 || style === 6) box(locks, hair, 0, -0.11, -0.26, 0.86, 1.08, 0.52, true)
-  if (style === 3 || style === 7) box(head, hair, 0, -0.248, 0.07, 0.718, 0.27, 0.54, true)
-  if (style === 4 || style === 6)
-    for (let i = 0; i < 10; i++)
-      ball(locks, hair, 0.36 * Math.sin(i * 2), 0.36, 0.3 * Math.cos(i * 2), 0.22)
-  ball(helmet, '#1b1b2b', 0, 0.154, -0.053, 0.52, 0.464, 0.504, true)
-  box(helmet, '#232235', 0, 0.092, 0.402, 0.96, 0.095, 0.19, true)
-  for (let i = -6; i < 7; i++)
-    box(
-      helmet,
-      '#e0ff35',
-      -0.163,
-      0.154 + 0.45 * Math.cos(i * 0.216),
-      -0.053 + 0.483 * Math.sin(i * 0.216),
-      0.079,
-      0.024,
-      0.111,
-    ).rotation.x = i * 0.216
-
   const limbs = []
   for (const s of [-1, 1]) {
     const x = s * 0.155
@@ -79,9 +81,11 @@ export function person(parent, look = {}) {
     ball(eyes, '!#fff5d5', x - 0.013, 0.025, 0.345, 0.013)
     box(head, hair, x, 0.103, 0.313, 0.141, 0.032, 0.031, true).rotation.z = s * 0.12
     box(body, shirt, s * 0.105, 0.652, 0.201, 0.19, 0.16, 0.086, true).rotation.z = s * 0.65
-    ball(locks, hair, s * 0.349, 0.11, -0.035, 0.095, 0.245, 0.27)
-    ball(helmet, ink, s * 0.395, 0, -0.048, 0.09, 0.228, 0.243)
-    ball(helmet, '#d7e83c', s * 0.477, 0, 0.012, 0.02, 0.092, 0.09)
+    if (!look.cut) {
+      ball(locks, hair, s * 0.349, 0.11, -0.035, 0.095, 0.245, 0.27)
+      ball(helmet, ink, s * 0.395, 0, -0.048, 0.09, 0.228, 0.243)
+      ball(helmet, '#d7e83c', s * 0.477, 0, 0.012, 0.02, 0.092, 0.09)
+    }
     if (look.glasses) {
       const ring = new T.TorusGeometry(0.117, 0.017, 5, 12)
       const frame = new T.Mesh(ring, new T.MeshLambertMaterial({ color: ink }))
@@ -101,6 +105,7 @@ export function person(parent, look = {}) {
       shin: link(pants, 0.292),
       arm: link(shirt, 0.202),
       sleeve: link(shirt, 0.19),
+      shoulder: V(),
       hand: ball(root, skin, 0, 0, 0, 0.111, 0.139, 0.118, true),
       plant: V(),
       phase: 0,
@@ -135,7 +140,8 @@ export function person(parent, look = {}) {
       body.position.y = 0.846
       body.rotation.x = 0.139 * work
     }
-    head.rotation.x = -0.14 - 0.09 * u + 0.06 * Math.sin(t * 2) - 0.172 * stride + 0.18 * lift - 0.39 * bob
+    head.rotation.x =
+      -0.14 - 0.09 * u + 0.06 * Math.sin(t * 2) - 0.172 * stride + 0.18 * lift - 0.39 * bob
     head.rotation.y =
       (1 - stride) * (1 - u) * 0.25 * Math.sin(t * 1.6) - body.rotation.y * 0.71 + lean * 0.23
     head.rotation.z = -body.rotation.z * 0.58 + 0.124 * lean * u
@@ -169,7 +175,8 @@ export function person(parent, look = {}) {
       fit(l.thigh, hip, knee)
       fit(l.shin, knee, ankle)
       l.foot.position.copy(ankle)
-      const shoulder = V(s * 0.357, 0.552, 0)
+      const shoulder = l.shoulder
+        .set(s * 0.357, 0.552, 0)
         .applyQuaternion(body.quaternion)
         .add(body.position)
       const pump = stride * (1 - jump * 0.72)
@@ -193,7 +200,18 @@ export function person(parent, look = {}) {
     }
   }
   pose(1)
-  return { root, head, limbs, pose, body }
+  // Override the swing after posing, in the same local space as the prop.
+  function reach(side, x, y, z, weight = 1) {
+    const l = limbs[side < 0 ? 0 : 1]
+    const palm = l.hand.position.lerp(V(x, y, z), weight)
+    const elbow = l.shoulder.clone().lerp(palm, 0.49)
+    elbow.x += side * 0.117
+    elbow.y -= 0.17 + 0.18 * clamp(y - 1.32)
+    elbow.z -= 0.08
+    fit(l.arm, l.shoulder, elbow)
+    fit(l.sleeve, elbow, palm)
+  }
+  return { root, head, limbs, pose, body, locks, mouth, eyes, reach }
 }
 
 export function scooter(parent, color = '#bec5cf', full = true) {
@@ -216,7 +234,8 @@ export function scooter(parent, color = '#bec5cf', full = true) {
     tire.rotation.y = pi / 2
     tire.castShadow = true
     tube(wheel, steel, 0, 0, 0, 0.137, 0.156, 1, 16).rotation.z = pi / 2
-    for (let i = 0; i < 5; i++) box(wheel, rubber, 0, 0, 0, 0.097, 0.545, 0.044).rotation.x = (i * pi) / 5
+    for (let i = 0; i < 5; i++)
+      box(wheel, rubber, 0, 0, 0, 0.097, 0.545, 0.044).rotation.x = (i * pi) / 5
     span(g, steel, [s * 0.121, 0.39, 0.914], [s * 0.121, 0.98, 0.726], 0.051)
     box(g, rubber, s * 0.461, 1.56, 0.64, 0.257, 0.081, 0.089, true).name = 'grip' + s
     span(g, rubber, [0, 1.56, 0.789], [s * 0.457, 1.56, 0.64], 0.043)
@@ -372,7 +391,8 @@ export function heroes(scene) {
     fifty.root.rotation.copy(sym.root.rotation)
     fifty.hull.rotation.copy(sym.hull.rotation)
     if (p.ride) {
-      for (const model of [sym, fifty]) for (const w of model.wheels) w.rotation.x += (dt * p.speed) / 0.397
+      for (const model of [sym, fifty])
+        for (const w of model.wheels) w.rotation.x += (dt * p.speed) / 0.397
     }
     if (p.ride && !prev) {
       player.start = { x: a.position.x, y: a.position.y, z: a.position.z, a: a.rotation.y }
