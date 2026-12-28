@@ -83,6 +83,7 @@ export function view() {
     leadX = 0,
     leadZ = 0,
     elevationY = 0,
+    portraitTilt = 0,
     spread = 0
   return function draw(dt, p) {
     const speed = p.speed,
@@ -93,12 +94,15 @@ export function view() {
     const wide = Math.max(cinema, map)
     state.room.visible = wide > 0
     const horizontal = Math.max(1, aspect / 1.76)
+    const meeting = state.conversation
+    const indoors = state.office || state.classroom
     const goal =
       Math.max(
-        18 + 12 * p.seat + Math.max(0, speed - 10) * 1.5,
+        (meeting ? 11.6 + 9 * ease(speed / 5) : indoors ? 21 : 18) +
+          12 * p.seat +
+          Math.max(0, speed - 10) * 1.5,
         state.catView || 0,
         p.launch ? 74 : 0,
-        state.office ? 24 : 0,
         state.arena ? 27 : 0,
         state.campus ? 36 : 0,
         state.shop ? 23 : 0,
@@ -115,6 +119,7 @@ export function view() {
         ? ease((state.catView - 25) / 19) * ease(1 - p.y / 12) * (1 - state.feline.rise)
         : 0
     const targetLift = Math.max(
+      meeting ? 0.32 : 0,
       state.campus ? 3.76 : state.shop ? 1.73 : 0,
       watch * (aspect < 0.8 ? 4.7 : 11.2),
     )
@@ -151,8 +156,9 @@ export function view() {
     const room = Math.max(portrait ? 407 : 526, 294 * aspect)
     const stage = mix(mix(room, desk, arrival), Math.max(portrait ? 105 : 164, 103 * aspect), close)
     const w = street * Math.pow((map ? atlas.span : stage) / street, wide)
+    portraitTilt = mix(portraitTilt, meeting ? 0.14 * ease(1 - speed / 4) : 0, damping)
     const elevation = mix(
-      0.746,
+      0.746 - portraitTilt,
       map ? pi / 2 - 0.0001 : 0.637 - 0.216 * (1 - arrival) - 0.165 * close,
       wide,
     )

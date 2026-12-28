@@ -7,6 +7,7 @@ import { keyboard } from './keys.js'
 import { arena } from './arena.js'
 import { workshop } from './workshop.js'
 import { campus } from './campus.js'
+import { introductions } from './meet.js'
 import { office } from './office.js'
 import { navigation } from './map.js'
 import { T, clamp } from './toys.js'
@@ -80,6 +81,7 @@ function action(code, e) {
 
   if (code === 'KeyR') warp(...home)
 }
+const showGuest = introductions()
 const drawMap = navigation()
 // A touch gesture can unlock sound on release, after the joystick has already moved.
 addEventListener('pointerup', (e) => {
@@ -132,6 +134,8 @@ function frame(now) {
     for (const tick of ticks) tick(state.time, dt)
   }
   const target = closest()
+  state.interaction = target
+  showGuest(target)
   $('use').hidden = !target && !p.ride && near(p, bike.x, bike.z) > 3.3
   setText(
     'verb',
@@ -159,7 +163,7 @@ function frame(now) {
   const catDist = cat.update(state.time, state.map ? 0 : dt)
   state.catView = clamp(1 - (catDist - 23) / 22) * 49
   const pose = presentation(lag * 120)
-  state.follow = animate(state.time, state.map ? 0 : dt, pose)
+  state.follow = animate(state.time, state.map ? 0 : dt, pose, state.conversation)
   sound(state.time, catDist)
   shoes.position.set(p.x, 0.056 + ground(p.x, p.z), p.z)
   tires.position.set(bike.x, 0.049 + ground(bike.x, bike.z), bike.z)

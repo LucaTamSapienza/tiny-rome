@@ -92,7 +92,7 @@ export function controls(action) {
         null,
         'Enter',
         null,
-        null,
+        'KeyL',
         'ArrowUp',
         'ArrowDown',
         'ArrowLeft',

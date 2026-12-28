@@ -28,6 +28,7 @@
     <link rel="icon" href="./src/tabby.svg" />
     <link rel="stylesheet" href="./src/style.css" />
     <link rel="stylesheet" href="./src/atlas.css" />
+    <link rel="stylesheet" href="./src/meet.css" />
     <link rel="stylesheet" href="./src/paper.css" />
     <script type="importmap">
       { "imports": { "three": "./vendor/three.module.js" } }
@@ -54,6 +55,16 @@
       ></a>
     </header>
     <div id="hint"></div>
+    <aside id="badge" hidden aria-live="polite">
+      <div>
+        <strong id="guestName"></strong>
+        <span id="guestRole"></span>
+      </div>
+      <a id="network" target="_blank" rel="noopener noreferrer" hidden>
+        <kbd id="networkKey">L</kbd> LinkedIn ↗
+      </a>
+      <p id="guestLine"></p>
+    </aside>
     <dialog id="board">
       <canvas width="640" height="320" id="sketch"></canvas>
       <form method="dialog">

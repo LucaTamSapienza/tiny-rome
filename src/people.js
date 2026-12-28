@@ -375,8 +375,9 @@ export function heroes(scene) {
     fifty = scooter(scene, '#252231', false)
   for (const model of [luca, sym, fifty]) silhouette(model.root)
   const bearing = heading(scene)
-  let prev = false
-  return (t, dt, p = player) => {
+  let prev = false,
+    attention = 0
+  return (t, dt, p = player, guest) => {
     const u = ease(p.seat),
       a = luca.root
     const wheelie = p.pitch
@@ -415,6 +416,12 @@ export function heroes(scene) {
       p.lean,
       wheelie,
     )
+    // Follow the speaker with the eyes and shoulders, without steering the feet.
+    const gaze = guest && !p.ride ? turn(a.rotation.y, Math.atan2(guest.x - p.x, guest.z - p.z)) : 0
+    attention +=
+      (clamp(gaze, -1.34, 1.34) * ease(1 - p.speed / 2) - attention) * (1 - Math.exp(-dt * 11))
+    luca.body.rotation.y += attention * 0.25
+    luca.head.rotation.y += attention * 0.61
     bearing.visible = a.visible
     luca.head.getWorldPosition(bearing.position)
     bearing.rotation.y = a.rotation.y

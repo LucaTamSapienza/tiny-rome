@@ -28,7 +28,9 @@ export function place(name, x, z, part) {
   places.push({ name, x, z, part })
 }
 export function action(x, z, r, label, run, test = () => true) {
-  actions.push({ x, z, r, label, run, test })
+  const entry = { x, z, r, label, run, test }
+  actions.push(entry)
+  return entry
 }
 export function closest() {
   let d = Infinity,

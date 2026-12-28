@@ -1,28 +1,19 @@
-import { T, box, ball, tube, group, span, random, pi, clamp, turn } from './toys.js'
-import { scene, sign, place, action, shade, say, bake, ticks, state, canvasMap } from './set.js'
+import { T, box, ball, tube, group, span, random, pi, clamp } from './toys.js'
+import { scene, sign, place, action, terrain, say, bake, ticks, state, canvasMap } from './set.js'
 import { player as p, near, warp, solid, mount } from './ride.js'
 import { garden, pot, leaves, lamp } from './rome.js'
-import { person } from './people.js'
+import { workday } from './workday.js'
 import { earn } from './parts.js'
 import { note } from './sound.js'
 import { $ } from './input.js'
-const profiles = [
-  [46, -15, 1, '#754035', '#ffbd88', false, 'We build agents for companies. Ours still can’t make coffee.'],
-  [51, -14, 2, '#272644', '#c37950', true, 'Luca joined before Martes was even a company.'],
-  [54, -10, 3, '#462c33', '#f69b69', false, 'I called dibs on the swivel chair. No one has seen me since.'],
-  [57, -14, 4, '#40233a', '#af694e', true, 'We measure what agents cost. That includes all the “ok”s.'],
-  [63, -8, 5, '#c64320', '#fdbc84', false, 'The bonsai has the best cable management.'],
-  [64, -17, 6, '#d58a45', '#ffad75', false, 'The meeting room is soundproof. The hoop isn’t.'],
-  [50, -6, 7, '#ad6138', '#ef915c', true, 'Please don’t teach the scooter to take the stairs.'],
-  [60, -6, 0, '#1f1928', '#985339', false, 'One more shot. Then I’ll get back to work.'],
-]
 const ink = '#242437',
   cream = '#fff0d9',
   orange = '#f24f21',
   green = '#53c69b'
 export function office() {
+  terrain.push((x, z) => (x >= 43 && x <= 67 && z <= -3 && z >= -21 ? 0.111 : 0))
   place('Martes AI', 55, -1, 4)
-  place('My desk', 60, -12, 5)
+  place('Bot lab', 60, -12, 5)
   const floor = group(scene),
     roof = group(scene),
     inside = group(scene)
@@ -35,7 +26,7 @@ export function office() {
   const glass = new T.MeshBasicMaterial({
     color: '#7bdfed',
     transparent: true,
-    opacity: 0.187,
+    opacity: 0.143,
     depthWrite: false,
   })
   for (const z of [-21, -3]) {
@@ -94,8 +85,8 @@ export function office() {
   // Glass meeting room, with a second opening to the aisle.
   for (let i = 0; i < 5; i++) {
     const x = 43 + i * 2
-    box(floor, ink, x, 2, -14, 0.096, 3.98, 0.1)
-    if (i < 3) box(floor, glass, x + 1, 1.98, -14, 1.95, 3.89, 0.09)
+    if (i === 0 || i >= 3) box(floor, ink, x, 2, -14, 0.096, 3.98, 0.1)
+    if (i === 0) box(floor, glass, 46, 1.98, -14, 6, 3.89, 0.09)
     if (i < 3)
       for (let k = 0; k < 8; k++)
         box(
@@ -114,6 +105,8 @@ export function office() {
     box(floor, glass, 51, 2, -20 + i * 2, 0.09, 4, 2)
     box(floor, ink, 51, 2, -21 + i * 2, 0.11, 4, 0.114)
   }
+  solid(46, -14, 6, 0.084)
+  solid(51, -18, 0.084, 6)
   const tables = [
     [55, -12, 7, 2.28],
     [47, -17, 5, 1.66],
@@ -126,7 +119,7 @@ export function office() {
       for (const j of [-1, 1])
         box(floor, ink, x + i * (w * 0.5 - 0.24), 0.664, z + j * (d * 0.5 - 0.26), 0.11, 1.2, 0.11)
   }
-  let swivel
+  const chairs = []
   for (const [i, x] of [52.53, 54.89, 57.22, 62.66].entries()) {
     const z = x > 60 ? -14 : -12
     box(floor, ink, x, 1.9, z, 1.62, 0.965, 0.126, true)
@@ -142,8 +135,8 @@ export function office() {
     box(floor, '#667180', x, 1.32, z + 0.646, 1.13, 0.089, 0.37, true)
     for (let j = 0; j < 3; j++)
       span(floor, ink, [x - 0.244, 1.28, z], [x + 0.48, 1.29, z - 0.153 - j * 0.085], 0.021)
-    const chair = group(i === 1 ? inside : floor, x, 0, z + 1.93)
-    if (i === 1) swivel = chair
+    const chair = group(i < 3 ? inside : floor, x, 0, z + 1.93)
+    if (i < 3) chairs.push(chair)
     box(chair, ink, 0, 0.722, 0, 0.916, 0.21, 0.747, true)
     box(chair, ink, 0, 1.22, 0.407, 0.948, 1.134, 0.197, true)
     tube(chair, ink, 0, 0.39, 0, 0.074, 0.622)
@@ -195,10 +188,9 @@ export function office() {
   let drawn = false,
     scored = false,
     inked = false
-  const met = new Set(),
-    guests = []
+  const team = workday(floor, inside, chairs, progress)
   function progress() {
-    if (drawn && scored && met.size === profiles.length) earn(4)
+    if (drawn && scored && team.greeted.size === team.total) earn(4)
   }
   pad.onpointerdown = (e) => {
     pad.setPointerCapture(e.pointerId)
@@ -299,63 +291,6 @@ export function office() {
     sz = p.z
     note(133, 0.15)
   })
-  for (const [i, [x, z, style, hair, skin, glasses, line]] of profiles.entries()) {
-    const human = person(inside, {
-      hair,
-      skin,
-      style,
-      glasses,
-      shirt: '#fff3df',
-      pants: i % 3 === 0 ? '#344864' : '#49364b',
-    })
-    if (i === 1 || i === 5) {
-      const color = i === 1 ? '#70e1c4' : '#e94328'
-      for (const s of [-1, 1]) {
-        ball(human.head, color, s * 0.426, 0, -0.014, 0.114, 0.179, 0.153)
-        span(human.head, color, [s * 0.462, 0, -0.014], [s * 0.37, 0.46, -0.063], 0.046)
-      }
-      box(human.head, color, 0, 0.526, -0.055, 0.791, 0.108, 0.138, true)
-    }
-    if (i === 3) for (const s of [-1, 1]) ball(human.head, '#3b2135', s * 0.42, 0.49, -0.17, 0.29)
-    if (i === 7) {
-      ball(human.head, '#245a74', 0, 0.36, -0.027, 0.56, 0.311, 0.531, true)
-      box(human.head, '#318394', 0, 0.25, 0.36, 0.849, 0.092, 0.56, true)
-    }
-    if (i === 0 || i === 6) {
-      const mug = group(human.root)
-      human.mug = mug
-      tube(mug, i === 6 ? '#ec5134' : '#63d6bf', 0, 0.062, 0, 0.132, 0.267, 1.16)
-      tube(mug, '#633225', 0, 0.201, 0, 0.131, 0.012)
-      for (const y of [0, 0.123]) box(mug, cream, -0.174, y, 0, 0.154, 0.046, 0.045)
-      box(mug, cream, -0.238, 0.061, 0, 0.046, 0.151, 0.043)
-    }
-    if (i === 1 || i === 5) {
-      const tablet = group(human.root, 0, 1.445, 0.473)
-      tablet.rotation.x = -0.58
-      box(tablet, ink, 0, 0, 0, 0.81, 0.57, 0.077, true)
-      box(tablet, '!#fef5d6', 0, 0, -0.047, 0.733, 0.481, 0.023)
-      for (let j = 0; j < 4; j++)
-        box(tablet, green, -0.231 + j * 0.136, -0.112 + j * 0.035, -0.063, 0.089, 0.111 + j * 0.08, 0.012)
-      box(tablet, i === 1 ? orange : green, 0, 0, 0.045, 0.24, 0.13, 0.019, true)
-    }
-    if (i === 2) human.root.rotation.y = pi
-    const mark = ball(inside, '!#ffc733', x, 3, z, 0.144, 0.237, 0.144)
-    const shadow = shade(inside, x, z, 1.66, 1.66, 0.127)
-    guests.push({ human, mark, x, z, i, shadow, offset: 0 })
-    action(
-      x,
-      z,
-      2.84,
-      () => (met.has(i) ? 'Chat' : 'Say hi'),
-      () => {
-        met.add(i)
-        mark.visible = false
-        say(line, 2.9)
-        note(316 + i * 30, 0.158, 0.17, 'triangle')
-        progress()
-      },
-    )
-  }
   const key = box(inside, orange, 61.27, 1.479, -13.61, 1.23, 0.43, 0.936, true)
   sign(inside, 'ok', 61.27, 1.71, -13.61, 0.987, 0.788, '#ff401e', cream, 0, true)
   const bots = []
@@ -424,61 +359,27 @@ export function office() {
     const here = p.x > 42 && p.x < 68 && p.z >= -22 && p.z < -3.08
     state.office = here
     roof.visible = state.map || !here
-    inside.visible = here || near(p, 55, -12) < 35
+    inside.visible = here
     if (!inside.visible) return
     if (here && !state.parts.has(4)) {
       let next = 'Score a basket'
       if (!drawn) next = 'Draw on the whiteboard by the back door'
-      if (met.size < profiles.length) next = 'Say hi to the team  ·  ' + met.size + '/8'
+      if (team.greeted.size < team.total)
+        next = 'Say hi to the team  ·  ' + team.greeted.size + '/' + team.total
       if (!drawn && near(p, 55, -19.36) < 4.1) next = 'Draw on the whiteboard'
       if (!scored && near(p, 47, -7) < 3.44) next = 'Score a basket'
       state.hint = 'CPU  ·  ' + next
     }
     if (here && !state.parts.has(5) && near(p, 61.27, -12.56) < 1.91)
       state.hint = 'GPU  ·  Send the robots to work'
-    for (const guest of guests) {
-      const { human, mark, x, z, i, shadow } = guest
-      // Step sideways in the isometric view so the two faces remain visible.
-      const d = near(p, x, z),
-        side = (x - p.x - z + p.z) * Math.SQRT1_2
-      const dir = Math.abs(side) < 0.48 && guest.offset ? Math.sign(guest.offset) : side < 0 ? -1 : 1
-      const dodge = dir * clamp(3.24 - d) * clamp(1.72 - Math.abs(side), 0, 1.72) * Math.SQRT1_2
-      guest.offset += (dodge - guest.offset) * (1 - Math.exp(-dt * 13))
-      const q = human.root.position
-      q.set(x + guest.offset, 0.112, z - guest.offset)
-      const seated = i === 2
-      const typing = clamp((d - 2.27) * 1.48)
-      if (seated) {
-        // Slide away from the table before swivelling to greet a visitor.
-        q.x = 54.89 + clamp(guest.offset * 1.3, -1.24, 1.08)
-        q.z = -9.52 - typing * 0.995 - Math.min(0, guest.offset) * 0.65
-      }
-      const facing =
-        d < 2.77 ? Math.atan2(p.x - q.x, p.z - q.z) : seated ? pi : 0.48 + Math.sin(t * 0.96 + i) * 0.44
-      human.root.rotation.y += turn(human.root.rotation.y, facing) * (1 - Math.exp(-dt * 12))
-      if (seated) {
-        swivel.position.set(q.x, 0, q.z)
-        swivel.rotation.y = human.root.rotation.y - pi
-      }
-      shadow.position.x = mark.position.x = q.x
-      shadow.position.z = mark.position.z = q.z
-      mark.position.y = (seated ? 2.77 : 3) + 0.107 * Math.sin(t * 3 + i)
-      const work = seated
-        ? typing
-        : human.mug
-          ? 0.64 + 0.21 * Math.sin(t * 2 + i)
-          : i === 1 || i === 5
-            ? 0.79
-            : 0.11
-      human.pose(t + i, 0, 0, i === 7 ? Math.max(0, Math.sin(t * 2)) * 0.707 : 0, work, 0, seated)
-      if (human.mug) {
-        human.mug.position.copy(human.limbs[1].hand.position)
-        human.mug.position.x += 0.19
-      }
-    }
+    team.play(t, dt)
     const f = (t - shot) / 0.89
     if (f < 1.37) {
-      orangeBall.position.set(sx + (45 - sx) * f, 1.45 + 1.345 * f + 8 * f * (1 - f), sz + (-6.78 - sz) * f)
+      orangeBall.position.set(
+        sx + (45 - sx) * f,
+        1.45 + 1.345 * f + 8 * f * (1 - f),
+        sz + (-6.78 - sz) * f,
+      )
       if (f >= 1 && !scored) {
         scored = true
         say('Three points. Zero witnesses.')
