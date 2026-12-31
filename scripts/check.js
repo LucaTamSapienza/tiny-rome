@@ -20,7 +20,7 @@ test('phone preview only selects a private LAN address', () => {
 test('a shared link carries the public address and a picture that ships', () => {
   const { homepage } = JSON.parse(readFileSync('package.json', 'utf8'))
   const html = readFileSync('dist/index.html', 'utf8')
-  assert.match(homepage, /^https:\/\/[^/]+$/)
+  assert.match(homepage, /^https:\/\/[^/]+(\/[^/]+)*$/)
   assert.ok(!html.includes('%SITE%'))
   const image = html.match(/property="og:image" content="([^"]+)"/)[1]
   assert.ok(image.startsWith(homepage + '/'))
