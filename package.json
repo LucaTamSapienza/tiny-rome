@@ -1,7 +1,7 @@
 {
   "name": "tiny-rome",
   "private": true,
-  "homepage": "https://tiny-rome.luca-tam04.workers.dev",
+  "homepage": "https://portfolio.luca-tam04.workers.dev",
   "type": "module",
   "scripts": {
     "start": "node scripts/local.js --open",

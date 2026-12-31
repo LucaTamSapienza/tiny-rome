@@ -9,7 +9,7 @@
 
 A small open-world game in the browser that is also the owner's portfolio. Stylized, never realistic. The player walks or rides a scooter, breaks things and steps into real places.
 
-## This repository will be public
+## This repository is public
 
 - Never commit text from the private notes, absolute local paths, names of clients, credentials, tokens or `.env*` files.
 - Real people appear in the game, with a name or a recognisable character, only after the owner says each of them agreed. A removed file stays in the git history, so ask before the first commit.
@@ -31,5 +31,6 @@ A small open-world game in the browser that is also the owner's portfolio. Styli
 
 - Commit every piece of work, however small, and push it to `origin` right away.
 - One branch per feature, code split into modules. Merge into `main` when the piece can be played.
-- The repository is private for now and will become public, history included: check every diff as if it already were.
-- Do not change the visibility and do not deploy unless the owner asks.
+- Everyone can read the repository, history included: check every diff before you push it.
+- A push does not publish the site. Do not deploy unless the owner asks.
+- `docs/` holds the pictures of the README. They are not part of the site.
