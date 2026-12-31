@@ -23,7 +23,7 @@ This is my portfolio. It’s a small Rome built on my desk: you cross it on a sc
 | [**skill-scanner-bench**](https://github.com/LucaTamSapienza/skill-scanner-bench) | How often do scanners catch a few bad lines in a real agent skill? |
 | [**my-agents-wrapped**](https://github.com/LucaTamSapienza/my-agents-wrapped) | A year of coding agents, pieced together from local logs. |
 | [**torch_adapter**](https://github.com/LucaTamSapienza/torch_adapter) | Run PyTorch code with OpenVINO by changing an import. |
-| [**Hyperreal Rome**](https://github.com/LucaTamSapienza/portfolio-app) | The other Rome: same scooter, same cat, but it tries to look like a photograph. |
+| [**Hyperreal Rome**](https://github.com/LucaTamSapienza/hyperreal-rome) | The other Rome: same scooter, same cat, but it tries to look like a photograph. |
 
 ## Along the way
 

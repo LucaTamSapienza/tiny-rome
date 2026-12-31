@@ -1,4 +1,4 @@
-# tiny-rome: agent instructions
+# Tiny Rome: agent instructions
 
 ## Context
 
