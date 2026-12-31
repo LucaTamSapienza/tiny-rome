@@ -1,7 +1,7 @@
 {
   "name": "portfolio",
   "private": true,
-  "homepage": "https://portfolio.luca-tam04.workers.dev",
+  "homepage": "https://lucatamsapienza.github.io/portfolio",
   "type": "module",
   "scripts": {
     "start": "node scripts/local.js --open",
