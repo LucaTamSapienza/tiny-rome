@@ -8,6 +8,7 @@ import { previewHost } from './preview.js'
 const files = new Map([
   ['index.html', 'index.html'],
   ['CREDITS.md', 'CREDITS.md'],
+  ['robots.txt', 'robots.txt'],
   ['vendor/LICENSE', 'node_modules/three/LICENSE'],
   ['vendor/RoundedBoxGeometry.js', 'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'],
   ...['core', 'module'].map((name) => [

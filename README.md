@@ -63,7 +63,7 @@ It works on a phone too. Hold anywhere and slide to move.
 
 ## How it’s built
 
-No game engine, no bundler, no 3D models to download. The game is about 7,300 lines of plain JavaScript and one dependency, [three.js](https://threejs.org). The whole site is 51 files and 2.7 MB.
+No game engine, no bundler, no 3D models to download. The game is about 7,300 lines of plain JavaScript and one dependency, [three.js](https://threejs.org). The whole site is 52 files and 2.7 MB.
 
 ```mermaid
 flowchart LR
