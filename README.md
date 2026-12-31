@@ -23,7 +23,7 @@ This is my portfolio. It’s a small Rome built on my desk: you cross it on a sc
 | [**skill-scanner-bench**](https://github.com/LucaTamSapienza/skill-scanner-bench) | How often do scanners catch a few bad lines in a real agent skill? |
 | [**my-agents-wrapped**](https://github.com/LucaTamSapienza/my-agents-wrapped) | A year of coding agents, pieced together from local logs. |
 | [**torch_adapter**](https://github.com/LucaTamSapienza/torch_adapter) | Run PyTorch code with OpenVINO by changing an import. |
-| [**Hyperreal Rome**](https://github.com/LucaTamSapienza/portfolio-app) | The other Rome: same scooter, same cat, as close to a photograph as a coding agent could get it. |
+| [**Hyperreal Rome**](https://github.com/LucaTamSapienza/portfolio-app) | The other Rome: same scooter, same cat, but it tries to look like a photograph. |
 
 ## Along the way
 
@@ -95,10 +95,6 @@ A few things I’m fond of:
 - **You don’t lose yourself behind a building.** The hidden part of the rider is drawn over it as a gold outline with hatching.
 - **Feet stay where they land.** Each shoe is planted during a step and doesn’t slide. So are the cat’s paws.
 - **You can miss.** The basketball gets its speed when you let go. After that it’s gravity, rim and backboard.
-
-### Who wrote it
-
-The idea, the places, the story and the final say are mine. The code was written by coding agents. GPT-6.3 Astra built the game in Codex over three rounds, and between rounds I played it and sent back notes. Claude Opus 5.6 takes care of small changes and releases. The [whole history](https://github.com/LucaTamSapienza/tiny-rome/commits/main) is here.
 
 ## Run it
 
