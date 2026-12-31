@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://portfolio.luca-tam04.workers.dev"><img src="docs/ride.webp" width="840" alt="A bedroom at sunset. A tabby cat pushes a PC over on a desk that holds a miniature Rome, then a scooter rides through its streets and breaks everything it meets." /></a>
+<a href="https://lucatamsapienza.github.io/portfolio/"><img src="docs/ride.webp" width="840" alt="A bedroom at sunset. A tabby cat pushes a PC over on a desk that holds a miniature Rome, then a scooter rides through its streets and breaks everything it meets." /></a>
 
 # Hi, I’m Luca Tam
 
@@ -8,9 +8,9 @@
 
 This is my portfolio. It’s a small Rome built on my desk: you cross it on a scooter,<br />looking for the eight pieces of a PC my cat has knocked over.
 
-### [▶ Play it](https://portfolio.luca-tam04.workers.dev)
+### [▶ Play it](https://lucatamsapienza.github.io/portfolio/)
 
-[Read it as a page](https://portfolio.luca-tam04.workers.dev/#work) · [LinkedIn](https://www.linkedin.com/in/luca-tam) · [X](https://x.com/LucaTam4) · [Email](mailto:luca.tam04@gmail.com)
+[Read it as a page](https://lucatamsapienza.github.io/portfolio/#work) · [LinkedIn](https://www.linkedin.com/in/luca-tam) · [X](https://x.com/LucaTam4) · [Email](mailto:luca.tam04@gmail.com)
 
 </div>
 
@@ -86,7 +86,7 @@ flowchart LR
 | **Physics** | Written for this game. It moves in fixed steps, 120 a second, and the picture is interpolated between them. |
 | **Sound** | Engine, purring, bells and piano are synthesized while you play. There are no recordings. |
 | **Page** | Plain HTML and CSS. No framework, account or tracking. |
-| **Hosting** | Static files on Cloudflare Workers. |
+| **Hosting** | Static files on GitHub Pages. |
 | **Checks** | 13 tests with Node’s own test runner. |
 
 A few things I’m fond of:
